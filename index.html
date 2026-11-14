@@ -1335,7 +1335,12 @@
             <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H7a2 2 0 0 0 -2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2V9z" /><path d="M13 3v6h6" /></svg>
             Notes
           </button>
-          <button type="button" role="tab" data-tab="party" aria-selected="false">
+          <!-- Party tab disabled (build .55): visible but greyed out
+               and untappable while Amber works on Party later. All
+               Party code, dances and data stay intact below — only
+               tab access is switched off. Re-enable by removing
+               `disabled` here and the party guard in switchTab. -->
+          <button type="button" role="tab" data-tab="party" aria-selected="false" disabled aria-disabled="true" title="Party — coming later">
             <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M9 17V4h10v13" /><path d="M9 8h10" /></svg>
             Party
           </button>
@@ -1397,7 +1402,7 @@ var TURN_SECONDS = 30;
 var STAGE_SECONDS = 15;
 var ADD_ITEM_VALUE = "__add_item__";
 
-/* Baked-in labs fallback (same content as data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTQiCn0=) — used when
+/* Baked-in labs fallback (same content as data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTUiCn0=) — used when
    the fetch can't happen, e.g. the file opened straight from disk. */
 var FALLBACK_BAKED = {
   labs: [
@@ -1411,14 +1416,14 @@ var FALLBACK_BAKED = {
   ]
 };
 
-/* This copy's build stamp. data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTQiCn0= carries the same stamp;
+/* This copy's build stamp. data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTUiCn0= carries the same stamp;
    when the fetched file's stamp is NEWER than the running page's, the
    page is a stale cached copy (a Home Screen app that never let go of
    the old document — the build that kept an inflated safe-area inset
    as empty space under the tab bar, for one) and init() reloads once
    to pick up the fresh document. The Style guide shows this stamp so
    a stale copy can be spotted at a glance. */
-var BUILD_ID = "2026-11-14.54";
+var BUILD_ID = "2026-11-14.55";
 
 /* ---------------- Home Screen inset fix ----------------
    The Home Screen (standalone) webview reports an inflated
@@ -1487,7 +1492,7 @@ function newId(prefix) { idCounter += 1; return prefix + "-" + Date.now().toStri
 var state = {
   tab: "timer",
   localLabs: storeGet(LS_LABS, []),       // labs saved in this browser
-  bakedLabs: [],                          // labs from data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTQiCn0=
+  bakedLabs: [],                          // labs from data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTUiCn0=
   drills: storeGet(LS_DRILLS, []),        // today's drill queue
   customItems: storeGet(LS_ITEMS, {}),    // items added to categories here
   removedItems: storeGet(LS_REMOVED, {}), // built-in items taken out of a category here
@@ -8596,7 +8601,7 @@ function renderStyleGuide() {
 
   /* ============================== Navigation ============================= */
   b = "";
-  b += item("Tab bar \u00b7 #tabbar (shown in place \u2014 the real one is fixed under this sheet)", '<nav class="sg-tabbar" aria-label="Tab bar specimen"><div class="inner" role="tablist"><button type="button" role="tab" data-sg-tab aria-selected="true">' + icon("timer", 20) + 'Timer</button><button type="button" role="tab" data-sg-tab aria-selected="false">' + icon("flask", 20) + 'Labs</button><button type="button" role="tab" data-sg-tab aria-selected="false">' + icon("note", 20) + 'Notes</button><button type="button" role="tab" data-sg-tab aria-selected="false">' + icon("play", 20) + 'Party</button><button type="button" role="tab" data-sg-tab aria-selected="false">' + icon("pencil", 20) + "Conductor</button></div></nav>", "tap to switch the selected tab");
+  b += item("Tab bar \u00b7 #tabbar (shown in place \u2014 the real one is fixed under this sheet)", '<nav class="sg-tabbar" aria-label="Tab bar specimen"><div class="inner" role="tablist"><button type="button" role="tab" data-sg-tab aria-selected="true">' + icon("timer", 20) + 'Timer</button><button type="button" role="tab" data-sg-tab aria-selected="false">' + icon("flask", 20) + 'Labs</button><button type="button" role="tab" data-sg-tab aria-selected="false">' + icon("note", 20) + 'Notes</button><button type="button" role="tab" data-sg-tab aria-selected="false" disabled>' + icon("play", 20) + 'Party</button><button type="button" role="tab" data-sg-tab aria-selected="false">' + icon("pencil", 20) + "Conductor</button></div></nav>", "tap to switch the selected tab");
   b += item("Timer footer \u00b7 Add lab (fits) + Start (fills), one row", '<div style="border-top:1px solid var(--border);background:var(--surface);padding:8px 12px;"><div style="display:flex;gap:8px;align-items:stretch;"><button type="button" class="btn-lg btn-lg-outline-volt" style="flex:0 0 auto;width:auto;min-width:0;margin:0;box-shadow:none;">' + icon("plus", 20) + ' Add lab</button><button type="button" class="btn-lg btn-lg-primary" style="flex:1;width:auto;min-width:0;">' + icon("play", 20) + " Start \u00b7 2 labs</button></div></div>", "Add lab sizes to its label; Start takes the rest of the row (batch .45 \u2014 the split used to run the other way)");
   b += item("Filter meta row \u00b7 count + Clear (Notes, while filtering)", '<div class="row" style="justify-content:space-between;gap:12px;"><p class="base" style="margin:0;font-weight:700;">Tag: <span class="volt">Snaking</span> \u00b7 3 notes</p><button type="button" class="btn btn-s" style="text-transform:uppercase;">' + icon("x", 14) + " Clear</button></div>");
   h += rule("Navigation & page chrome", b);
@@ -12814,6 +12819,10 @@ function conductorStop() {
 
 /* --------------------------- tabs + init ----------------------------- */
 function switchTab(tab) {
+  /* Party is disabled (build .55): any programmatic or deep-link
+     attempt to open it lands on Timer instead. Party code, dances
+     and data stay intact for later work. */
+  if (tab === "party") tab = "timer";
   state.tab = tab;
   ["timer", "notes", "labs", "party", "conductor"].forEach(function (t) {
     document.getElementById("view-" + t).hidden = t !== tab;
@@ -12863,7 +12872,11 @@ function switchTab(tab) {
 }
 document.querySelectorAll("#tabbar [data-tab]").forEach(function (b) {
   b.addEventListener("click", function () {
+    /* Disabled tabs (Party, build .55) do nothing — disabled
+       buttons don't fire click in most browsers, this guards the rest. */
+    if (b.disabled) return;
     var tab = b.getAttribute("data-tab");
+    if (tab === "party") return;
     /* The Notes tab lands on the list (search + notes). A fresh New
        note opens only on the app's first open (see init) — never
        from the tab — so any half-open note screen closes here. */
@@ -12911,7 +12924,7 @@ function init() {
   openNoteWriter([], null);
   /* Bake-in channel: labs from the Muse version live in labs.json. */
   try {
-    fetch("data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTQiCn0=", { cache: "no-store" })
+    fetch("data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTUiCn0=", { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("labs.json " + r.status); return r.json(); })
       .then(function (json) {
         if (json && Array.isArray(json.labs)) applyBakedLabs(json.labs);
