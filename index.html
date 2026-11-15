@@ -31,23 +31,45 @@
         --accent: #ff4d2e;
         --volt: #ffd23f;
         --radius: 12px;
-        /* The bottom safe-area inset, capped at the real
-           home-indicator inset. In a browser tab env() reports the
-           true inset (34px on a Face ID iPhone, 0 where there is no
-           home indicator), but the Home Screen (standalone) webview
-           inflates it — ~94px was measured there — and the tab bar
-           padded itself with the inflated number, leaving a band of
-           dead space under its buttons that Safari and Chrome never
-           show. The true bottom inset is never more than 34px, so
-           the cap changes nothing anywhere else. A script probe
-           (fixStandaloneInset) re-pins the same cap in standalone
-           as a second line of defence. */
-        --inset-b: min(env(safe-area-inset-bottom, 0px), 34px);
+        /* The bottom safe-area inset — NO LONGER READ FROM CSS
+           (batch .57). env(safe-area-inset-bottom) used to feed
+           this variable through a min(…, 34px) cap, with a script
+           probe as backup, and on her Home Screen copy BOTH failed:
+           her screenshot's bar top sits at ~718pt on an 852pt
+           screen — 40px of content plus a ~94px inset — so the raw
+           inflated env() value (the standalone webview reports
+           ~94px against the real 34px home-indicator inset) reached
+           the bar unclamped and floated it high over a band of dead
+           space. The CSS value below is now just the safe fallback,
+           0px: flush at the bottom, never floaty. The real value is
+           written by measureBottomInset in the script, which
+           measures env() on a content-box probe (the old probe
+           inherited the global border-box rule, under which a
+           height:0 element's padding can collapse to a 0 reading
+           in WebKit — a probe that reads 0 disarms itself), clamps
+           the result to the true 0–34px range, and always writes
+           the clamped number as an inline property, in every
+           display mode, on load / pageshow / resize. */
+        --inset-b: 0px;
+        /* Host clearance (batches .57–.58): extra room left UNDER
+           the tab bar when the tool runs inside the Muse shell,
+           whose floating toolbar pill floats over the page's
+           bottom edge and covers the bar outright, labels and all.
+           0 everywhere else — a plain browser tab and the Home
+           Screen app included; the html.host-muse rule beside the
+           tab bar raises it on phone-width Muse views only, and
+           the gate is Muse-only (see detectMuseShell in the
+           script), so clearing the Muse toolbar can never lift
+           the standalone copy's bar. */
+        --host-clear: 0px;
         /* The tab bar's total height: 40px of content (2px inner top
            padding + 38px button: 4px pad, 18px icon, 2px gap, label,
            2px pad) plus the home-indicator inset. One variable, used
-           everywhere something has to sit exactly above the bar. */
+           everywhere something has to sit exactly above the bar.
+           --tabbar-space is the bar plus any host clearance: the
+           total room the app reserves at the bottom. */
         --tabbar-h: calc(40px + var(--inset-b));
+        --tabbar-space: calc(var(--tabbar-h) + var(--host-clear));
       }
       * { box-sizing: border-box; }
       html, body { height: 100%; }
@@ -168,11 +190,23 @@
          the Home Screen copy. The bar's height is exactly
          --tabbar-h, and #app reserves that much room at its
          bottom (see the safe-areas section), so no content ever
-         slides under it. Its one script assist is the standalone
-         inset probe, which keeps the Home Screen webview's
-         inflated bottom inset from padding the bar tall — see
-         --inset-b and fixStandaloneInset. */
-      #tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: var(--tabbar-h); border-top: 1px solid var(--border); background: rgba(13, 11, 16, 0.97); }
+         slides under it. Its one script assist is
+         measureBottomInset, which measures the bottom inset in
+         script and writes it clamped — CSS no longer reads env()
+         for the bottom inset at all — and flags embedded hosts
+         for the clearance rule below. See --inset-b / --host-clear
+         at :root. */
+      #tabbar { position: fixed; left: 0; right: 0; bottom: var(--host-clear); z-index: 40; height: var(--tabbar-h); border-top: 1px solid var(--border); background: rgba(13, 11, 16, 0.97); }
+      /* Inside the Muse shell, whose floating toolbar pill
+         covers the bottom ~83pt of the screen (measured from her
+         Nov 15 screenshots — see detectMuseShell): lift the bar
+         fully above the pill, with clearance. Phone-width only —
+         a wide Muse view has room and different chrome. The
+         class is set by detectMuseShell; a page outside the
+         Muse shell — browser tab or the Home Screen app — never
+         carries it, so this rule can never raise the standalone
+         copy's bar (batches .57–.58). */
+      @media (max-width: 820px) { html.host-muse { --host-clear: 96px; } }
       #tabbar .inner { display: grid; grid-template-columns: repeat(5, 1fr); height: 100%; max-width: 768px; margin: 0 auto; padding: 2px 8px var(--inset-b); }
       #tabbar button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 2px; border-radius: 8px; font-family: "Archivo", system-ui, sans-serif; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); }
       #tabbar button svg.ic { width: 18px; height: 18px; }
@@ -395,7 +429,7 @@
       .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
       .modal-actions .btn { flex: 1; padding: 7px 16px; font-size: 13px; }
       /* Session stops above the tab bar: nav stays visible; tapping away pauses. */
-      #session { bottom: var(--tabbar-h); }
+      #session { bottom: var(--tabbar-space); }
       #session.break { background: var(--break-bg); }
       .rounds-particles, .coach-particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
       .break-big { font-size: 44px; font-weight: 900; line-height: 1.02; color: var(--break); overflow-wrap: break-word; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
@@ -431,6 +465,15 @@
       .suggchip { border: 1px dashed rgba(255,77,46,0.6); padding: 0 10px; font-weight: 700; color: var(--accent); background: none; }
       .note-card { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 12px 16px; }
       .note-card + .note-card { margin-top: 8px; }
+      /* The card's open button carries the excerpt: browsers give a
+         bare <button> their own padding (6px a side in WebKit /
+         Blink), which pushed the note's text in past everything
+         else on the card — the "Note lab" kicker and the tag row
+         sit at the card's own 16px left edge, the text sat 6px
+         further right, and the two never lined up (batch .57).
+         Zeroing the button's padding puts excerpt, kicker and
+         tags on the one left edge. */
+      .note-card > button { padding: 0; }
       .note-excerpt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: break-word; text-align: left; }
       /* Tag autocomplete */
       .taged { position: relative; }
@@ -456,7 +499,7 @@
       .note-body-input { width: 100%; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 12px 14px; line-height: normal; font-family: inherit; }
       .note-body-edit { min-height: 200px; }
       /* New-note save bar: pinned just above the tab bar, two half-width buttons. */
-      #note-savebar { position: fixed; left: 0; right: 0; z-index: 35; border-top: 1px solid var(--border); background: rgba(13,11,16,0.95); backdrop-filter: blur(8px); bottom: var(--tabbar-h); }
+      #note-savebar { position: fixed; left: 0; right: 0; z-index: 35; border-top: 1px solid var(--border); background: rgba(13,11,16,0.95); backdrop-filter: blur(8px); bottom: var(--tabbar-space); }
       #note-savebar .inner { max-width: 768px; margin: 0 auto; display: flex; gap: 8px; padding: 10px 12px; }
       #note-savebar .btn-lg { flex: 1; }
       /* Floating plus fan (plain tap) */
@@ -531,7 +574,13 @@
       .lab-note-box + .lab-note-box { margin-top: 6px; }
       .lab-note-box .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14px; font-weight: 600; line-height: 1.35; overflow: hidden; white-space: normal; overflow-wrap: break-word; }
       .lab-note-box .g { display: block; font-size: 12px; color: var(--dim); }
-      .lab-note-box > svg.ic { flex: none; color: var(--dim); }
+      /* The text wrapper takes the row's free width and the chevron
+         is the row's second flex item, so align-items:center on the
+         box keeps it at right-middle however many lines the text
+         wraps to (batch .56 — it used to sit inside the text span
+         and render under the text at bottom-left). */
+      .lab-note-box > span { flex: 1 1 auto; min-width: 0; }
+      .lab-note-box > svg.ic { flex: none; align-self: center; color: var(--dim); }
       /* Export dropdown beside the Your labs title. */
       .export-wrap { position: relative; flex: none; }
       .export-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 224px; border-radius: var(--radius); background: var(--overlay); padding: 6px; }
@@ -659,13 +708,13 @@
          itself is position:fixed to the screen's bottom edge (see
          its rule above), so it is flush no matter how the column's
          own height resolves. */
-      #app { height: 100dvh; padding-top: env(safe-area-inset-top, 0px); padding-bottom: var(--tabbar-h); }
+      #app { height: 100dvh; padding-top: env(safe-area-inset-top, 0px); padding-bottom: var(--tabbar-space); }
       /* The running session is a fixed overlay: its content starts
          below the notch too. */
       .session-inner { padding-top: max(12px, env(safe-area-inset-top, 0px)); }
       /* The floating plus keeps the same clearance above the tab bar,
          which grows by the home-indicator inset on notched phones. */
-      #notes-fan { bottom: calc(var(--tabbar-h) + 24px); }
+      #notes-fan { bottom: calc(var(--tabbar-space) + 24px); }
       /* The Notes list no longer scrolls under its filter panel at
          all — see the notes-list-mode column layout above. */
       /* Center-alignment pass: large buttons center their label (the
@@ -711,7 +760,7 @@
       /* One fixed height for the card, whatever mode the modal is
          in — Saved lab / Create lab, run editor, practice: the card
          never resizes, its middle scrolls. */
-      .builder-card { width: 100%; max-width: 520px; height: min(600px, calc(100dvh - 24px - var(--tabbar-h))); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 24px 60px rgba(0,0,0,0.6); overflow: hidden; }
+      .builder-card { width: 100%; max-width: 520px; height: min(600px, calc(100dvh - 24px - var(--tabbar-space))); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 24px 60px rgba(0,0,0,0.6); overflow: hidden; }
       .builder-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 10px; }
       .builder-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 16px 12px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
       .builder-foot { flex: none; display: flex; gap: 8px; padding: 10px 16px 12px; border-top: 1px solid var(--border); background: var(--surface); }
@@ -977,7 +1026,7 @@
          (.modal-actions / .builder-foot) are flex-none siblings
          AFTER the scroller — pinned to the bottom of the card,
          outside the scrolling content, always visible. */
-      #modal-root, #session-note-modal, #session-list-modal, #lab-modal, #plain-modal { bottom: var(--tabbar-h); }
+      #modal-root, #session-note-modal, #session-list-modal, #lab-modal, #plain-modal { bottom: var(--tabbar-space); }
       #modal-root, #session-note-modal, #session-list-modal { padding: 12px 16px; }
       .modal-card { display: flex; flex-direction: column; max-height: 100%; overflow: hidden; }
       .modal-card > * { flex: none; }
@@ -1200,7 +1249,7 @@
          Conductor dock) wrap inside the guide instead of pushing
          the page sideways. Live screens keep their one-line
          transport — the wrap is guide-only. */
-      :root { --modal-max-h: calc(100dvh - var(--tabbar-h) - 24px); }
+      :root { --modal-max-h: calc(100dvh - var(--tabbar-space) - 24px); }
       #modal-root, #session-note-modal, #session-list-modal { padding: max(12px, env(safe-area-inset-top, 0px)) 16px 12px; }
       .modal-card, .builder-card { max-height: min(100%, var(--modal-max-h)); }
       .party-sheet { max-height: min(86%, var(--modal-max-h)); }
@@ -1277,7 +1326,7 @@
          Style guide specimens and behaviour notes) — a display
          rename only: the internal mode key ("together"),
          togetherMinutes and all stored runs are unchanged. */
-      #cat-view { bottom: var(--tabbar-h); }
+      #cat-view { bottom: var(--tabbar-space); }
     </style>
   </head>
   <body>
@@ -1402,7 +1451,7 @@ var TURN_SECONDS = 30;
 var STAGE_SECONDS = 15;
 var ADD_ITEM_VALUE = "__add_item__";
 
-/* Baked-in labs fallback (same content as data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTUiCn0=) — used when
+/* Baked-in labs fallback (same content as data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTUuNTgiCn0=) — used when
    the fetch can't happen, e.g. the file opened straight from disk. */
 var FALLBACK_BAKED = {
   labs: [
@@ -1416,46 +1465,121 @@ var FALLBACK_BAKED = {
   ]
 };
 
-/* This copy's build stamp. data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTUiCn0= carries the same stamp;
+/* This copy's build stamp. data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTUuNTgiCn0= carries the same stamp;
    when the fetched file's stamp is NEWER than the running page's, the
    page is a stale cached copy (a Home Screen app that never let go of
    the old document — the build that kept an inflated safe-area inset
    as empty space under the tab bar, for one) and init() reloads once
    to pick up the fresh document. The Style guide shows this stamp so
    a stale copy can be spotted at a glance. */
-var BUILD_ID = "2026-11-14.55";
+var BUILD_ID = "2026-11-15.58";
 
-/* ---------------- Home Screen inset fix ----------------
-   The Home Screen (standalone) webview reports an inflated
-   safe-area-inset-bottom (~94px against the real 34px home-
-   indicator inset), and the tab bar used to pad itself with the
-   reported number — a band of dead space under its buttons that
-   never appears in Safari or Chrome, whose own toolbars sit
-   where the padding would show. --inset-b is already capped at
-   34px in CSS; this probe is the second line of defence for
-   webviews that resolve env() inside var() differently: in
-   standalone only, it measures the raw env() value off a throw-
-   away element and, when the value is inflated, pins --inset-b
-   to the true 34px on the root element, which outranks the
-   stylesheet. It re-checks on resize (rotation can change the
-   inset) and steps aside whenever the reported value is sane. */
-function fixStandaloneInset() {
+/* ---------------- bottom inset + host clearance (batches .57–.58) ----------------
+   What was measured, and why this replaces the old defences: her
+   Home Screen screenshot's tab bar top edge sits at ~718pt on an
+   852pt-tall screen, i.e. the bar is ~134px tall = 40px content +
+   a ~94px bottom inset. --inset-b (via --tabbar-h) IS the driver —
+   nothing else sets the bar's height or bottom offset. But the
+   value reaching it was the standalone webview's inflated env()
+   report (~94px against the real 34px home-indicator inset),
+   unclamped, even though the stylesheet capped it with
+   min(env(…), 34px) and a script probe (fixStandaloneInset)
+   re-pinned the cap in standalone. Both defences depended on the
+   same webview honouring them: the CSS cap asks WebKit to
+   evaluate env() inside a custom property's min(), and the probe
+   inherited the global * { box-sizing: border-box } rule, under
+   which a height:0 element's padding-bottom can read back as 0 —
+   a probe that reads 0 concludes "sane" and removes its own pin.
+   The probe also ran standalone-only and once at load, so an
+   early or non-standalone reading left CSS in charge.
+   The new mechanism removes env() from CSS layout entirely: the
+   stylesheet's --inset-b is 0px (flush, never floaty), and this
+   function — run in EVERY display mode, at load and again on
+   pageshow / resize / orientation / visual-viewport changes —
+   measures env() on a throwaway CONTENT-BOX probe (so its
+   padding is exactly its offsetHeight), clamps the reading to
+   the true 0–34px range, and always writes the clamped value as
+   an inline property on the root, which outranks the stylesheet.
+   The Muse-shell lift is a separate concern — detectMuseShell
+   below (batch .58). */
+function measureBottomInset() {
   try {
     var root = document.documentElement;
-    var standalone = (window.navigator && window.navigator.standalone === true) ||
-      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-    if (!standalone || !document.body) return;
+    if (!document.body) return;
     var probe = document.createElement("div");
-    probe.style.cssText = "position:fixed;left:0;bottom:0;width:1px;height:0;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px);";
+    probe.style.cssText = "position:fixed;left:0;bottom:0;width:1px;height:0;box-sizing:content-box;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px);";
     document.body.appendChild(probe);
     var reported = probe.offsetHeight;
     if (probe.parentNode) probe.parentNode.removeChild(probe);
-    if (reported > 34) root.style.setProperty("--inset-b", "34px");
-    else root.style.removeProperty("--inset-b");
-  } catch (e) { /* the CSS cap on --inset-b still bounds the bar */ }
+    var clamped = Math.max(0, Math.min(34, Math.round(reported || 0)));
+    root.style.setProperty("--inset-b", clamped + "px");
+  } catch (e) { /* CSS fallback is 0px — the bar sits flush, never high */ }
 }
-fixStandaloneInset();
-window.addEventListener("resize", fixStandaloneInset);
+measureBottomInset();
+window.addEventListener("resize", measureBottomInset);
+window.addEventListener("orientationchange", measureBottomInset);
+window.addEventListener("pageshow", measureBottomInset);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", measureBottomInset);
+
+/* ---------------- Muse shell detection + lift (batch .58) ----------------
+   Why .57's lift never fired on her phone: it keyed on
+   window.self !== window.top, and in the Muse app the tool is
+   NOT framed — it loads top-level in the shell's webview — so
+   the test read false, .host-embedded was never set, and
+   --host-clear stayed 0. Proof from her Nov 15 screenshots
+   (Notes list 10:51, New Note 11:12; 1179×2556px = 393×852pt):
+   the note save bar's bottom edge sits ~74pt above the screen's
+   bottom — exactly --tabbar-h (40) + inset (34) + clearance (0).
+   The Muse toolbar pill itself measures identically in both
+   shots: top edge ~83pt above the bottom, bottom edge ~20pt
+   above it, ~63pt tall. It covers the tab bar's icons AND
+   labels (labels ride ~41–62pt above the bottom — inside the
+   pill), so the bar needs its bottom edge above ~83pt; the
+   html.host-muse rule lifts it 96px (83 measured + ~13
+   clearance), and everything riding --tabbar-space — the note
+   save bar, the session overlay, the modals, the plus fan, the
+   app column's bottom padding — lifts with it.
+   Detection, in order (any one hit flags the shell):
+   1. The gateway path: the Muse shell serves artifacts under
+      /spaces/ (…/spaces/v2/<slug>/…); GitHub Pages serves this
+      tool from its root and a Home Screen app keeps that URL.
+      The path is only TESTED, never read into a link or shown.
+   2. A muse / hatch token in the user agent, if the shell's
+      webview ever carries one.
+   3. Framed at all (the .57 test, kept): the Muse web client
+      does frame the tool, and no standalone copy is ever framed.
+   4. The referrer's path, when the shell hands one over.
+   Deliberately NOT a signal: viewport geometry. Inside the
+   Muse webview the layout viewport is the full 393×852pt —
+   the pill floats OVER the page — and the standalone Home
+   Screen webview reports the same full-screen geometry with
+   the same 34pt inset, so geometry cannot tell the two apart;
+   .57's comment even records the insets as 0 in the shell,
+   which her screenshot disproves (the 74pt save-bar offset
+   includes the full 34). A false positive is the expensive
+   error here — it would float the Home Screen bar 96px over
+   dead space, the .57 bug mirrored — so every signal above is
+   Muse-only by construction, and the class is only ever
+   ADDED (the first hit latches it; a later pass never removes
+   it). No audit or cloud browser runs the Muse shell, so this
+   is verified by the measurements above and by the gate's
+   construction; her phone is the only live confirmation. */
+function detectMuseShell() {
+  try {
+    var root = document.documentElement;
+    if (root.classList.contains("host-muse")) return true;
+    var hit = false;
+    try { hit = /\/spaces(\/|$)/.test(window.location.pathname || ""); } catch (e) { /* no path to test */ }
+    if (!hit) { try { hit = /muse|hatch/i.test(window.navigator.userAgent || ""); } catch (e) { /* no UA to test */ } }
+    if (!hit) { try { hit = window.self !== window.top; } catch (e) { hit = true; } }
+    if (!hit && document.referrer) { try { hit = /\/spaces(\/|$)/.test(new URL(document.referrer).pathname || ""); } catch (e) { /* unparseable referrer — not a signal */ } }
+    if (hit) root.classList.add("host-muse");
+    return hit;
+  } catch (e) { return false; }
+}
+detectMuseShell();
+window.addEventListener("pageshow", detectMuseShell);
+window.addEventListener("resize", detectMuseShell);
 
 /* ------------------------------ storage ------------------------------ */
 function storeGet(key, fallback) {
@@ -1468,6 +1592,41 @@ function storeGet(key, fallback) {
 }
 function storeSet(key, value) {
   try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode etc. — state still works for the session */ }
+}
+/* Reset to defaults (batch .57): the manual, confirm-gated way to
+   return THIS copy of the tool to the clean public defaults — the
+   baked-in seed a fresh load starts from (sample notes, Sample
+   lab + Sample note lab, the built-in categories). Storage is
+   per-copy and the seed-heal is additive-only, so a copy that
+   stored personal data under pre-strip builds keeps it until it
+   is wiped here: every danceTool.* key in this copy's
+   localStorage (labs, drills, notes, tags, note-lab links, note
+   edits, hidden notes / baked labs, custom categories / items,
+   removed items, catalog defaults, bloom words, saved blooms,
+   Conductor presets, and the one-time seed flags) plus this
+   session's danceTool.* sessionStorage keys are removed, then
+   the page reloads and the seed rebuilds the defaults. Nothing
+   outside this copy is touched — other browsers, the Home Screen
+   app and exported labs.json files all live elsewhere. Manual
+   only: nothing calls this on load or on a build change. */
+function resetToDefaults() {
+  try {
+    var keys = [];
+    for (var i = 0; i < window.localStorage.length; i++) {
+      var k = window.localStorage.key(i);
+      if (k && k.indexOf("danceTool.") === 0) keys.push(k);
+    }
+    keys.forEach(function (k) { window.localStorage.removeItem(k); });
+  } catch (e) { /* storage unavailable — the reload still happens */ }
+  try {
+    var skeys = [];
+    for (var j = 0; j < window.sessionStorage.length; j++) {
+      var sk = window.sessionStorage.key(j);
+      if (sk && sk.indexOf("danceTool.") === 0) skeys.push(sk);
+    }
+    skeys.forEach(function (k) { window.sessionStorage.removeItem(k); });
+  } catch (e) { /* as above */ }
+  window.location.reload();
 }
 var LS_LABS = "danceTool.labs.v1";
 var LS_DRILLS = "danceTool.drills.v1";
@@ -1492,7 +1651,7 @@ function newId(prefix) { idCounter += 1; return prefix + "-" + Date.now().toStri
 var state = {
   tab: "timer",
   localLabs: storeGet(LS_LABS, []),       // labs saved in this browser
-  bakedLabs: [],                          // labs from data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTUiCn0=
+  bakedLabs: [],                          // labs from data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTUuNTgiCn0=
   drills: storeGet(LS_DRILLS, []),        // today's drill queue
   customItems: storeGet(LS_ITEMS, {}),    // items added to categories here
   removedItems: storeGet(LS_REMOVED, {}), // built-in items taken out of a category here
@@ -2174,6 +2333,29 @@ function defaultRun() {
 }
 function cloneRun(run) { return normalizeRun(run); }
 function drillRun(d) { return normalizeRun(d && d.run); }
+/* The plain timer's runs pass through here, never normalizeRun
+   directly (batch .56): a plain run has no items to alternate
+   between, so In turn is not one of its modes — a plain run that
+   arrives set to In turn (the last-used run came from a lab's
+   setup, or an older saved plain run) falls back to Freeform
+   rather than breaking. Lab runs keep In turn exactly as they
+   are; only the plain timer's setup, confirm and session start
+   use this. Deliberately reversible: restore the In turn segment
+   in plainRunHTML and this mapping can go. */
+/* Plain Freeform minutes (batch .56): the plain timer offers a
+   wider set than a lab run's 3 / 5 / 10 — 1, 2, 15 and 20 slot in
+   around them. Lab runs keep the narrower set; only a plain run
+   may carry these. */
+var PLAIN_MINUTES = [1, 2, 3, 5, 10, 15, 20];
+function normalizePlainRun(run) {
+  var r = normalizeRun(run);
+  if (r.mode === "inturn") r.mode = "together";
+  /* normalizeRun clamps minutes to the lab set, so re-validate
+     against the plain set from the run as handed in. */
+  var rawMin = run && typeof run === "object" ? Number(run.togetherMinutes) : NaN;
+  if (PLAIN_MINUTES.indexOf(rawMin) !== -1) r.togetherMinutes = rawMin;
+  return r;
+}
 function runModeLabel(mode) { return mode === "inturn" ? "In turn" : mode === "rounds" ? "Rounds" : "Freeform"; }
 function runTimeLabel(run) {
   var r = normalizeRun(run);
@@ -3561,32 +3743,30 @@ function renderTimerFooter() {
    mode's time chips, same markup and wiring shape), seeded from
    the last-used run. Start opens a plain session: the mode sets
    the timing structure alone — Freeform is one countdown for the
-   chosen duration, In turn repeats its interval, Rounds cycles
-   rounds and 10s breaks — until Finish, which shows a simple
-   Finished screen with no note, no log and no save. The setup
-   also carries the Coach toggle (plain timer only): when on,
-   Tips-category words bloom faintly behind the countdown for
-   the whole run (see coachFx).
+   chosen duration, Rounds cycles rounds and 10s breaks — until
+   Finish, which shows a simple Finished screen with no note, no
+   log and no save. In turn is NOT a plain mode (batch .56): with
+   no items there is nothing to alternate between, so the switch
+   offers Freeform and Rounds only, and normalizePlainRun maps
+   any In turn run that reaches the plain timer to Freeform. Lab
+   sessions keep In turn untouched. The setup also carries the
+   Coach toggle (plain timer only): when on, Tips-category words
+   bloom faintly behind the countdown for the whole run (see
+   coachFx).
    ===================================================================== */
 function plainRunHTML() {
-  var run = normalizeRun(state.plainRun || defaultRun());
+  var run = normalizePlainRun(state.plainRun || defaultRun());
   var h = '<div>';
   h += '<p class="card-head">' + icon("timer", 16) + "<span>How it runs</span></p>";
   h += '<div class="mode-switch mt2" role="group" aria-label="Timer mode">';
   h += '<button type="button" data-plainmode="together" aria-pressed="' + (run.mode === "together" ? "true" : "false") + '">Freeform</button>';
-  h += '<button type="button" data-plainmode="inturn" aria-pressed="' + (run.mode === "inturn" ? "true" : "false") + '">In turn</button>';
   h += '<button type="button" data-plainmode="rounds" aria-pressed="' + (run.mode === "rounds" ? "true" : "false") + '">Rounds</button>';
   h += "</div>";
   h += '<p class="run-desc">' + esc(runDescription(run.mode)) + "</p>";
   h += '<div class="row wrap" role="group" aria-label="Times for this timer" style="gap:8px;justify-content:center;margin-top:10px;min-height:34px;align-items:center;">';
   if (run.mode === "together") {
-    [3, 5, 10].forEach(function (m) {
+    PLAIN_MINUTES.forEach(function (m) {
       h += '<button type="button" class="minchip" data-plaintime="togetherMinutes" data-val="' + m + '" aria-pressed="' + (run.togetherMinutes === m ? "true" : "false") + '" aria-label="Run for ' + m + ' minutes">' + m + " min</button>";
-    });
-  } else if (run.mode === "inturn") {
-    h += '<span class="dim small">Switch every</span>';
-    [15, 30, 45, 60].forEach(function (sec) {
-      h += '<button type="button" class="minchip" data-plaintime="inTurnSeconds" data-val="' + sec + '" aria-pressed="' + (run.inTurnSeconds === sec ? "true" : "false") + '" aria-label="Switch every ' + sec + ' seconds">' + sec + "s</button>";
     });
   } else {
     h += '<span class="dim small">Round</span>';
@@ -3603,7 +3783,7 @@ function wirePlainRun() {
   if (!host) return;
   host.querySelectorAll("[data-plainmode]").forEach(function (b) {
     b.addEventListener("click", function () {
-      var run = normalizeRun(state.plainRun || defaultRun());
+      var run = normalizePlainRun(state.plainRun || defaultRun());
       run.mode = b.getAttribute("data-plainmode");
       state.plainRun = run;
       host.innerHTML = plainRunHTML();
@@ -3612,7 +3792,7 @@ function wirePlainRun() {
   });
   host.querySelectorAll("[data-plaintime]").forEach(function (b) {
     b.addEventListener("click", function () {
-      var run = normalizeRun(state.plainRun || defaultRun());
+      var run = normalizePlainRun(state.plainRun || defaultRun());
       run[b.getAttribute("data-plaintime")] = Number(b.getAttribute("data-val"));
       state.plainRun = run;
       host.innerHTML = plainRunHTML();
@@ -3659,7 +3839,11 @@ function renderPlainTimer() {
 }
 function openPlainTimer() {
   state.plainOpen = true;
-  state.plainRun = defaultRun();
+  /* Seeded from the last-used run's raw fields — which may be a
+     lab's In turn run (the plain setup opens on Freeform in that
+     case), and may carry a plain-only minute count that
+     defaultRun's lab clamp would lose. */
+  state.plainRun = normalizePlainRun({ mode: state.mode, togetherMinutes: state.togetherMinutes, inTurnSeconds: state.inTurnSeconds, roundSeconds: state.roundSeconds });
   renderPlainTimer();
 }
 function closePlainTimer() {
@@ -3668,7 +3852,7 @@ function closePlainTimer() {
   if (root) { root.hidden = true; root.innerHTML = ""; }
 }
 function confirmPlainTimer() {
-  var run = normalizeRun(state.plainRun || defaultRun());
+  var run = normalizePlainRun(state.plainRun || defaultRun());
   /* The choice becomes the default run too, like the builder's —
      her last pick is the likeliest next one. */
   state.mode = run.mode;
@@ -4156,8 +4340,12 @@ var session = {
      steps) fall back to the session-level settings they came with. */
   curRun: function () {
     var lab = this.currentLab();
-    if (lab && lab.run) return normalizeRun(lab.run);
-    return normalizeRun({ mode: this.mode, togetherMinutes: this.togetherMinutes, inTurnSeconds: this.inTurnSeconds, roundSeconds: this.roundSeconds });
+    /* A plain session reads its run through normalizePlainRun so
+       its wider minutes (and the In turn fallback) survive every
+       read — normalizeRun would clamp a 15-minute plain run back
+       to 5 mid-session (batch .56). */
+    if (lab && lab.run) return this.plain ? normalizePlainRun(lab.run) : normalizeRun(lab.run);
+    return this.plain ? normalizePlainRun({ mode: this.mode, togetherMinutes: this.togetherMinutes, inTurnSeconds: this.inTurnSeconds, roundSeconds: this.roundSeconds }) : normalizeRun({ mode: this.mode, togetherMinutes: this.togetherMinutes, inTurnSeconds: this.inTurnSeconds, roundSeconds: this.roundSeconds });
   },
   curMode: function () { return this.curRun().mode; },
   segmentSeconds: function () {
@@ -4422,9 +4610,11 @@ var session = {
   advance: function () {
     /* Plain timer: the mode alone sets the structure, with no
        items and no labs to move between. Freeform runs its time
-       once and finishes; In turn restarts its interval forever;
-       Rounds cycles round → 10s break → next round forever —
-       all until Finish is tapped. */
+       once and finishes; Rounds cycles round → 10s break → next
+       round forever — all until Finish is tapped. (In turn is
+       not a plain mode since batch .56 — normalizePlainRun keeps
+       it from ever reaching a plain session; the branch below
+       stays only as a harmless fallback.) */
     if (this.plain) {
       var pmode = this.curMode();
       if (pmode === "rounds") {
@@ -4589,9 +4779,14 @@ function openSession(cfg) {
   session.inTurnSeconds = cfg.inTurnSeconds || state.inTurnSeconds || TURN_SECONDS;
   session.roundSeconds = cfg.roundSeconds || state.roundSeconds || 60;
   session.labs.forEach(function (lab) {
-    if (!lab.run && cfg.mode) lab.run = normalizeRun({ mode: cfg.mode, togetherMinutes: session.togetherMinutes, inTurnSeconds: session.inTurnSeconds, roundSeconds: session.roundSeconds });
-    else if (lab.run) lab.run = normalizeRun(lab.run);
+    /* A plain session's runs go through normalizePlainRun, never
+       normalizeRun alone (batch .56): it maps In turn to Freeform
+       AND keeps the plain timer's wider minute set, both of which
+       normalizeRun would clamp away. Lab sessions are untouched. */
+    if (!lab.run && cfg.mode) lab.run = session.plain ? normalizePlainRun({ mode: cfg.mode, togetherMinutes: session.togetherMinutes, inTurnSeconds: session.inTurnSeconds, roundSeconds: session.roundSeconds }) : normalizeRun({ mode: cfg.mode, togetherMinutes: session.togetherMinutes, inTurnSeconds: session.inTurnSeconds, roundSeconds: session.roundSeconds });
+    else if (lab.run) lab.run = session.plain ? normalizePlainRun(lab.run) : normalizeRun(lab.run);
   });
+  if (session.plain && session.mode === "inturn") session.mode = "together";
   session.labIndex = 0;
   session.round = 1;
   session.roundNumber = 1;
@@ -4866,7 +5061,13 @@ function renderSession() {
     if (session.done) {
       ph += '<div class="plain-stage">';
       ph += '<p class="fd plain-finished">Finished</p>';
-      ph += '<div class="mt4"><button type="button" class="btn-lg btn-lg-primary" id="s-plain-back">' + icon("chevL", 20) + " Back to Timer</button></div>";
+      /* Run again (batch .56): one tap restarts this same plain
+         run — same mode, same duration, Coach as it was — with no
+         trip back through the setup. Colours swapped in batch .57
+         at her word: Back to Timer is yellow (volt), Run again is
+         orange (primary). The lab-session Done screen is separate
+         and untouched. */
+      ph += '<div class="mt4" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button type="button" class="btn-lg btn-lg-volt" id="s-plain-back">' + icon("chevL", 20) + ' Back to Timer</button><button type="button" class="btn-lg btn-lg-primary" id="s-plain-again">' + icon("restart", 20) + " Run again</button></div>";
       ph += "</div>";
     } else if (mode === "rounds" && session.phase === "break") {
       ph += '<div class="plain-stage">';
@@ -4906,6 +5107,16 @@ function renderSession() {
     if (pPause) pPause.addEventListener("click", function () { session.startPause(); });
     var pBack = document.getElementById("s-plain-back");
     if (pBack) pBack.addEventListener("click", function () { session.close(); });
+    var pAgain = document.getElementById("s-plain-again");
+    if (pAgain) pAgain.addEventListener("click", function () {
+      /* Restart the run that just finished, exactly as it ran:
+         capture its run and Coach setting before close() resets
+         the session, then start a fresh plain session with them. */
+      var againRun = session.curRun();
+      var againCoach = session.coach;
+      session.close();
+      openSession({ labs: [{ title: "", pairs: [], items: [], run: againRun }], loop: true, plain: true, coach: againCoach });
+    });
     return;
   }
   /* Per-lab fit: the stacked modes show every item at once, so
@@ -5215,7 +5426,7 @@ function renderLabs() {
   h += '<p class="dim small" style="margin:6px 0 0;">Saved setups for the Conductor — Four points, Shapeshifter and Word bloom. Load one to open it there with its settings.</p>';
   h += '<div id="labs-conductor-presets" class="mt3"></div>';
   h += '<div id="labs-blooms" class="mt3"></div>';
-  h += '<div class="mt4 row" style="justify-content:center;gap:8px;"><button type="button" class="btn" id="labs-defaults-btn" aria-label="Open the catalog defaults checklist — choose which categories and items the tool includes by default">Catalog defaults</button><button type="button" class="btn" id="labs-guide-btn" aria-label="Open the style guide">Style guide</button></div>';
+  h += '<div class="mt4 row wrap" style="justify-content:center;gap:8px;"><button type="button" class="btn" id="labs-defaults-btn" aria-label="Open the catalog defaults checklist — choose which categories and items the tool includes by default">Catalog defaults</button><button type="button" class="btn" id="labs-guide-btn" aria-label="Open the style guide">Style guide</button><button type="button" class="btn" id="labs-reset-btn" aria-label="Reset this copy of the tool to its defaults — erases everything stored in this copy only">Reset to defaults</button></div>';
   el.innerHTML = h;
   if (editingWild) {
     var wildNameInput = document.getElementById("labs-wild-name");
@@ -5288,6 +5499,17 @@ function renderLabs() {
   });
   document.getElementById("labs-guide-btn").addEventListener("click", openStyleGuide);
   document.getElementById("labs-defaults-btn").addEventListener("click", openDefaults);
+  /* Reset to defaults: quiet plain button, out of the daily path
+     beside Catalog defaults / Style guide. It only opens the
+     confirm — the wipe itself needs the modal's second tap. */
+  document.getElementById("labs-reset-btn").addEventListener("click", function () {
+    openConfirm({
+      title: "Reset to defaults?",
+      body: "This erases ALL stored data in THIS copy of the tool only — your labs, notes, categories, custom items, hidden notes, note edits, Conductor presets, saved blooms and today's session — and reloads the tool fresh from its built-in defaults: the sample notes and labs a clean install starts with. It does not touch any other copy — not your Home Screen app, not any other browser — and it does not touch your exported labs.json files.",
+      confirmLabel: "Reset everything",
+      onConfirm: resetToDefaults
+    });
+  });
   renderLabsYourLab();
   renderLabsList();
   renderLabsConductor();
@@ -5522,7 +5744,7 @@ function renderLabsList() {
         noteKeys.forEach(function (key) {
           var n = findUnifiedNote(key);
           if (!n) return;
-          h += '<button type="button" class="lab-note-box" data-lab-open-note="' + esc(key) + '" aria-label="Open note for this lab: ' + esc(n.title) + '"><span style="min-width:0;"><span class="t">' + esc(n.title) + "</span>" + icon("chevR", 16) + "</button>";
+          h += '<button type="button" class="lab-note-box" data-lab-open-note="' + esc(key) + '" aria-label="Open note for this lab: ' + esc(n.title) + '"><span style="min-width:0;"><span class="t">' + esc(n.title) + "</span></span>" + icon("chevR", 16) + "</button>";
         });
         h += "</div>";
       } else {
@@ -6935,13 +7157,20 @@ function filteredNotes() {
   return list;
 }
 function noteCardHTML(n) {
-  /* Cards show the note and its tags — no "Lab: …" line (the lab
-     link lives on the note's own page and on the lab's card). The
-     tags sit at the bottom of the card on ONE line: the row
-     scrolls sideways when they don't fit, with no scrollbar. */
+  /* Cards show the note and its tags — no "Lab: …" link line (the
+     lab link lives on the note's own page and on the lab's card).
+     One exception (batch .56): a note that has been saved as a lab
+     carries the lab list's own marker — plain yellow "Note lab"
+     text, the same .kicker.volt treatment the Labs list uses, so
+     the two lists read the same. The tags sit at the bottom of
+     the card on ONE line: the row scrolls sideways when they
+     don't fit, with no scrollbar. */
   var tags = state.noteTags[n.key] || [];
   var h = '<div class="note-card">';
-  h += '<button type="button" data-open-note="' + esc(n.key) + '" aria-label="Open note: ' + esc(n.title) + '" style="display:flex;width:100%;align-items:flex-start;justify-content:space-between;gap:12px;text-align:left;"><span class="note-excerpt">' + esc(n.body) + '</span><span class="dim" style="flex:none;margin-top:2px;">' + icon("chevR", 20) + "</span></button>";
+  h += '<button type="button" data-open-note="' + esc(n.key) + '" aria-label="Open note: ' + esc(n.title) + '" style="display:flex;width:100%;align-items:flex-start;justify-content:space-between;gap:12px;text-align:left;padding:0;"><span class="note-excerpt">' + esc(n.body) + '</span><span class="dim" style="flex:none;margin-top:2px;">' + icon("chevR", 20) + "</span></button>";
+  if (findNoteLab(n.key)) {
+    h += '<p class="kicker volt" style="margin:8px 0 0;">Note lab</p>';
+  }
   if (tags.length > 0) {
     h += '<div class="note-card-tags no-scrollbar" role="group" aria-label="Tags on this note">';
     tags.forEach(function (tag) {
@@ -8496,6 +8725,7 @@ function renderStyleGuide() {
   b = "";
   b += item("Note card \u00b7 .note-card with excerpt, chevron and one-line tags", '<div class="note-card"><button type="button" style="display:flex;width:100%;align-items:flex-start;justify-content:space-between;gap:12px;text-align:left;"><span class="note-excerpt">Leading head snaking \u2014 keep the head loose and let it lead the phrase.</span><span class="dim" style="flex:none;margin-top:2px;">' + icon("chevR", 20) + '</span></button><div class="note-card-tags no-scrollbar" role="group"><button type="button" class="tagchip">Snaking</button><button type="button" class="tagchip">Head</button></div></div>', "press shrinks the whole card");
   b += item("Note card \u00b7 no tags", '<div class="note-card"><button type="button" style="display:flex;width:100%;align-items:flex-start;justify-content:space-between;gap:12px;text-align:left;"><span class="note-excerpt">Reach through the arm, not just wave.</span><span class="dim" style="flex:none;margin-top:2px;">' + icon("chevR", 20) + "</span></button></div>");
+  b += item("Note card · saved as a lab (Note lab marker)", '<div class="note-card"><button type="button" style="display:flex;width:100%;align-items:flex-start;justify-content:space-between;gap:12px;text-align:left;"><span class="note-excerpt">Reach through the arm, not just wave.</span><span class="dim" style="flex:none;margin-top:2px;">' + icon("chevR", 20) + '</span></button><p class="kicker volt" style="margin:8px 0 0;">Note lab</p></div>', "the same plain volt text the Labs list uses");
   b += item("Queue row \u00b7 .drill-row (Today)", '<div class="drill-row"><span class="fd dim" style="width:20px;flex:none;text-align:center;font-size:14px;font-weight:900;">1</span><span class="grow" style="min-width:0;"><span class="fd" style="display:block;font-size:12px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Fixed Points \u00b7 Traces</span><span class="small" style="display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tag);">Fixed Points \u00b7 Traces</span><span style="display:block;margin-top:4px;"><button type="button" class="run-badge">' + icon("timer", 14) + ' Freeform \u00b7 5 min</button></span></span><button type="button" class="stepper" disabled aria-label="Move up specimen">' + icon("chevU", 16) + '</button><button type="button" class="stepper" aria-label="Move down specimen">' + icon("chevD", 16) + '</button><button type="button" class="stepper" aria-label="Edit specimen">' + icon("pencil", 16) + '</button><button type="button" class="stepper" aria-label="Remove specimen">' + icon("x", 16) + "</button></div>");
   b += item("Queue row, current \u00b7 .drill-row.current (volt border)", '<div class="drill-row current"><span class="fd dim" style="width:20px;flex:none;text-align:center;font-size:14px;font-weight:900;">2</span><span class="grow" style="min-width:0;"><span class="fd" style="display:block;font-size:12px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Traces \u00b7 Arms</span><span class="small" style="display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tag);">Traces \u00b7 Arms</span><span style="display:block;margin-top:4px;"><button type="button" class="run-badge">' + icon("timer", 14) + " In turn \u00b7 30s each</button></span></span></div>");
   b += item("Today total line \u00b7 .today-total", '<div class="today-total" style="margin-top:0;"><span class="big">10 min</span><span class="dim">first pass \u00b7 2 labs</span></div>');
@@ -8613,7 +8843,7 @@ function renderStyleGuide() {
   b += item("Session stage \u00b7 Freeform (kicker, items, clock, bar, transport)", '<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 16px;"><p class="kicker accent" style="font-size:12px;margin:0;text-align:center;">Freeform <span class="dim">\u00b7 5 min</span></p><div class="session-items" style="margin-top:8px;"><div style="text-align:center;"><p class="kicker dim" style="margin:0;">Character</p><p class="fd session-item" style="font-size:36px;">Gestures</p></div><div style="text-align:center;"><p class="kicker dim" style="margin:0;">Random Texture<button type="button" class="iconbtn iconbtn-s session-reroll" aria-label="Shuffle specimen">' + icon("shuffle", 12) + '</button></p><p class="fd session-item" style="font-size:36px;">Waves</p></div></div><p class="fd session-clock" style="text-align:center;">4:47</p><div class="bar session-bar" style="margin-top:16px;"><i style="width:8%;"></i></div><div class="session-transport">' + transportHTML() + "</div></div>", "transport is the tool\u2019s own builder \u2014 session list / prev / Pause / next / add-note + Lab N of M — and a Random slot's label carries the shuffle button: tap to re-roll just that slot");
   b += item("Transport, paused \u00b7 Resume state", '<div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;"><div class="transport-row"><button type="button" class="skipbtn" aria-label="Session list specimen">' + icon("list", 24) + '</button><button type="button" class="skipbtn" aria-label="Prev specimen">' + icon("prev", 24) + '</button><button type="button" class="transport">' + icon("play", 24) + ' Resume</button><button type="button" class="skipbtn" aria-label="Next specimen">' + icon("next", 24) + '</button><button type="button" class="skipbtn" aria-label="Add note specimen">' + icon("edit", 24) + '</button></div><p class="lab-of">Lab 1 of 2</p></div>');
   b += item("Plain timer stage \u00b7 .plain-clock (bigger than the session clock)", '<div class="plain-stage" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;"><p class="kicker accent" style="font-size:12px;margin:0 0 14px;">Freeform <span class="dim">\u00b7 5 min</span></p><p class="fd plain-clock">4:47</p><div class="bar session-bar"><i style="width:8%;"></i></div></div>');
-  b += item("Plain timer, finished \u00b7 .plain-finished + way back", '<div class="plain-stage" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;"><p class="fd plain-finished">Finished</p><div class="mt4"><button type="button" class="btn-lg btn-lg-primary">' + icon("chevL", 20) + " Back to Timer</button></div></div>");
+  b += item("Plain timer, finished · .plain-finished + Run again / way back", '<div class="plain-stage" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;"><p class="fd plain-finished">Finished</p><div class="mt4" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button type="button" class="btn-lg btn-lg-volt">' + icon("chevL", 20) + ' Back to Timer</button><button type="button" class="btn-lg btn-lg-primary">' + icon("restart", 20) + ' Run again</button></div></div>');
   b += item("Break stage \u00b7 .break-big on break blue (Rounds / plain)", '<div style="background:var(--break-bg);border-radius:8px;padding:16px;text-align:center;"><p class="kicker" style="font-size:12px;margin:0;color:var(--break);">Round 1 done</p><p class="fd break-big">Break \u2014 next round in 9s</p><div class="bar session-bar"><i style="width:30%;background:var(--break);"></i></div></div>');
   b += item("Done headline \u00b7 48px Done + total line", '<div style="text-align:center;"><p class="fd" style="font-size:48px;font-weight:900;margin:0;">Done</p><p style="font-size:20px;font-weight:700;margin:6px 0 0;"><span class="volt">35s</span> <span class="dim">\u00b7 4 labs</span></p></div>');
   b += item("Mid-session notes preview \u00b7 .midnote-lab / .midnote-text (Done screen)", '<div style="text-align:left;"><p class="flabel">Notes you added</p><p class="midnote-lab">Fixed Points \u00b7 Traces</p><p class="midnote-text">\u2013 Note test first lab</p><p class="midnote-text">\u2013 Another note text</p></div>');
@@ -8651,7 +8881,7 @@ function renderStyleGuide() {
   b += line("Everything sits on a 4px grid \u2014 gaps, padding and margins in multiples of 4 (2px only for fine detail, 8px and up for rhythm): card padding 12\u201316px, rows 8px apart, sections 24px apart.");
   b += line("Radii: 12px cards, 8px fields and inset boxes, full pills for buttons and chips. The content column is at most 768px wide.");
   b += line("Pressed: buttons brighten; tappable cards shrink as one piece. Disabled controls sit at 35\u201340% opacity. Focus shows a 2px volt outline.");
-  b += line("The bottom tab bar is 40px of content (18px icon, label, tight padding) plus exactly the home-indicator inset, pinned with position:fixed; every screen clears the notch with the top safe-area inset.");
+  b += line("The bottom tab bar is 40px of content (18px icon, label, tight padding) plus the home-indicator inset — measured in script and clamped to 34px, never read from CSS env() — pinned with position:fixed; inside the Muse shell it lifts 96px clear of the shell's floating toolbar on phone-width views. Every screen clears the notch with the top safe-area inset.");
   h += rule("Type, spacing & shape", b);
 
   b = "";
@@ -12924,7 +13154,7 @@ function init() {
   openNoteWriter([], null);
   /* Bake-in channel: labs from the Muse version live in labs.json. */
   try {
-    fetch("data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTQuNTUiCn0=", { cache: "no-store" })
+    fetch("data:application/json;base64,ewogICJ2ZXJzaW9uIjogMiwKICAibGFicyI6IFsKICAgIHsKICAgICAgIm5hbWUiOiAiU2FtcGxlIGxhYiIsCiAgICAgICJwYWlycyI6IFsKICAgICAgICB7CiAgICAgICAgICAiY2F0ZWdvcnkiOiAiU3R5bGUiLAogICAgICAgICAgIml0ZW0iOiAiV2F2aW5nIgogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgImNhdGVnb3J5IjogIkNvbmNlcHQiLAogICAgICAgICAgIml0ZW0iOiAiVGhyZWFkcyIKICAgICAgICB9CiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJuYW1lIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICAgICJwYWlycyI6IFtdLAogICAgICAibm90ZUtleSI6ICJzYW1wbGUtMiIKICAgIH0KICBdLAogICJjdXN0b21JdGVtcyI6IHsKICAgICJUZWNobmlxdWUiOiBbCiAgICAgICJWaWJyYXRpb24iLAogICAgICAiUGxhY2VtZW50cyIKICAgIF0sCiAgICAiU3R5bGUiOiBbCiAgICAgICJMaXF1aWQiCiAgICBdLAogICAgIlRlYWNoZXIiOiBbCiAgICAgICJHaWZ0ZWQiLAogICAgICAiT2NlYW4iLAogICAgICAiSGF6ZSIsCiAgICAgICJNaW5oIgogICAgXSwKICAgICJUaXBzIjogWwogICAgICAiQ29tbWl0ISIsCiAgICAgICJCcmVhdGhlIiwKICAgICAgIk1vdmUgd2l0aCBpbnRlbnRpb24iLAogICAgICAiVGFrZSB5b3VyIHRpbWUiCiAgICBdLAogICAgIkNoYXJhY3RlciI6IFsKICAgICAgIk1hbm5lcmlzbXMiLAogICAgICAiR2VzdHVyZXMiCiAgICBdLAogICAgIlRleHR1cmUiOiBbCiAgICAgICJUZW5zaW9uIHNjYWxlIgogICAgXQogIH0sCiAgImN1c3RvbUNhdGVnb3JpZXMiOiBbXSwKICAibm90ZXMiOiBbXSwKICAiaGlkZGVuTm90ZXMiOiBbXSwKICAicmVtb3ZlZEl0ZW1zIjoge30sCiAgImJ1aWxkIjogIjIwMjYtMTEtMTUuNTgiCn0=", { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("labs.json " + r.status); return r.json(); })
       .then(function (json) {
         if (json && Array.isArray(json.labs)) applyBakedLabs(json.labs);
