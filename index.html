@@ -65,25 +65,21 @@
            the clamped number as an inline property, in every
            display mode, on load / pageshow / resize. */
         --inset-b: 0px;
-        /* Host clearance (batches .57–.58): extra room left UNDER
-           the tab bar when the tool runs inside the Muse shell,
-           whose floating toolbar pill floats over the page's
-           bottom edge and covers the bar outright, labels and all.
-           0 everywhere else — a plain browser tab and the Home
-           Screen app included; the html.host-muse rule beside the
-           tab bar raises it on phone-width Muse views only, and
-           the gate is Muse-only (see detectMuseShell in the
-           script), so clearing the Muse toolbar can never lift
-           the standalone copy's bar. */
-        --host-clear: 0px;
+        /* Viewport gap: in the Home Screen app, iOS can end the
+           layout viewport above the screen's real bottom edge (by
+           the status-bar height), so a fixed bottom:0 bar floats
+           that far up. measureBottomInset writes the measured gap
+           here; everything pinned to the bottom drops by it. 0px
+           wherever the viewport reaches the screen's bottom. */
+        --vp-gap: 0px;
         /* The tab bar's total height: 40px of content (2px inner top
            padding + 38px button: 4px pad, 18px icon, 2px gap, label,
            2px pad) plus the home-indicator inset. One variable, used
            everywhere something has to sit exactly above the bar.
-           --tabbar-space is the bar plus any host clearance: the
-           total room the app reserves at the bottom. */
+           --tabbar-space is the room the app reserves at the bottom
+           of the layout viewport: the bar, less any viewport gap. */
         --tabbar-h: calc(40px + var(--inset-b));
-        --tabbar-space: calc(var(--tabbar-h) + var(--host-clear));
+        --tabbar-space: calc(var(--tabbar-h) - var(--vp-gap));
       }
       * { box-sizing: border-box; }
       html, body { height: 100%; }
@@ -176,20 +172,9 @@
          slides under it. Its one script assist is
          measureBottomInset, which measures the bottom inset in
          script and writes it clamped — CSS no longer reads env()
-         for the bottom inset at all — and flags embedded hosts
-         for the clearance rule below. See --inset-b / --host-clear
-         at :root. */
-      #tabbar { position: fixed; left: 0; right: 0; bottom: var(--host-clear); z-index: 40; height: var(--tabbar-h); border-top: 1px solid var(--border); background: rgba(28, 27, 32, 0.97); }
-      /* Inside the Muse shell, whose floating toolbar pill
-         covers the bottom ~83pt of the screen (measured from her
-         Nov 15 screenshots — see detectMuseShell): lift the bar
-         fully above the pill, with clearance. Phone-width only —
-         a wide Muse view has room and different chrome. The
-         class is set by detectMuseShell; a page outside the
-         Muse shell — browser tab or the Home Screen app — never
-         carries it, so this rule can never raise the standalone
-         copy's bar (batches .57–.58). */
-      @media (max-width: 820px) { html.host-muse { --host-clear: 96px; } }
+         for the bottom inset at all — and the viewport gap. See
+         --inset-b / --vp-gap at :root. */
+      #tabbar { position: fixed; left: 0; right: 0; bottom: calc(0px - var(--vp-gap)); z-index: 40; height: var(--tabbar-h); border-top: 1px solid var(--border); background: rgba(28, 27, 32, 0.97); }
       #tabbar .inner { display: grid; grid-template-columns: repeat(4, 1fr); height: 100%; max-width: 768px; margin: 0 auto; padding: 2px 8px var(--inset-b); }
       #tabbar button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 2px; border-radius: 8px; color: var(--dim); }
       #tabbar button svg.ic { width: 18px; height: 18px; }
@@ -259,6 +244,7 @@
 
       /* ---------- labs ---------- */
       .lab-card { padding: 12px; }
+      #labs-list .lab-card { padding-left: 20px; }
       .lab-card + .lab-card { margin-top: 12px; }
       .lab-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
       /* Blooms in Labs: same card rhythm as labs, word preview in
@@ -376,7 +362,10 @@
       .iconbtn:disabled { opacity: 0.35; }
       .note-pager { gap: 0; }
       .note-pager-count { min-width: 40px; text-align: center; color: var(--dim); font-variant-numeric: tabular-nums; }
-      .note-pre-plain { margin-top: 20px; min-height: 0; }
+      /* The note's text box is as tall as the editor's field + its
+         Cancel / Save row, so the tags below never move when she
+         taps in to edit. */
+      .note-pre-plain { margin-top: 32px; min-height: 232px; cursor: text; outline: none; }
       .tagchip-add { display: inline-flex; align-items: center; gap: 4px; background: none; color: var(--tag); cursor: pointer; }
       .tagchip-add > svg.ic { width: 12px; height: 12px; }
       .note-divider { height: 1px; background: var(--border); margin: 20px 0 16px; }
@@ -433,9 +422,11 @@
       .slot-act { flex: none; background: var(--surface-alt); color: var(--dim); }
       .slot-act.volt { color: var(--volt); }
       /* Ephemeral toast */
-      #toast { position: fixed; left: 0; right: 0; top: max(12px, env(safe-area-inset-top)); z-index: 90; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
+      #toast { position: fixed; left: 0; right: 0; top: 30%; z-index: 90; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
       #toast[hidden] { display: none; }
-      #toast .pill { border: 1px solid rgba(228,241,58,0.6); background: var(--surface); color: var(--text); border-radius: var(--radius); padding: 12px 20px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.5); }
+      #toast .pill { display: flex; align-items: center; gap: 8px; margin: 0; border: 1px solid rgba(228,241,58,0.6); background: var(--surface); color: var(--text); border-radius: var(--radius); padding: 8px 6px 8px 20px; text-align: left; box-shadow: 0 16px 40px rgba(0,0,0,0.5); pointer-events: auto; }
+      #toast .toast-msg { margin: 0; min-width: 0; }
+      .toast-x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: var(--dim); }
       /* Modal chrome — every modal backdrop shares one fixed,
          centered-flex dim layer; each modal's own rule keeps only
          its alignment, padding, background tint and z-index. */
@@ -455,13 +446,18 @@
       .break-big { color: var(--break); overflow-wrap: break-word; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
       /* Notes: one search-and-filter panel above the list */
       #view-notes { position: relative; }
-      /* The Notes list is a column: the search/filter panel sits on
-         top and the results scroll in their own box beneath it, so
-         the panel can never ride over the list or its headings. */
+      /* The Notes list scrolls in its own box. "Your notes" scrolls
+         away with the list; the search field and the sort + tag row
+         under it stick to the box's top, and the cards pass under
+         them. */
       #view-notes.notes-list-mode { display: flex; flex-direction: column; overflow: hidden; }
       #view-notes.notes-list-mode[hidden] { display: none; }
-      .notes-sticky { flex: none; }
-      .notes-results-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-top: 16px; }
+      .notes-results-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+      .notes-title { flex: none; }
+      .notes-sticky { position: sticky; top: 0; z-index: 15; padding: 24px 0 16px; background: var(--bg); }
+      .notes-chips { position: relative; }
+      .notes-chips .all-tags-row { padding-bottom: 0; }
+      .notes-chips .export-menu.lf-menu { right: auto; top: calc(100% + 4px); }
       .notes-filter { padding: 12px; }
       .search-wrap { position: relative; }
       .search-wrap .search-ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--dim); pointer-events: none; display: inline-flex; }
@@ -482,7 +478,7 @@
       .tagchip[aria-pressed="true"] { background: var(--tag); border-color: var(--tag); color: var(--ink); }
       .tagchip .xbtn, .pairchip .xbtn { display: inline-flex; align-items: center; justify-content: center; margin-right: -4px; padding: 2px; color: inherit; }
       .tagchip .xbtn > svg.ic, .pairchip .xbtn > svg.ic { width: 12px; height: 12px; }
-      .suggchip { border: 1px dashed rgba(53,208,127,0.6); padding: 0 12px; color: var(--accent); background: none; }
+      .suggchip { border: 1px dashed rgba(79,195,207,0.5); padding: 0 12px; color: var(--tag); background: none; }
       .note-card { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 12px 16px; }
       .note-card + .note-card { margin-top: 8px; }
       /* The card's open button carries the excerpt: browsers give a
@@ -539,7 +535,7 @@
       #tabbar button:disabled { opacity: 0.35; }
 
       /* ================= batch 3 + 4 sync with the sidebar tool (2026-11-09) ================= */
-      :root { --overlay: #3e3b45; }
+      :root { --overlay: #3e3b45; --toast: rgba(13,13,15,0.9); }
       /* Pressed state: a button brightens while pushed — its TEXT no
          longer shrinks (batch .20). The shrink now belongs to the
          whole clickable entity instead: tappable list items and
@@ -563,6 +559,7 @@
          and the Conductor panel: the border color as background, no
          border, no shadow. Toast text is volt. */
       #toast .pill, .modal-card, .tag-drop, .conductor-panel { background: var(--overlay); border: none; box-shadow: none; }
+      #toast .pill { background: var(--toast); }
       .modal-actions .btn-lg { flex: 1; }
       .conductor-panel { backdrop-filter: none; }
       /* Toast fades: quick in, quick out. */
@@ -577,13 +574,12 @@
       input, textarea, select { scroll-margin-bottom: 9rem; }
       /* The Timer's sticky footer sits on the elevated surface color. */
       #timer-footer { background: var(--surface); }
-      /* Session transport: prev / pause / next on one line, Lab N of M under it. */
+      /* Session transport: prev / pause / next on one line. */
       .transport-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 28px; }
       /* .skipbtn geometry is the shared Icon L base above; only
          its bordered fill stays here. */
       .skipbtn { border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); }
       .skipbtn:disabled { opacity: 0.35; }
-      .lab-of { margin: 8px 0 0; text-align: center; color: var(--dim); }
       /* Notes inside a lab: small note-boxes — slightly rounded
          rectangles in the note colors, never tag pills. */
       .lab-note-box { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--border); background: var(--bg); border-radius: var(--radius-item); padding: 8px 12px; text-align: left; }
@@ -720,8 +716,8 @@
       /* ================= iPhone safe areas =================
          The page draws under the status bar / notch (viewport-fit=cover
          + a translucent status bar in the home-screen app), so the app
-         column starts below the top inset. The insets are 0 in the
-         Muse shell frame and on desktop, so nothing moves there.
+         column starts below the top inset. The insets are 0 on
+         desktop, so nothing moves there.
          The app column is exactly the dynamic viewport tall and
          reserves the tab bar's height at its bottom; the tab bar
          itself is position:fixed to the screen's bottom edge (see
@@ -755,7 +751,7 @@
       /* No Today box: the whole Timer page IS the Today section and
          scrolls like every other view. Add lab lives in the sticky
          footer, fixed directly above Start. */
-      #view-timer { display: block; overflow-y: auto; }
+      #view-timer { display: flex; gap: 0; overflow: hidden; }
       #timer-footer { box-shadow: 0 -10px 28px rgba(0,0,0,0.5); }
       /* (.today-add was removed in the batch .38 cleanup.) */
       /* A queued lab's run reads as plain orange text — no pill, no
@@ -824,7 +820,7 @@
          scrollbar (the shared .no-scrollbar rules hide it). Each
          chip keeps its natural width and never wraps or stretches
          the card. */
-      .note-card-tags { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overflow-y: hidden; max-width: 100%; margin-top: 8px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+      .note-card-tags { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overflow-y: hidden; max-width: 100%; margin-top: 8px; -webkit-overflow-scrolling: touch; }
       .note-card-tags .tagchip { flex: none; }
       /* A tag chip can never be wider than its container: its label
          ellipsises inside the chip instead of pushing the layout
@@ -892,14 +888,12 @@
         .note-card { transition: none; }
         .note-card:active { transform: none; }
       }
-      /* Session transport is PINNED: prev / pause / next and the
-         Lab N of M line live in their own block at the bottom of
+      /* Session transport is PINNED: prev / pause / next live in their own block at the bottom of
          the session, right above the tab bar, at the same position
          in every mode and for every lab — the stage above flexes,
          the transport never moves. */
       .session-transport { flex: none; padding-top: 12px; }
       .session-transport .transport-row { margin-top: 0; }
-      .session-transport .lab-of { margin-bottom: 0; }
       .session-center { justify-content: flex-start; }
       /* Rounds: the content column fills the stage so its items
          block can spread; a break just centers its countdown. */
@@ -1631,7 +1625,7 @@
          together most of the ~100px lift she asked for; the
          close × stays clear at the right, the heading is
          centred short text. */
-      .note-prompt-tag { color: #4a4752; margin-right: 10px; }
+      .note-prompt-tag { color: #4a4752; }
       .drill-row .stepper { border: none; background: transparent; }
       .move-list .btn.move-sel { background: var(--volt); border-color: var(--volt); color: var(--ink); }
       .modal-scroll { margin: 0 -6px; padding: 0 6px; }
@@ -1669,7 +1663,7 @@
          retire.
          (2) Tag filtering, option B: no new CSS. The active
          filter chip carries the existing .tagchip .xbtn ×, and
-         no selected-tag row renders (see notesFilterMetaHTML). */
+         no selected-tag row renders. */
       .btn-ghost { background: var(--surface-alt); border-color: var(--surface-alt); color: var(--text); }
 
       /* ================= batch .78: the eight missed items from the transcript audit (2026-12-07) =================
@@ -1861,7 +1855,6 @@
       #notes-fan .fan-main, #labs-fan .fan-main { background: var(--volt); color: var(--ink); }
 
       /* ---------- selection & accents ---------- */
-      .suggchip { border-color: rgba(53,208,127,0.6); }
       .tagchip[aria-pressed="true"] { color: var(--ink); }
       .kicker.accent, .run-badge, .sess-line .sess-meta { color: var(--run); }
       /* The Timer's quiet row: three ghost Ms on one line, the first
@@ -1927,8 +1920,6 @@
       #labs-list .iso + .iso { margin-top: 12px; }
       .queue-item > .iso { flex: 1 1 auto; }
       .queue-item:has(> .iso) > .queue-num { margin-bottom: 8px; }
-      /* Notes list: more room above the title and the results. */
-      .notes-results-scroll { padding-top: 20px; }
       /* Categories: + New item is a dashed tag-teal outline. */
       .cat-item-box.cat-item-add { background: none; border: 1px dashed rgba(79,195,207,0.5); border-radius: 999px; }
       /* Conductor session: the stage is the whole session screen,
@@ -1951,6 +1942,44 @@
       .t-hero, .session-item, .break-big, .plain-break-big, .plain-finished, .done-title { font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1.15; letter-spacing: 0; text-transform: none; }
       @media (min-width: 700px) { .session-item { font-size: 64px; line-height: 1; } }
       .t-title, .modal-title, .labs-switch-btn, .builder-head-tabs button, .party-caption h2, .party-sheet-head h2 { font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: 0; text-transform: uppercase; }
+      /* Categories search results (Figma "Top search · per page"). */
+      .cat-search-results { display: grid; gap: 12px; padding-top: 16px; }
+      .cat-search-group { display: grid; gap: 10px; padding: 12px 16px 14px; border-radius: var(--radius); background: var(--surface); }
+      .cat-search-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; text-align: left; }
+      .cat-search-name { flex: 1 1 auto; min-width: 0; color: var(--text); }
+      .cat-search-chev { display: inline-flex; flex: none; }
+      mark.hl { background: none; color: var(--volt); }
+      .tagpg { padding-bottom: 32px; }
+      .tagpg p { margin: 0; }
+      .btn.tagpg-back { background: transparent; border-color: transparent; padding: 0 14px; }
+      .tagpg-title { margin: 20px 0 0; font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1.15; text-transform: uppercase; color: var(--tag); overflow-wrap: break-word; }
+      .tagpg-meta { margin-top: 6px; }
+      .tagpg-body { display: grid; gap: 16px; padding-top: 24px; }
+      .tagpg-stats { display: flex; gap: 8px; }
+      .tagpg-stat { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: var(--surface); border-radius: 16px; }
+      .tagpg-sections { display: grid; gap: 48px; }
+      .tagpg-tips { display: grid; gap: 24px; padding: 14px 16px 16px; background: var(--surface); border-radius: 16px; }
+      .tagpg-tip-groups { display: grid; gap: 32px; }
+      .tagpg-tip { display: grid; gap: 6px; }
+      .tagpg-volt { color: var(--volt); }
+      .tagpg-tag { color: var(--tag); }
+      .tagpg-notes { display: grid; gap: 16px; flex: 1; min-width: 0; }
+      .tagpg-note { display: grid; width: 100%; padding: 0; border: none; background: none; color: var(--text); text-align: left; cursor: pointer; }
+      .tagpg-note-title { padding-top: 4px; font-family: var(--font-body); font-size: 12px; font-weight: 400; line-height: 1.5; }
+      .tagpg-note-body { font-family: var(--font-body); font-size: 16px; font-weight: 400; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
+      .tagpg-group { display: grid; gap: 24px; }
+      .tagpg-thread { display: grid; gap: 10px; }
+      .tagpg-head { display: flex; align-items: center; gap: 8px; }
+      .tagpg-head > :first-child { flex: 1; min-width: 0; }
+      .tagpg-barred { display: flex; gap: 12px; }
+      .tagpg-barred::before { content: ""; flex: none; width: 2px; border-radius: 2px; background: var(--border); }
+      .tagpg-labs { display: grid; gap: 16px; }
+      .tagpg-labs .drill-row.queue-card { padding: 12px 14px; gap: 8px; }
+      .tagpg-labs .iconbtn { border-radius: 999px; }
+      .tagpg-labs .iconbtn.btn-pink { background: var(--queue); border-color: var(--queue); color: var(--ink); }
+      .tagpg-queued { display: inline-flex; align-items: center; justify-content: center; color: var(--text); }
+      /* Page titles match a running prompt's text (30px, sessionItemAttrs); modal and builder heads stay 22px. */
+      h2.t-title:not(.builder-head *), .labs-switch-btn { font-size: 30px; }
       .t-section, .card-head, h2.sec, .info-notes-head, .done-summary { font-family: var(--font-display); font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: 0; text-transform: uppercase; }
       .t-heading, .queue-num, .today-total .big, .sess-total .big, .log-row .s, .party-row dd { font-family: var(--font-display); font-size: 16px; font-weight: 700; line-height: 1.25; letter-spacing: 0; text-transform: none; }
       .t-row, .queue-title, .midnote-lab { font-family: var(--font-display); font-size: 14px; font-weight: 600; line-height: 1.25; letter-spacing: 0; text-transform: none; }
@@ -1961,7 +1990,7 @@
       .t-body-l, .field, .tag-input, .search-input, .tag-drop button, .move-list .btn, .note-pre, .note-pre-plain, .note-body-input { font-family: var(--font-body); font-size: 16px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
       .field, .tag-input, .search-input { line-height: normal; }
       .t-body, body, .base, .modal-body, .bloom-preview, .cond-summary, .today-hint, .note-excerpt, .midnote-text, .done-note-line, .info-rows, .info-note-body, .info-notes-empty, .ghost-1 { font-family: var(--font-body); font-size: 14px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
-      .t-body-medium, .log-row .t, .lab-note-line .t, .lab-note-box .t, .prompt-check-label, .load-summary, .lab-of, .ctl-stepper .ctl-val, .info-row > span:last-child, #notes-fan .fan-opt, .btn[data-labnote], .party-select-wrap select { font-family: var(--font-body); font-size: 14px; font-weight: 500; line-height: 1.5; letter-spacing: 0; text-transform: none; }
+      .t-body-medium, .log-row .t, .lab-note-line .t, .lab-note-box .t, .prompt-check-label, .load-summary, .ctl-stepper .ctl-val, .info-row > span:last-child, #notes-fan .fan-opt, .btn[data-labnote], .party-select-wrap select { font-family: var(--font-body); font-size: 14px; font-weight: 500; line-height: 1.5; letter-spacing: 0; text-transform: none; }
       .t-small, .small, .sm2, .dim.small, .lab-note-box .g, .def-item, .run-desc, .log-row .m, .today-total, .sess-total, .info-note-date, .party-clip-status, .party-row dd small, .party-missing, .ghost-2 { font-family: var(--font-body); font-size: 12px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
       .t-small-medium, .minchip, .tagchip, .suggchip, .pairchip, .cat-item-box, .chip-s, .chip-m, .jumpchip, .run-badge, .session-elapsed, .lab-name-line, .ctl-val { font-family: var(--font-body); font-size: 12px; font-weight: 500; line-height: 1.5; letter-spacing: 0; text-transform: none; }
 
@@ -1992,6 +2021,7 @@
       .btn.btn-back { padding: 0 14px; }
 
       .prompt-check { padding-top: 12px; margin-top: 0; }
+      .note-detail-rest .prompt-check { padding-top: 0; }
       /* Checkbox (20px) and Small checkbox (16px, catalog items) */
       .prompt-check input, .def-cat-head input, .def-item input { appearance: none; -webkit-appearance: none; box-sizing: border-box; border-radius: 4px; border: 1px solid var(--stroke-strong); background: var(--surface-alt) center / 14px 14px no-repeat; }
       .def-item input { width: 16px; height: 16px; }
@@ -2004,7 +2034,8 @@
 
       .note-detail-rest[inert] { opacity: 0.4; }
       .tagchip:has(> .xbtn) { padding-right: 6px; }
-      .btn.t-button-l { font-size: 14px; }
+      .btn.t-button-l { font-size: 14px; height: 32px; padding-top: 0; padding-bottom: 0; }
+      .note-body-input.note-body-edit { display: block; }
       /* Button S labels are Label S size and tracking, extra bold like every button */
       .btn-s, .btn.btn-s { font-size: 11px; letter-spacing: 0.06em; }
       .tagchip.tagchip-add-dashed { background: none; border: 1px dashed rgba(79,195,207,0.5); }
@@ -2035,16 +2066,24 @@
          button's 24px lift + 64px circle, plus a 16px gap, so the
          last row scrolls clear of the button. */
       :root { --fab-clear: 104px; }
-      .view:has(> #labs-fan, > #cats-fan) { padding-bottom: var(--fab-clear); }
+      .split:has(> #labs-fan, > #cats-fan) > .page-body { padding-bottom: var(--fab-clear); }
       #view-notes.notes-list-mode:has(#notes-fan) .notes-results-scroll { padding-bottom: var(--fab-clear); }
-      /* Page titles stay at the top while the page scrolls under
-         them. The band runs edge to edge over the view's padding;
-         once the page has scrolled (.is-stuck), a 12px strip of
-         page colour hangs under it so cards never touch the title.
-         The strip is a shadow, so the resting layout is unchanged. */
-      .view .page-head { position: sticky; top: -12px; z-index: 6; margin-left: -12px; margin-right: -12px; margin-top: -12px; padding: 12px 12px 0; background: var(--bg); }
-      .view .page-head { box-shadow: 0 -12px 0 var(--bg); }
-      .view .page-head.is-stuck { box-shadow: 0 -12px 0 var(--bg), 0 12px 0 var(--bg); }
+      /* Page titles stay put while the page scrolls under them. A
+         .split view is a column: the .page-head never scrolls and
+         the .page-body under it does, so iOS's rubber-band at the
+         top springs the content only, never the title (the Notes
+         search bar's pattern). Once the body has scrolled
+         (.is-stuck), a 12px strip of page colour hangs under the
+         head so cards never touch the title. */
+      .view.split { display: flex; flex-direction: column; gap: 0; overflow: hidden; padding: 0; }
+      .view.split[hidden] { display: none; }
+      .split > .page-head { flex: none; position: relative; z-index: 15; padding: 12px 12px 0; background: var(--bg); }
+      .split > .page-head > h2 { margin: 0; }
+      .split > .page-head::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; background: var(--bg); pointer-events: none; visibility: hidden; }
+      .split > .page-head.is-stuck::after { visibility: visible; }
+      .split > .page-head:has(#labs-filter:not(:empty))::after { display: none; }
+      .split > .page-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 0 12px 16px; scroll-padding-top: 16px; }
+      body.scroll-locked .split > .page-body { overflow: hidden !important; }
       /* Categories header row: the toggle fills the row under the
          name, menu button, count and chevron; only the menu button takes taps above it. */
       .cat-head { position: relative; display: flex; min-width: 0; align-items: center; gap: 4px; padding: 12px 16px; }
@@ -2055,14 +2094,73 @@
       .cat-head-count { flex: none; margin-left: auto; padding-left: 8px; }
       .cat-head-chev { flex: none; display: inline-flex; margin-left: 8px; }
       .export-menu button:disabled { opacity: 0.4; }
-      .notes-sticky { padding-bottom: 12px; }
       /* The Timer footer floats over the page: no bar, no stroke,
          no shadow, just its buttons above the tab bar. The page
          ends with room for it (footer 64px + a 16px gap). */
       #app { position: relative; }
       #timer-footer { position: fixed; left: 0; right: 0; bottom: var(--tabbar-space); z-index: 30; background: none; border-top: none; box-shadow: none; pointer-events: none; }
       #timer-footer .inner { pointer-events: auto; }
-      #view-timer { padding-bottom: 80px; }
+      #view-timer > .page-body { padding-bottom: 80px; }
+      /* Labs list sort + filter bar: sticks to the top of the Labs
+         view while the list scrolls under it; the chips scroll
+         sideways, full-bleed to the view's edges. */
+      #labs-filter:not(:empty) { position: relative; margin: 24px -12px 0; padding: 0 0 16px; }
+      .page-head:has(#labs-filter:not(:empty)) + .page-body > #labs-list { margin-top: 0; }
+      #labs-filter .lf-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 12px; scrollbar-width: none; }
+      #labs-filter .lf-row::-webkit-scrollbar { display: none; }
+      .lf-chip { flex: none; background: var(--surface-alt); border-color: transparent; white-space: nowrap; cursor: pointer; }
+      .lf-chip.lf-sort { background: var(--overlay); color: var(--text); }
+      #labs-filter .export-menu.lf-menu { right: auto; top: calc(100% - 12px); }
+      .lf-menu button[aria-checked="false"] > svg.ic { visibility: hidden; }
+      .lf-menu button[aria-checked="true"] { color: var(--volt); }
+      #labs-list.lv { display: flex; flex-direction: column; gap: 12px; }
+      #labs-list.lv .iso + .iso, #labs-list.lv .lab-card + .lab-card, #labs-list.lv > .lv-empty { margin-top: 0; }
+      #labs-list.lv #labs-conductor-presets, #labs-list.lv #labs-blooms { display: contents; }
+      /* The modal scroller has room for a field's 4px focus ring
+         on every side, so the first and last fields aren't clipped. */
+      .modal-scroll { margin: -6px; padding: 6px; }
+      /* While the keyboard is up, every sheet layer is laid over the
+         visible area only (syncKbOpen writes --vv-top / --vv-h), and
+         the small #modal-root sheets centre in it, right above the
+         keyboard, instead of riding to the top of the screen. */
+      html.kb-open #modal-root, html.kb-open #session-note-modal, html.kb-open #session-list-modal, html.kb-open #lab-modal, html.kb-open #plain-modal, html.kb-open #session-load-modal, html.kb-open #lab-edit-modal { top: var(--vv-top, 0px); bottom: auto; height: var(--vv-h, 100%); }
+      html.kb-open #modal-root { align-items: center; padding-top: max(12px, env(safe-area-inset-top, 0px)); padding-bottom: 12px; }
+      /* With the keyboard up, a small sheet keeps its full height (no
+         squeezed scroller clipping its field) and the layer scrolls if
+         the visible area is shorter than the sheet. */
+      html.kb-open #modal-root, html.kb-open #session-note-modal, html.kb-open #session-list-modal, html.kb-open #session-load-modal { align-items: flex-start; overflow-y: auto; }
+      html.kb-open #modal-root > .modal-card, html.kb-open #session-note-modal > .modal-card, html.kb-open #session-list-modal > .modal-card, html.kb-open #session-load-modal > .modal-card { margin: auto 0; max-height: none; flex: none; }
+      /* Session transport: Icon XL skip buttons and a taller play / pause pill. */
+      #session .skipbtn { width: 56px; height: 56px; }
+      #session .skipbtn > svg.ic { width: 28px; height: 28px; }
+      #session .transport { height: 64px; padding: 0 26px; }
+      #session .transport > svg.ic { width: 28px; height: 28px; }
+      .queue-add-slot { border-color: var(--run); color: var(--run); }
+      /* Page search (Notes pattern): the field 24px under the page
+         title, the sort + filter chips 8px under the field. */
+      /* 16px, not 24: the switch row is 8px taller than a page title
+         (its underline), so the field lands where Notes' and
+         Categories' does. */
+      #labs-search { margin-top: 16px; }
+      #labs-search[hidden] { display: none; }
+      #labs-search:not([hidden]) + #labs-filter:not(:empty) { margin-top: 8px; }
+      .cat-page-search { margin-top: 24px; }
+      .search-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 48px; text-align: center; }
+      .search-empty .search-empty-title { margin: 0; font-weight: 500; color: var(--text); }
+      .search-empty .search-empty-hint { margin: 0 0 10px; }      /* Optional note title: a 48px field above the note text in New
+         note and while editing; on the note's page the same 48px line
+         reads the title (or a dim "Add a title"), so the text and
+         tags below never move between reading and editing. */
+      .note-title-input { display: block; width: 100%; height: 48px; margin: 0 0 8px; padding: 0 14px; border: 1px solid var(--stroke-subtle); border-radius: var(--radius-item); background: var(--surface); color: var(--text); font-family: var(--font-body); font-size: 18px; font-weight: 700; }
+      .note-title-input::placeholder { color: var(--dim2); font-weight: 400; }
+      .note-title-row { margin: 20px 0 0; }
+      .note-title-read { display: block; width: 100%; height: 48px; line-height: 48px; padding: 0; border: 0; background: none; color: var(--text); font-family: var(--font-body); font-size: 18px; font-weight: 700; text-align: left; cursor: text; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .note-title-read.is-empty { color: var(--dim2); font-weight: 400; }
+      .note-edit-wrap { margin-top: 12px; }
+      .note-title-row + .note-pre-plain { margin-top: 24px; }
+      .note-card-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+      .cat-menu-check { display: inline-flex; width: 16px; margin-left: auto; padding-left: 12px; color: var(--volt); }
+      .note-card-title { font-family: var(--font-body); font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--text); overflow-wrap: break-word; }
 </style>
   </head>
   <body>
@@ -2076,17 +2174,19 @@
              slot that closes the list; Clear all, Load session and
              Save session sit under the title; Start alone fills the
              sticky footer below. -->
-        <main id="view-timer" class="view" aria-label="Timer">
-          <h2 class="t-title fd page-head" style="margin-bottom:0;">Start a session</h2>
-          <div id="today-head"></div>
-          <div id="today-list"></div>
+        <main id="view-timer" class="view split" aria-label="Timer">
+          <div class="page-head"><h2 class="t-title fd">Start a session</h2></div>
+          <div class="page-body">
+            <div id="today-head"></div>
+            <div id="today-list"></div>
+          </div>
         </main>
 
         <!-- ============================ NOTES ============================ -->
         <main id="view-notes" class="view" aria-label="Notes" hidden></main>
 
         <!-- ============================ LABS ============================= -->
-        <main id="view-labs" class="view" aria-label="Labs" hidden></main>
+        <main id="view-labs" class="view split" aria-label="Labs" hidden></main>
 
         <!-- ========================= CATEGORIES ==========================
              Batch .73: the Categories page (the catalog manager that
@@ -2095,7 +2195,7 @@
              slot the Conductor tab left. renderCategoriesScreen
              paints it; there is no back button, the tab bar is the
              way out, exactly like the other pages. -->
-        <main id="view-categories" class="view" aria-label="Categories" hidden></main>
+        <main id="view-categories" class="view split" aria-label="Categories" hidden></main>
 
         <!-- ============================ PARTY ============================ -->
         <main id="view-party" class="view" aria-label="Party" hidden></main>
@@ -2192,7 +2292,7 @@
          #modal-root) opens over it, as it does over the stage. -->
     <div id="conductor-edit-modal" role="dialog" aria-modal="true" aria-label="Edit Conductor lab" hidden></div>
 
-    <div id="toast" hidden><p class="pill" role="status"></p></div>
+    <div id="toast" hidden><div class="pill"><p class="toast-msg" role="status"></p><button type="button" class="toast-x" id="toast-dismiss" aria-label="Dismiss"></button></div></div>
     <div id="modal-root" hidden></div>
     <div id="defaults-view" class="overlay" role="dialog" aria-modal="true" hidden></div>
 
@@ -2247,7 +2347,7 @@ var FALLBACK_BAKED = {
    the old document — the build that kept an inflated safe-area inset
    as empty space under the tab bar, for one) and init() reloads once
    to pick up the fresh document. */
-var BUILD_ID = "2026-12-08.84";
+var BUILD_ID = "2026-12-09.87";
 
 /* ---------------- bottom inset + host clearance (batches .57–.58) ----------------
    What was measured, and why this replaces the old defences: her
@@ -2275,8 +2375,9 @@ var BUILD_ID = "2026-12-08.84";
    padding is exactly its offsetHeight), clamps the reading to
    the true 0–34px range, and always writes the clamped value as
    an inline property on the root, which outranks the stylesheet.
-   The Muse-shell lift is a separate concern — detectMuseShell
-   below (batch .58). */
+   It also measures the viewport gap (see --vp-gap at :root):
+   in the Home Screen app, how far the layout viewport's bottom
+   sits above the screen's bottom edge. */
 function measureBottomInset() {
   try {
     var root = document.documentElement;
@@ -2288,6 +2389,11 @@ function measureBottomInset() {
     if (probe.parentNode) probe.parentNode.removeChild(probe);
     var clamped = Math.max(0, Math.min(34, Math.round(reported || 0)));
     root.style.setProperty("--inset-b", clamped + "px");
+    var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    var portrait = window.innerHeight > window.innerWidth;
+    var screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    var gap = standalone ? Math.round(screenH - window.innerHeight) : 0;
+    root.style.setProperty("--vp-gap", (gap >= 20 && gap <= 80 ? gap : 0) + "px");
   } catch (e) { /* CSS fallback is 0px — the bar sits flush, never high */ }
 }
 measureBottomInset();
@@ -2295,66 +2401,6 @@ window.addEventListener("resize", measureBottomInset);
 window.addEventListener("orientationchange", measureBottomInset);
 window.addEventListener("pageshow", measureBottomInset);
 if (window.visualViewport) window.visualViewport.addEventListener("resize", measureBottomInset);
-
-/* ---------------- Muse shell detection + lift (batch .58) ----------------
-   Why .57's lift never fired on her phone: it keyed on
-   window.self !== window.top, and in the Muse app the tool is
-   NOT framed — it loads top-level in the shell's webview — so
-   the test read false, .host-embedded was never set, and
-   --host-clear stayed 0. Proof from her Nov 15 screenshots
-   (Notes list 10:51, New Note 11:12; 1179×2556px = 393×852pt):
-   the note save bar's bottom edge sits ~74pt above the screen's
-   bottom — exactly --tabbar-h (40) + inset (34) + clearance (0).
-   The Muse toolbar pill itself measures identically in both
-   shots: top edge ~83pt above the bottom, bottom edge ~20pt
-   above it, ~63pt tall. It covers the tab bar's icons AND
-   labels (labels ride ~41–62pt above the bottom — inside the
-   pill), so the bar needs its bottom edge above ~83pt; the
-   html.host-muse rule lifts it 96px (83 measured + ~13
-   clearance), and everything riding --tabbar-space — the note
-   save bar, the session overlay, the modals, the plus fan, the
-   app column's bottom padding — lifts with it.
-   Detection, in order (any one hit flags the shell):
-   1. The gateway path: the Muse shell serves artifacts under
-      /spaces/ (…/spaces/v2/<slug>/…); GitHub Pages serves this
-      tool from its root and a Home Screen app keeps that URL.
-      The path is only TESTED, never read into a link or shown.
-   2. A muse / hatch token in the user agent, if the shell's
-      webview ever carries one.
-   3. Framed at all (the .57 test, kept): the Muse web client
-      does frame the tool, and no standalone copy is ever framed.
-   4. The referrer's path, when the shell hands one over.
-   Deliberately NOT a signal: viewport geometry. Inside the
-   Muse webview the layout viewport is the full 393×852pt —
-   the pill floats OVER the page — and the standalone Home
-   Screen webview reports the same full-screen geometry with
-   the same 34pt inset, so geometry cannot tell the two apart;
-   .57's comment even records the insets as 0 in the shell,
-   which her screenshot disproves (the 74pt save-bar offset
-   includes the full 34). A false positive is the expensive
-   error here — it would float the Home Screen bar 96px over
-   dead space, the .57 bug mirrored — so every signal above is
-   Muse-only by construction, and the class is only ever
-   ADDED (the first hit latches it; a later pass never removes
-   it). No audit or cloud browser runs the Muse shell, so this
-   is verified by the measurements above and by the gate's
-   construction; her phone is the only live confirmation. */
-function detectMuseShell() {
-  try {
-    var root = document.documentElement;
-    if (root.classList.contains("host-muse")) return true;
-    var hit = false;
-    try { hit = /\/spaces(\/|$)/.test(window.location.pathname || ""); } catch (e) { /* no path to test */ }
-    if (!hit) { try { hit = /muse|hatch/i.test(window.navigator.userAgent || ""); } catch (e) { /* no UA to test */ } }
-    if (!hit) { try { hit = window.self !== window.top; } catch (e) { hit = true; } }
-    if (!hit && document.referrer) { try { hit = /\/spaces(\/|$)/.test(new URL(document.referrer).pathname || ""); } catch (e) { /* unparseable referrer — not a signal */ } }
-    if (hit) root.classList.add("host-muse");
-    return hit;
-  } catch (e) { return false; }
-}
-detectMuseShell();
-window.addEventListener("pageshow", detectMuseShell);
-window.addEventListener("resize", detectMuseShell);
 
 /* Batch .76: keyboard-open flag for the modal sheets. When
    the on-screen keyboard opens, the visual viewport shrinks
@@ -2366,15 +2412,44 @@ window.addEventListener("resize", detectMuseShell);
    the top of the shrunken viewport instead. The flag only
    ever re-anchors the sheets — layout everywhere else is
    untouched — and it clears when the viewport grows back. */
+var SHEET_LAYERS = "#modal-root, #session-note-modal, #session-list-modal, #lab-modal, #plain-modal, #session-load-modal, #lab-edit-modal";
 function syncKbOpen() {
   var vv = window.visualViewport;
-  var open = !!vv && vv.height < window.innerHeight * 0.8;
-  document.documentElement.classList.toggle("kb-open", open);
+  var open = !!vv && vv.height < window.innerHeight - 120;
+  var root = document.documentElement;
+  var wasOpen = root.classList.contains("kb-open");
+  /* iOS scrolls the whole page up to reveal a focused field, even
+     though the body never scrolls. The sheet layers already sit in
+     the visible area, so a field in a sheet takes the page straight
+     back down; and when the keyboard closes, the page always does. */
+  var ae = document.activeElement;
+  var inSheet = !!(ae && ae.closest && ae.closest(SHEET_LAYERS));
+  if ((open && inSheet) || (wasOpen && !open)) {
+    if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+  }
+  root.classList.toggle("kb-open", open);
+  if (open) {
+    root.style.setProperty("--vv-top", Math.round(vv.offsetTop) + "px");
+    root.style.setProperty("--vv-h", Math.round(vv.height) + "px");
+  } else {
+    root.style.removeProperty("--vv-top");
+    root.style.removeProperty("--vv-h");
+  }
 }
 if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", syncKbOpen);
+  window.visualViewport.addEventListener("scroll", syncKbOpen);
   syncKbOpen();
 }
+/* iOS doesn't always fire a viewport resize when a field blurs, so
+   leaving every field also puts the page back. */
+document.addEventListener("focusout", function () {
+  setTimeout(function () {
+    var ae = document.activeElement;
+    var typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable);
+    if (!typing && (window.scrollY || window.scrollX)) window.scrollTo(0, 0);
+  }, 60);
+});
 
 /* Batch .80: the New Note save bar pins to the VISUAL viewport
    while the keyboard is up. Its CSS position (fixed, bottom:
@@ -2463,6 +2538,8 @@ var LS_NOTES = "danceTool.userNotes.v1";
 var LS_NOTETAGS = "danceTool.noteTags.v1";
 var LS_NOTELINKS = "danceTool.noteLabLinks.v1";
 var LS_NOTE_EDITS = "danceTool.noteEdits.v1";
+var LS_NOTE_TITLES = "danceTool.noteTitles.v1";
+var LS_TAG_ONLY = "danceTool.tagOnlyCategories.v1";
 var LS_HIDDEN_NOTES = "danceTool.hiddenNotes.v1";
 var LS_REMOVED = "danceTool.removedItems.v1";
 var LS_REMOVED_CATS = "danceTool.removedCategories.v1";
@@ -2472,6 +2549,11 @@ var LS_BLOOMS_SAVED = "danceTool.bloomsSaved.v1";
 var LS_CONDUCTOR_PRESETS = "danceTool.conductorPresets.v1";
 var LS_SESSIONS = "danceTool.savedSessions.v1";
 var LS_LABSTATS = "danceTool.labStats.v1";
+var LS_LABS_VIEW = "danceTool.labsView.v1";
+var LAB_VIEW_TYPES = [["all", "All"], ["drill", "Drill"], ["prompt", "Prompt"], ["wild", "Wild card"], ["conductor", "Conductor"]];
+var LAB_VIEW_SORTS = [["recent", "Recently used"], ["practiced", "Most practiced"], ["newest", "Newest"], ["name", "Name A–Z"]];
+var NOTES_SORTS = [["newest", "Newest"], ["oldest", "Oldest"], ["name", "Name A–Z"]];
+var LS_NOTES_SORT = "danceTool.notesSort.v1";
 
 var idCounter = 0;
 function newId(prefix) { idCounter += 1; return prefix + "-" + Date.now().toString(36) + "-" + idCounter; }
@@ -2547,6 +2629,7 @@ var state = {
   /* labs tab */
   labsName: "",
   labsTab: "labs",                        // "labs" | "sessions" — the Your labs / Saved sessions tabs switch only the labs-list region (batch .59)
+  labsSearch: { labs: "", sessions: "" }, // each Labs tab keeps its own search text
   labMenuOpenId: null,                    // the lab card whose overflow menu is open, if any (batch .60)
   sessionMenuOpenId: null,                // the saved-session card whose overflow menu is open, if any (batch .60)
   condMenuOpenId: null,                   // the Conductor preset card whose overflow menu is open, if any (batch .61)
@@ -2581,6 +2664,8 @@ var state = {
   noteLabLinks: storeGet(LS_NOTELINKS, {}),// noteKey -> [lab name]
   hiddenNotes: storeGet(LS_HIDDEN_NOTES, (DATA && DATA.hiddenNotes) || []), // built-in notes split away
   noteEdits: storeGet(LS_NOTE_EDITS, {}), // built-in note key -> her edited text for that note
+  noteTitles: storeGet(LS_NOTE_TITLES, {}), // noteKey -> the note's optional title
+  tagOnlyCats: storeGet(LS_TAG_ONLY, []), // category names kept for tags only
   bloomWords: storeGet(LS_BLOOM, null),   // Word bloom word set [{category, item}]; null = not chosen yet (seeds from Concept)
   savedBlooms: storeGet(LS_BLOOMS_SAVED, []), // saved Blooms: [{id, name, words:[{category, item}], settings?, createdAt}] — one kind of Conductor save, any size; used in the Conductor and listed in Your labs
   conductorPresets: storeGet(LS_CONDUCTOR_PRESETS, []), // saved Conductor presets: [{id, name, anim:"grid"|"shifter", settings:{...}, createdAt}] — Four points / Shapeshifter saves, listed beside Blooms in Your labs
@@ -2719,6 +2804,7 @@ function cleanDefaultOff(raw) {
   return out;
 }
 state.defaultOff = cleanDefaultOff(state.defaultOff);
+state.tagOnlyCats = Array.isArray(state.tagOnlyCats) ? state.tagOnlyCats.filter(function (n) { return typeof n === "string" && n; }) : [];
 if (!Array.isArray(state.removedCats)) state.removedCats = [];
 function saveDefaultOff() { storeSet(LS_DEFAULTS, state.defaultOff); }
 /* Items taken out of a category in this browser. Built-in items can't
@@ -2784,8 +2870,14 @@ function catalogMerged() {
 /* The catalog the tool works with: catalogAll() minus whatever the
    Catalog defaults checklist leaves out. Category names in the OFF
    set match case-insensitively, so a hand-edited defaults file
-   still lands. */
+   still lands. Tags-only categories are left out too: labs, the
+   pickers and the randomizer never offer them. */
 function effectiveCategories() {
+  return tagCategories().filter(function (c) { return !isTagOnlyCat(c.name); });
+}
+/* What note tags draw on: the included catalog, tags-only
+   categories and all. */
+function tagCategories() {
   var off = state.defaultOff || { cats: [], items: {} };
   var offCats = {};
   (off.cats || []).forEach(function (n) { offCats[String(n).toLowerCase()] = true; });
@@ -2801,6 +2893,20 @@ function effectiveCategories() {
     var offItems = offItemsByCat[c.name.toLowerCase()] || {};
     return { name: c.name, items: c.items.filter(function (it) { return !offItems[String(it).toLowerCase()]; }) };
   });
+}
+/* Tags-only categories (from a category's ⋯ menu): kept for note
+   tags, never offered to labs or rolled in a session. Names match
+   case-insensitively, like the Catalog defaults OFF set. */
+function isTagOnlyCat(name) {
+  var k = String(name || "").toLowerCase();
+  return state.tagOnlyCats.some(function (n) { return n.toLowerCase() === k; });
+}
+function setTagOnlyCat(name, on) {
+  var had = isTagOnlyCat(name);
+  if (on === had) return;
+  var k = String(name).toLowerCase();
+  state.tagOnlyCats = on ? state.tagOnlyCats.concat([name]) : state.tagOnlyCats.filter(function (n) { return n.toLowerCase() !== k; });
+  storeSet(LS_TAG_ONLY, state.tagOnlyCats);
 }
 function addCustomCategory(name) {
   var cats = catalogAll();
@@ -2848,6 +2954,7 @@ function forgetCategoryData(name) {
     if (off.items) delete off.items[name];
     saveDefaultOff();
   }
+  setTagOnlyCat(name, false);
 }
 function retargetCategory(oldName, newName) {
   function fix(list) {
@@ -2874,6 +2981,7 @@ function retargetCategory(oldName, newName) {
     if (off.items && off.items[oldName]) { off.items[newName] = off.items[oldName]; delete off.items[oldName]; offChanged = true; }
     if (offChanged) saveDefaultOff();
   }
+  if (isTagOnlyCat(oldName)) { setTagOnlyCat(oldName, false); setTagOnlyCat(newName, true); }
 }
 function renameCategory(oldName, newName) {
   var cat = findCatalogCategory(oldName);
@@ -2897,6 +3005,8 @@ function renameCategory(oldName, newName) {
   }
   retargetCategory(oldName, newName);
   delete state.catExpanded[oldName];
+  if (tagPage && tagPage.kind === "cat" && tagPage.name === oldName) tagPage.name = newName;
+  if (tagPage && tagPage.kind === "item" && tagPage.owner === oldName) tagPage.owner = newName;
   return true;
 }
 function duplicateCategory(name, copyName) {
@@ -2906,6 +3016,7 @@ function duplicateCategory(name, copyName) {
   storeSet(LS_CATS, state.customCategories);
   state.customItems[copyName] = cat.items.slice();
   storeSet(LS_ITEMS, state.customItems);
+  if (isTagOnlyCat(name)) setTagOnlyCat(copyName, true);
   return true;
 }
 function clearCategory(name) {
@@ -3015,7 +3126,7 @@ function moveCategoryItem(fromCat, item, toCat) {
    drill holds as an uncategorized slot (category ""). */
 function uncategorizedTags() {
   var known = {};
-  effectiveCategories().forEach(function (c) {
+  tagCategories().forEach(function (c) {
     known[c.name.toLowerCase()] = true;
     c.items.forEach(function (it) { known[it.toLowerCase()] = true; });
   });
@@ -3209,10 +3320,11 @@ function cleanLabStats(raw) {
   var c = raw && typeof raw === "object" ? raw : {};
   var count = Math.floor(Number(c.count) || 0);
   var secs = Math.round(Number(c.secs) || 0);
-  return { count: count > 0 ? count : 0, secs: secs > 0 ? secs : 0 };
+  var last = Math.round(Number(c.last) || 0);
+  return { count: count > 0 ? count : 0, secs: secs > 0 ? secs : 0, last: last > 0 ? last : 0 };
 }
 function labStatsOf(lab) {
-  if (!lab) return { count: 0, secs: 0 };
+  if (!lab) return { count: 0, secs: 0, last: 0 };
   if (lab.baked) return cleanLabStats(state.labStats[labSignature(lab)]);
   return cleanLabStats(lab.stats);
 }
@@ -3223,6 +3335,7 @@ function recordLabSessioned(lab, secs) {
     var cur = cleanLabStats(state.labStats[sig]);
     cur.count += 1;
     cur.secs += Math.round(secs);
+    cur.last = Date.now();
     state.labStats[sig] = cur;
     storeSet(LS_LABSTATS, state.labStats);
     return;
@@ -3232,6 +3345,7 @@ function recordLabSessioned(lab, secs) {
     var s = cleanLabStats(l.stats);
     s.count += 1;
     s.secs += Math.round(secs);
+    s.last = Date.now();
     l.stats = s;
   });
   storeSet(LS_LABS, state.localLabs);
@@ -3244,8 +3358,8 @@ function mergeLabStats(lab, fileStats) {
   var fs = cleanLabStats(fileStats);
   if (!fs.count && !fs.secs) return false;
   var cur = labStatsOf(lab);
-  var merged = { count: Math.max(cur.count, fs.count), secs: Math.max(cur.secs, fs.secs) };
-  if (merged.count === cur.count && merged.secs === cur.secs) return false;
+  var merged = { count: Math.max(cur.count, fs.count), secs: Math.max(cur.secs, fs.secs), last: Math.max(cur.last, fs.last) };
+  if (merged.count === cur.count && merged.secs === cur.secs && merged.last === cur.last) return false;
   if (lab.baked) {
     state.labStats[labSignature(lab)] = merged;
     storeSet(LS_LABSTATS, state.labStats);
@@ -3546,7 +3660,7 @@ function recordConductorSessioned(cl, secs) {
     var p = findConductorPreset(cl.id);
     if (!p) return;
     var ps = cleanLabStats(p.stats);
-    ps.count += 1; ps.secs += Math.round(secs);
+    ps.count += 1; ps.secs += Math.round(secs); ps.last = Date.now();
     p.stats = ps;
     storeSet(LS_CONDUCTOR_PRESETS, state.conductorPresets);
     return;
@@ -3554,7 +3668,7 @@ function recordConductorSessioned(cl, secs) {
   var b = findBloom(cl.id);
   if (!b) return;
   var bs = cleanLabStats(b.stats);
-  bs.count += 1; bs.secs += Math.round(secs);
+  bs.count += 1; bs.secs += Math.round(secs); bs.last = Date.now();
   b.stats = bs;
   storeSet(LS_BLOOMS_SAVED, state.savedBlooms);
 }
@@ -3562,8 +3676,8 @@ function mergeConductorStats(cl, fileStats) {
   var fs = cleanLabStats(fileStats);
   if (!fs.count && !fs.secs) return false;
   var cur = conductorStatsOf(cl);
-  var merged = { count: Math.max(cur.count, fs.count), secs: Math.max(cur.secs, fs.secs) };
-  if (merged.count === cur.count && merged.secs === cur.secs) return false;
+  var merged = { count: Math.max(cur.count, fs.count), secs: Math.max(cur.secs, fs.secs), last: Math.max(cur.last, fs.last) };
+  if (merged.count === cur.count && merged.secs === cur.secs && merged.last === cur.last) return false;
   if (cl.ckind === "preset") {
     var p = findConductorPreset(cl.id);
     if (!p) return false;
@@ -3770,6 +3884,14 @@ function sessionEntryDisplayName(entry) {
   if (entry.wildCats && entry.wildCats.length) return entry.name || wildName(entry.wildCats);
   return entry.name || "Lab";
 }
+/* A session card line reads a prompt by its text, not its name. */
+function sessionEntryLineText(entry) {
+  if (entry && entry.noteKey) {
+    var n = findUnifiedNote(entry.noteKey);
+    if (n && n.body) return String(n.body).replace(/\s+/g, " ").trim();
+  }
+  return sessionEntryDisplayName(entry);
+}
 /* A saved session names itself from its labs: every lab's name
    joined, or — when that runs long — the first lab plus a count. */
 function sessionAutoName(labs) {
@@ -3875,6 +3997,8 @@ function cleanSavedSessions(list) {
       id: typeof raw.id === "string" && raw.id ? raw.id : newId("sess"),
       name: typeof raw.name === "string" && raw.name.trim() ? raw.name.trim().slice(0, 80) : sessionDefaultName(labs, typeof raw.createdAt === "number" ? raw.createdAt : null),
       createdAt: typeof raw.createdAt === "number" ? raw.createdAt : null,
+      lastUsed: typeof raw.lastUsed === "number" && raw.lastUsed > 0 ? raw.lastUsed : 0,
+      uses: Math.max(0, Math.floor(Number(raw.uses) || 0)),
       labs: labs
     });
   });
@@ -3905,6 +4029,10 @@ function sessionImportSig(s) {
   }).join(";");
 }
 state.savedSessions = cleanSavedSessions(storeGet(LS_SESSIONS, []));
+state.labsView = cleanLabsView(storeGet(LS_LABS_VIEW, null));
+state.labsSortOpen = false;
+state.notesSort = labViewOption(NOTES_SORTS, storeGet(LS_NOTES_SORT, "newest")) ? storeGet(LS_NOTES_SORT, "newest") : "newest";
+state.notesSortOpen = false;
 /* The queue entry a drill leaves in a saved session: its lab
    (by note key, category set or pairs) plus the run it carried. */
 function snapshotDrill(d) {
@@ -3956,33 +4084,82 @@ function findLabForSessionEntry(entry) {
    first (the caller confirms that — it discards assembled state);
    "add" appends after what's queued. Each entry queues with the
    run it was saved with. Returns what happened, for the toast. */
+/* One saved-session entry as a queue drill, with the lab it came
+   from; null when that lab was deleted or renamed. */
+function sessionEntryDrill(entry) {
+  if (entry.conductor) {
+    var cl = findConductorForSessionEntry(entry);
+    if (!cl) return null;
+    return { from: cl, conductor: true, drill: { id: newId("drill"), name: cl.name, pairs: [], conductor: conductorSnapshot(cl), run: normalizeConductorRun(entry.run) } };
+  }
+  var lab = findLabForSessionEntry(entry);
+  if (!lab) return null;
+  var drill = { id: newId("drill"), name: lab.name || labName(pairsForLab(lab)), pairs: [], run: cloneRun(entry.run) };
+  if (lab.noteKey) drill.noteKey = lab.noteKey;
+  else if (isWildLab(lab)) drill.wildCats = lab.wildCats.slice();
+  else {
+    var ps = (entry.pairs || []).map(function (p) { return { category: p.category, item: p.item || "" }; });
+    drill.pairs = ps.length ? ps : pairsForLab(lab).map(function (p) { return { category: p.category, item: p.item || "" }; });
+  }
+  return { from: lab, conductor: false, drill: drill };
+}
+function sessionDrills(sess) {
+  var out = { drills: [], skipped: 0 };
+  (sess.labs || []).forEach(function (entry) {
+    var got = sessionEntryDrill(entry);
+    if (got) out.drills.push(got.drill); else out.skipped += 1;
+  });
+  return out;
+}
+function markSessionUsed(sess) {
+  sess.lastUsed = Date.now();
+  sess.uses = (sess.uses || 0) + 1;
+  saveSavedSessions();
+}
 function loadSavedSession(sess, mode) {
   if (mode === "replace") state.drills = [];
   var res = { loaded: 0, skipped: 0, already: 0 };
   (sess.labs || []).forEach(function (entry) {
-    if (entry.conductor) {
-      var cl = findConductorForSessionEntry(entry);
-      if (!cl) { res.skipped += 1; return; }
-      if (conductorInTimer(cl)) { res.already += 1; return; }
-      state.drills.push({ id: newId("drill"), name: cl.name, pairs: [], conductor: conductorSnapshot(cl), run: normalizeConductorRun(entry.run) });
-      res.loaded += 1;
-      return;
-    }
-    var lab = findLabForSessionEntry(entry);
-    if (!lab) { res.skipped += 1; return; }
-    if (labInTimer(lab)) { res.already += 1; return; }
-    var drill = { id: newId("drill"), name: lab.name || labName(pairsForLab(lab)), pairs: [], run: cloneRun(entry.run) };
-    if (lab.noteKey) drill.noteKey = lab.noteKey;
-    else if (isWildLab(lab)) drill.wildCats = lab.wildCats.slice();
-    else {
-      var ps = (entry.pairs || []).map(function (p) { return { category: p.category, item: p.item || "" }; });
-      drill.pairs = ps.length ? ps : pairsForLab(lab).map(function (p) { return { category: p.category, item: p.item || "" }; });
-    }
-    state.drills.push(drill);
+    var got = sessionEntryDrill(entry);
+    if (!got) { res.skipped += 1; return; }
+    if (got.conductor ? conductorInTimer(got.from) : labInTimer(got.from)) { res.already += 1; return; }
+    state.drills.push(got.drill);
     res.loaded += 1;
   });
+  if (res.loaded) markSessionUsed(sess);
   queue.onDrillsChanged();
   return res;
+}
+function skippedNote(n) {
+  return n > 0 ? ", " + n + " skipped, " + (n === 1 ? "it was deleted" : "they were deleted") : "";
+}
+/* A session card's Queue: the session becomes the Timer's queue,
+   replacing what's there after a confirm. */
+function queueSessionFromCard(sess) {
+  var pre = sessionDrills(sess);
+  if (!pre.drills.length) { showToast("Nothing to queue, " + (pre.skipped === 1 ? "its lab was" : "its labs were") + " deleted or renamed."); return; }
+  var go = function () {
+    var res = loadSavedSession(sess, "replace");
+    showToast("Queued, " + res.loaded + (res.loaded === 1 ? " lab" : " labs") + " in the session on the Timer" + skippedNote(res.skipped) + ".");
+  };
+  var count = state.drills.length;
+  if (!count) { go(); return; }
+  openConfirm({
+    title: "Replace the session?",
+    body: "The " + count + (count === 1 ? " lab" : " labs") + " queued on the Timer will be replaced with “" + sess.name + "”.",
+    confirmLabel: "Replace",
+    onConfirm: go
+  });
+}
+/* A session card's Start: plays the session in the Timer now, the
+   way a lab card's Start does. The queue is not touched. */
+function startSessionFromCard(sess) {
+  var pre = sessionDrills(sess);
+  if (!pre.drills.length) { showToast("Nothing to start, " + (pre.skipped === 1 ? "its lab was" : "its labs were") + " deleted or renamed."); return; }
+  markSessionUsed(sess);
+  switchTab("timer");
+  openSession({ labs: drillsToSessionLabs(pre.drills), loop: true, queueSnapshot: pre.drills.map(snapshotDrill) });
+  if (pre.skipped) showToast("Started" + skippedNote(pre.skipped) + ".");
 }
 function loadSessionToast(res) {
   if (res.loaded > 0) {
@@ -4065,7 +4242,7 @@ function savedSessionRowHTML(s) {
   var h = '<div class="load-sess-opt">';
   h += '<span class="t-body-medium" style="display:block;overflow-wrap:break-word;">' + esc(s.name) + "</span>";
   (s.labs || []).forEach(function (e) {
-    h += '<span class="sess-line" style="margin-top:4px;"><span class="t-small sess-name">' + esc(sessionEntryDisplayName(e)) + '</span><span class="sess-meta small">' + esc(sessionEntryRunLabel(e)) + "</span></span>";
+    h += '<span class="sess-line" style="margin-top:4px;"><span class="t-small sess-name">' + esc(sessionEntryLineText(e)) + '</span><span class="sess-meta small">' + esc(sessionEntryRunLabel(e)) + "</span></span>";
   });
   h += '<span class="sess-total">' + sessionTotalHTML(s) + "</span>";
   h += '<div style="display:flex;margin-top:12px;"><button type="button" class="btn btn-pink" data-load-session="' + esc(s.id) + '" style="padding:0 12px;" aria-label="Load session ' + esc(s.name) + ' into the session">' + iconF("stack", 12) + " Load session</button></div>";
@@ -4332,7 +4509,7 @@ function showToast(message) {
   var t = document.getElementById("toast");
   if (!t) return;
   var pill = t.querySelector(".pill");
-  pill.textContent = message;
+  pill.querySelector(".toast-msg").textContent = message;
   t.hidden = false;
   /* Restart the quick fade in/out for each new message. */
   pill.classList.remove("toast-anim");
@@ -4340,6 +4517,11 @@ function showToast(message) {
   pill.classList.add("toast-anim");
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { t.hidden = true; }, 3000);
+}
+function dismissToast() {
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = null;
+  document.getElementById("toast").hidden = true;
 }
 var confirmState = null;
 function openConfirm(opts) {
@@ -4516,6 +4698,8 @@ function icon(name, size) {
     bookmark: '<path d="M6 3h12v18l-6 -4.5L6 21z"/>',
     timer: '<path d="M5 13a7 7 0 1 0 14 0a7 7 0 0 0 -14 0"/><path d="M12 10l0 3l2 0"/><path d="M9 3h6"/>',
     pencil: '<path d="M4 20h4L19.5 8.5a2.828 2.828 0 1 0 -4 -4L4 16v4"/><path d="M13.5 6.5l4 4"/>',
+    arrowsSort: '<path d="M3 9l4 -4l4 4m-4 -4v14"/><path d="M21 15l-4 4l-4 -4m4 4v-14"/>',
+    cursorText: '<path d="M10 12h4"/><path d="M9 4a3 3 0 0 1 3 3v10a3 3 0 0 1 -3 3"/><path d="M15 4a3 3 0 0 0 -3 3v10a3 3 0 0 0 3 3"/>',
     eraser: '<path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3"/><path d="M18 13.3l-6.3 -6.3"/>',
     /* Tabler "scissors" — the note page's Split button. */
     scissors: '<path d="M3 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.6 8.6l10.4 10.4"/><path d="M8.6 15.4l10.4 -10.4"/>',
@@ -5116,6 +5300,7 @@ function wireTodayHead() {
    size and corner radius, redrawn whenever the card resizes. */
 var ISO_TARGETS = [
   { sel: "#today-list .queue-card", depth: 8, seams: false },
+  { sel: ".tagpg-labs .queue-card", depth: 8, seams: false },
   { sel: "#labs-list .lab-card.sess-card", depth: 16, seams: true },
   { sel: "#labs-list .lab-card:not(.sess-card)", depth: 10, seams: false }
 ];
@@ -5461,7 +5646,7 @@ function builderRunAllowsInTurn() {
 function builderRunHTML() {
   if (builderIsConductor()) {
     var crun = normalizeConductorRun(state.builderRun || defaultConductorRun());
-    var ch = '<div style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;">';
+    var ch = '<div style="margin-top:32px;padding-top:12px;">';
     ch += '<p class="card-head">' + icon("timer", 16) + "<span>How it runs</span></p>";
     ch += '<div class="mode-switch mt2" role="group" aria-label="How this Conductor lab runs">';
     ch += '<button type="button" data-runmode="together" aria-pressed="' + (crun.mode === "together" ? "true" : "false") + '">Freeform</button>';
@@ -5492,7 +5677,7 @@ function builderRunHTML() {
     run.mode = "together";
     state.builderRun = run;
   }
-  var h = '<div style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;">';
+  var h = '<div style="margin-top:32px;padding-top:12px;">';
   h += '<p class="card-head">' + icon("timer", 16) + "<span>How it runs</span></p>";
   h += '<div class="mode-switch mt2" role="group" aria-label="How this lab runs">';
   h += '<button type="button" data-runmode="together" aria-pressed="' + (run.mode === "together" ? "true" : "false") + '">Freeform</button>';
@@ -6658,31 +6843,34 @@ function renderTimerFooter() {
   if (startBtn) startBtn.addEventListener("click", function () {
     if (state.drills.length === 0) { openPlainTimer(); return; }
     saveQueuedLabs();
-    var labs = state.drills.map(function (d) {
-      if (isConductorDrill(d)) {
-        return { title: drillTitle(d), pairs: [], items: [], run: drillRun(d), conductor: conductorSnapshotClean(d.conductor) };
-      }
-      if (isWildDrill(d)) {
-        /* A wild card rolls its first set as the session opens —
-           syncLab re-rolls it from the category set it carries,
-           and again every round in Rounds. */
-        var wp = rollWildPairs(d.wildCats);
-        return { title: drillTitle(d), pairs: wp, items: resolveForSession(wp), run: drillRun(d), wildCats: d.wildCats.slice() };
-      }
-      var prs = queueLabItems(d);
-      var entry = { title: drillTitle(d), pairs: prs, items: resolveForSession(prs), run: drillRun(d) };
-      /* The session entry carries the note key whenever the drill
-         stands for a note lab — by key or by the name match in
-         drillNoteKey — so the session re-reads the note live and
-         the log treats it as a note lab, never as its tags. */
-      var nk = drillNoteKey(d);
-      if (nk) entry.noteKey = nk;
-      return entry;
-    });
     /* The exact queue being run rides along, so the Done screen's
        Save session can save THIS set — labs plus their runs — as
        one saved session (batch .59). */
-    openSession({ labs: labs, loop: true, queueSnapshot: state.drills.map(snapshotDrill) });
+    openSession({ labs: drillsToSessionLabs(state.drills), loop: true, queueSnapshot: state.drills.map(snapshotDrill) });
+  });
+}
+/* Queue drills as the session's labs, each at its own run. */
+function drillsToSessionLabs(drills) {
+  return drills.map(function (d) {
+    if (isConductorDrill(d)) {
+      return { title: drillTitle(d), pairs: [], items: [], run: drillRun(d), conductor: conductorSnapshotClean(d.conductor) };
+    }
+    if (isWildDrill(d)) {
+      /* A wild card rolls its first set as the session opens —
+         syncLab re-rolls it from the category set it carries,
+         and again every round in Rounds. */
+      var wp = rollWildPairs(d.wildCats);
+      return { title: drillTitle(d), pairs: wp, items: resolveForSession(wp), run: drillRun(d), wildCats: d.wildCats.slice() };
+    }
+    var prs = queueLabItems(d);
+    var entry = { title: drillTitle(d), pairs: prs, items: resolveForSession(prs), run: drillRun(d) };
+    /* The session entry carries the note key whenever the drill
+       stands for a note lab — by key or by the name match in
+       drillNoteKey — so the session re-reads the note live and
+       the log treats it as a note lab, never as its tags. */
+    var nk = drillNoteKey(d);
+    if (nk) entry.noteKey = nk;
+    return entry;
   });
 }
 
@@ -7927,8 +8115,11 @@ function openSession(cfg) {
 }
 /* The label above an item in a running session: just its category —
    except a rolled slot, which reads "Random <Category>" above the
-   name it rolled. */
-function itemLabel(it) { return it.rolled ? "Random " + it.category : it.category; }
+   name it rolled, and a Prompt's text, which reads "Prompt". */
+function itemLabel(it) {
+  if (it.category === "Note") return "Prompt";
+  return it.rolled ? "Random " + it.category : it.category;
+}
 /* A rolled slot's label carries a small shuffle button (Icon S,
    batch .39) beside the label text: tapping it re-rolls just
    that slot to a different item from its category, right where
@@ -7950,8 +8141,8 @@ function sessionItemAttrs(it) {
 }
 /* The one transport for every lab session: previous lab,
    pause/resume, next lab, the add-note button and the session
-   list button share ONE line, and "Lab N of M" sits underneath —
-   nowhere else. With a single lab both skips are disabled, so the
+   list button share ONE line; "Lab N of M" rides the run line
+   at the top of the stage (labOfHTML). With a single lab both skips are disabled, so the
    row's shape never changes between sessions. The add-note button
    (batch .23) is a twin of the prev/next skip buttons — same 48px
    circle, same style — sitting immediately right of Next; the
@@ -7972,8 +8163,12 @@ function transportHTML() {
   h += '<button type="button" class="skipbtn" id="s-nextlab" aria-label="Next lab"' + (idx >= count - 1 ? " disabled" : "") + ">" + iconF("next", 24) + "</button>";
   h += '<button type="button" class="skipbtn" id="s-addnote" aria-label="Add a note for the lab playing now, the timer pauses while you write, and the note is saved to Notes, linked to this lab">' + iconF("notePlus", 24) + "</button>";
   h += "</div>";
-  if (count > 1) h += '<p class="lab-of">Lab ' + (idx + 1) + " of " + count + "</p>";
   return h;
+}
+/* "Lab N of M" rides the run line at the top of the stage. */
+function labOfHTML() {
+  var count = session.labs.length;
+  return count > 1 ? ' <span class="dim">· Lab ' + (session.labIndex + 1) + " of " + count + "</span>" : "";
 }
 /* The mid-session note composer: a small modal OVER the session.
    Opening it PAUSES the timer (batch .24, reversing batch .23's
@@ -8094,15 +8289,19 @@ function sessionPreviewRowHTML(lab, i) {
   var run = lab.run ? (isCond ? normalizeConductorRun(lab.run) : normalizeRun(lab.run)) : normalizeRun({ mode: session.mode, togetherMinutes: session.togetherMinutes, inTurnSeconds: session.inTurnSeconds, roundSeconds: session.roundSeconds });
   var itemsText = pairs.map(function (p) { return p.item ? String(p.item).replace(/\s+/g, " ") : "Random " + p.category; }).join(" · ");
   var typeLabel = isCond ? conductorKindLabel(lab.conductor) : isWild ? "Wild card" : lab.noteKey ? "Prompt" : "Drill";
-  var title = lab.noteKey && pairs.length ? String(pairs[0].item).replace(/\s+/g, " ").trim() : lab.title || itemsText || "Lab " + (i + 1);
+  var isPrompt = !!lab.noteKey;
+  var promptNote = isPrompt ? findUnifiedNote(lab.noteKey) : null;
+  var title = isPrompt
+    ? (promptNote ? promptNote.body : pairs.length ? String(pairs[0].item) : lab.title || "").replace(/\s+/g, " ").trim()
+    : lab.title || itemsText || "Lab " + (i + 1);
   var line2 = isCond
     ? '<span style="color:var(--dim);">' + esc(conductorLabSummary(lab.conductor)) + "</span>"
-    : '<span style="color:var(--tag);">' + esc(isWild ? lab.wildCats.join(" · ") : lab.noteKey ? "Prompt" : itemsText) + "</span>";
+    : '<span style="color:var(--tag);">' + esc(isWild ? lab.wildCats.join(" · ") : itemsText) + "</span>";
   var current = i === session.labIndex;
   var h = '<div class="drill-row' + (current ? " current" : "") + '"' + (current ? ' aria-current="true"' : "") + ">";
   h += '<span class="t-heading fd dim" style="width:20px;flex:none;text-align:center;">' + (i + 1) + "</span>";
-  h += '<span class="grow" style="min-width:0;"><span class="queue-title">' + esc(title) + "</span>";
-  h += '<span class="queue-items small">' + line2 + "</span>";
+  h += '<span class="grow" style="min-width:0;"><span class="queue-title' + (isPrompt ? " queue-title-wrap" : "") + '">' + esc(title) + "</span>";
+  if (!isPrompt) h += '<span class="queue-items small">' + line2 + "</span>";
   h += '<span class="queue-badge"><span class="run-badge"><span class="queue-kind" style="color:var(--volt);text-transform:uppercase;">' + esc(typeLabel) + "</span> · " + icon("timer", 14) + " " + esc(queueTimeModeLabel(run)) + "</span></span></span>";
   h += "</div>";
   return h;
@@ -8121,8 +8320,7 @@ function openSessionListPreview() {
   if (!root) return;
   var h = '<div class="modal-card">';
   h += '<div class="modal-scroll">';
-  h += '<p class="modal-title fd">This session</p>';
-  h += '<p class="modal-body">Every lab in order, the timer is paused while you look. The lab playing now is outlined.</p>';
+  h += '<p class="modal-title fd">In this session</p>';
   h += '<div style="display:grid;gap:6px;margin-top:12px;">';
   session.labs.forEach(function (lab, i) { h += sessionPreviewRowHTML(lab, i); });
   h += "</div>";
@@ -8338,9 +8536,9 @@ function renderSession() {
        rides under the stage, as in the other modes. Rounds breaks
        still take the break screen above, like the plain timer. */
     if (mode === "rounds") {
-      h += '<p class="kicker accent" style="margin:0;">Round ' + session.roundNumber + ' <span class="dim">· ' + run.roundSeconds + "s rounds</span></p>";
+      h += '<p class="kicker accent" style="margin:0;">Round ' + session.roundNumber + ' <span class="dim">· ' + run.roundSeconds + "s rounds</span>" + labOfHTML() + "</p>";
     } else {
-      h += '<p class="kicker accent" style="margin:0;">Freeform <span class="dim">· ' + run.togetherMinutes + " min</span></p>";
+      h += '<p class="kicker accent" style="margin:0;">Freeform <span class="dim">· ' + run.togetherMinutes + " min</span>" + labOfHTML() + "</p>";
     }
     h += '<div class="session-cond-stage" id="s-cond-stage">';
     if (condLab.conductor.ckind === "bloom") {
@@ -8354,7 +8552,7 @@ function renderSession() {
   } else if (mode === "rounds") {
     h += '<canvas class="rounds-particles" id="rounds-canvas" aria-hidden="true"></canvas>';
     h += '<div class="rounds-content spread">';
-    h += '<p class="kicker accent" style="margin:0;">Round ' + session.roundNumber + ' <span class="dim">· ' + run.roundSeconds + "s rounds</span></p>";
+    h += '<p class="kicker accent" style="margin:0;">Round ' + session.roundNumber + ' <span class="dim">· ' + run.roundSeconds + "s rounds</span>" + labOfHTML() + "</p>";
     h += '<div class="session-items mt3">';
     items.forEach(function (it, ii) {
       h += '<div><p class="kicker dim" style="margin:0;">' + sessionLabelHTML(it, ii) + '</p><p class="fd session-item"' + sessionItemAttrs(it) + ">" + esc(it.item) + "</p></div>";
@@ -8364,7 +8562,7 @@ function renderSession() {
     h += '<div class="bar session-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '" aria-label="Time through this round"><i id="s-bar" style="width:' + progress + '%"></i></div>';
     h += "</div>";
   } else if (mode === "together") {
-    h += '<p class="kicker accent" style="margin:0;">Freeform <span class="dim">· ' + run.togetherMinutes + " min</span></p>";
+    h += '<p class="kicker accent" style="margin:0;">Freeform <span class="dim">· ' + run.togetherMinutes + " min</span>" + labOfHTML() + "</p>";
     h += '<div class="session-items mt4">';
     items.forEach(function (it, ii) {
       h += '<div><p class="kicker dim" style="margin:0;">' + sessionLabelHTML(it, ii) + '</p><p class="fd session-item"' + sessionItemAttrs(it) + ">" + esc(it.item) + "</p></div>";
@@ -8373,7 +8571,7 @@ function renderSession() {
     h += '<p class="fd session-clock mt4" id="s-clock" aria-label="' + esc(fmtClock(session.remaining)) + ' remaining">' + esc(fmtClock(session.remaining)) + "</p>";
     h += '<div class="bar session-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '" aria-label="Time through this lab"><i id="s-bar" style="width:' + progress + '%"></i></div>';
   } else if (cur) {
-    h += '<p class="kicker accent" style="margin:0;">In turn <span class="dim">· ' + run.inTurnSeconds + "s each · " + run.inTurnMinutes + ' min total</span>' + (session.loop && session.round > 1 ? ' <span class="dim">· Pass ' + session.round + "</span>" : "") + "</p>";
+    h += '<p class="kicker accent" style="margin:0;">In turn <span class="dim">· ' + run.inTurnSeconds + "s each · " + run.inTurnMinutes + ' min total</span>' + (session.loop && session.round > 1 ? ' <span class="dim">· Pass ' + session.round + "</span>" : "") + labOfHTML() + "</p>";
     /* The one slot lives in its own block filling the stage, so
        the category + item sit centered in the same space the
        stacked modes spread their blocks through. */
@@ -8398,7 +8596,7 @@ function renderSession() {
   }
   h += "</div>";
   /* The transport is pinned under the stage (batch .20): prev /
-     pause / next and Lab N of M sit at the bottom of the session,
+     pause / next sit at the bottom of the session,
      right above the tab bar, at the same position in every mode
      and for every lab — they are rendered once, outside the
      per-mode stage, so nothing about a lab can move them. */
@@ -8515,6 +8713,27 @@ setInterval(function () { session.tick(); }, 200);
    Create segment commits through Save lab / Queue lab. Naming
    is optional: an unnamed lab labels itself from its items.
    ===================================================================== */
+/* Fills a .split view: the head and body elements persist across
+   renders so the body keeps its scroll; floatHTML (a fixed + fan)
+   sits after the body, outside the scroller. A null headHTML keeps
+   the head as it is (a focused search field stays focused). */
+function renderSplitView(el, headHTML, bodyHTML, floatHTML) {
+  var head = el.querySelector(":scope > .page-head");
+  var body = el.querySelector(":scope > .page-body");
+  if (!head || !body) {
+    el.classList.add("split");
+    el.innerHTML = '<div class="page-head"></div><div class="page-body"></div>';
+    head = el.firstChild;
+    body = head.nextSibling;
+  }
+  if (headHTML !== null) head.innerHTML = headHTML;
+  body.innerHTML = bodyHTML;
+  while (body.nextSibling) el.removeChild(body.nextSibling);
+  if (floatHTML) el.insertAdjacentHTML("beforeend", floatHTML);
+}
+function viewScroller(v) {
+  return (v && v.querySelector(":scope > .page-body")) || v;
+}
 function renderLabs() {
   var el = document.getElementById("view-labs");
   /* Batch .74: no Create lab section on this page any more —
@@ -8551,7 +8770,7 @@ function renderLabs() {
      their letters higher); #labs-list's margin gives the
      height back below, so the first card still lands on the
      shared line (see the batch .80 CSS). */
-  h += '<div class="row page-head" style="justify-content:space-between;align-items:flex-end;gap:8px;min-height:50px;">';
+  h += '<div class="row" style="justify-content:space-between;align-items:flex-end;gap:8px;min-height:38px;">';
   h += '<div class="labs-switch" role="group" aria-label="Choose what the list below shows">';
   h += '<button type="button" class="labs-switch-btn" id="labs-tab-labs" aria-pressed="' + (state.labsTab === "labs" ? "true" : "false") + '" aria-label="Show your labs">Labs</button>';
   h += '<button type="button" class="labs-switch-btn" id="labs-tab-sessions" aria-pressed="' + (state.labsTab === "sessions" ? "true" : "false") + '" aria-label="Show saved sessions">Sessions</button>';
@@ -8570,7 +8789,14 @@ function renderLabs() {
     h += "</div>";
   }
   h += "</div></div>";
-  h += '<div id="labs-list" class="mt3"></div>';
+  var sessionsTab = state.labsTab === "sessions";
+  var labsQ = state.labsSearch[state.labsTab];
+  h += '<div class="search-wrap" id="labs-search"><span class="search-ic">' + icon("search", 20) + "</span>";
+  h += '<input class="search-input" id="labs-search-input" enterkeyhint="search" aria-label="' + (sessionsTab ? "Search sessions" : "Search labs") + '" placeholder="' + (sessionsTab ? "Search sessions…" : "Search labs…") + '" autocomplete="off" value="' + esc(labsQ) + '" />';
+  h += '<button type="button" class="search-clear" id="labs-search-clear" aria-label="Clear search"' + (labsQ ? "" : " hidden") + ">" + icon("x", 12) + "</button></div>";
+  h += '<div id="labs-filter"></div>';
+  var headH = h;
+  h = '<div id="labs-list" class="mt3"></div>';
   /* Batch .70: no separate Conductor section — the Conductor
      labs (Four points presets, Shapeshifter presets and Blooms)
      render inside #labs-list itself, folded into Your labs on
@@ -8580,16 +8806,34 @@ function renderLabs() {
      corner), wearing the composed flask-plus glyph. It opens
      the builder modal on this surface (fromLabs), where the
      Create segment’s foot carries Save lab / Queue lab. */
-  h += '<div id="labs-fan"><button type="button" class="fan-main" id="labs-add-fab" aria-label="Add a lab, opens the lab builder">' + iconF("flaskPlus", 32) + "</button></div>";
-  el.innerHTML = h;
+  renderSplitView(el, headH, h, '<div id="labs-fan"><button type="button" class="fan-main" id="labs-add-fab" aria-label="Add a lab, opens the lab builder">' + iconF("flaskPlus", 32) + "</button></div>");
+  var labsSearchInput = document.getElementById("labs-search-input");
+  var labsSearchClear = document.getElementById("labs-search-clear");
+  var onLabsSearch = function () {
+    state.labsSearch[state.labsTab] = labsSearchInput.value;
+    labsSearchClear.hidden = !labsSearchInput.value;
+    state.labsSortOpen = false;
+    renderLabsFilter();
+    applyLabsView();
+    keepListUnderLabsFilter();
+  };
+  labsSearchInput.addEventListener("input", onLabsSearch);
+  labsSearchInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); labsSearchInput.blur(); } });
+  labsSearchClear.addEventListener("click", function () {
+    labsSearchInput.value = "";
+    onLabsSearch();
+    labsSearchInput.focus();
+  });
   document.getElementById("labs-tab-labs").addEventListener("click", function () {
     if (state.labsTab === "labs") return;
     state.labsTab = "labs";
+    state.labsSortOpen = false;
     renderLabs();
   });
   document.getElementById("labs-tab-sessions").addEventListener("click", function () {
     if (state.labsTab === "sessions") return;
     state.labsTab = "sessions";
+    state.labsSortOpen = false;
     renderLabs();
   });
   document.getElementById("labs-export-btn").addEventListener("click", function () {
@@ -8637,9 +8881,8 @@ function renderLabs() {
    the shared lab-card block: the name, the date, and the session's
    labs as a clean minimal list of names — no table, no runs, just
    what's in it at a glance. Tapping a card (or its Load button)
-   loads the session into Today; the pencil renames, and Delete
-   sits in the overflow menu (batch .60), through the shared
-   confirm.
+   loads the session into Today; Rename and Delete sit in the
+   overflow menu, Delete through the shared confirm.
    ===================================================================== */
 function renderSavedSessionsList(el) {
   el = el || document.getElementById("labs-list");
@@ -8651,21 +8894,20 @@ function renderSavedSessionsList(el) {
   }
   el.innerHTML = sessions.map(function (s) {
     var menuOpen = state.sessionMenuOpenId === s.id;
-    var h = '<article class="card lab-card is-lab sess-card" aria-label="Saved session ' + esc(s.name) + '">';
-    /* The lab cards' icon layout, where it fits (batch .60):
-       rename (the session card's edit) and an overflow menu at
-       the top right — Delete lives in the menu now, not as a
-       trash at the bottom left. Tapping the card still loads
-       the session, and Load keeps its button. */
+    var h = '<article class="card lab-card is-lab sess-card" data-sess-card="' + esc(s.id) + '" aria-label="Saved session ' + esc(s.name) + '">';
+    /* The lab cards' layout: an overflow menu at the top right
+       holds Rename and Delete. The bottom row is a lab card's:
+       Queue (replaces the Timer's queue, after a confirm) and
+       Start (plays it now, the queue untouched). */
     h += '<div class="row lab-top" style="justify-content:space-between;align-items:flex-start;gap:8px;">';
     h += '<h3 class="t-heading fd" style="margin:0;padding-top:8px;overflow-wrap:break-word;">' + esc(s.name) + "</h3>";
     h += '<div class="row" style="gap:6px;flex:none;">';
-    h += '<button type="button" class="iconbtn" data-session-rename="' + esc(s.id) + '" title="Rename" aria-label="Rename session ' + esc(s.name) + '">' + iconF("pencil", 16) + "</button>";
     h += '<div class="export-wrap">';
     h += '<button type="button" class="iconbtn" data-session-menu="' + esc(s.id) + '" title="More actions" aria-haspopup="menu" aria-expanded="' + (menuOpen ? "true" : "false") + '" aria-label="More actions for session ' + esc(s.name) + '">' + iconF("dots", 16) + "</button>";
     if (menuOpen) {
       h += '<button type="button" class="export-backdrop" data-session-menu-close aria-label="Close the actions menu"></button>';
       h += '<div class="export-menu" role="menu" aria-label="Actions for session ' + esc(s.name) + '">';
+      h += '<button type="button" role="menuitem" data-session-rename="' + esc(s.id) + '">' + icon("cursorText", 16) + " Rename</button>";
       h += '<button type="button" role="menuitem" data-session-del="' + esc(s.id) + '">' + icon("trash", 16) + " Delete</button>";
       h += "</div>";
     }
@@ -8685,11 +8927,12 @@ function renderSavedSessionsList(el) {
        where the row is not a titled card.) */
     h += '<div class="mt2" style="display:grid;gap:4px;">';
     (s.labs || []).forEach(function (e) {
-      h += '<p class="t-body sess-line" style="margin:0;"><span class="sess-name">' + esc(sessionEntryDisplayName(e)) + '</span><span class="sess-meta small">' + esc(sessionEntryRunLabel(e)) + "</span></p>";
+      h += '<p class="t-body sess-line" style="margin:0;"><span class="sess-name">' + esc(sessionEntryLineText(e)) + '</span><span class="sess-meta small">' + esc(sessionEntryRunLabel(e)) + "</span></p>";
     });
     h += "</div>";
     h += '<div class="lab-actions" style="align-items:center;">';
-    h += '<button type="button" class="btn btn-pink" data-session-load="' + esc(s.id) + '" style="margin-left:auto;padding:0 12px;" aria-label="Load session ' + esc(s.name) + ' into the session">' + iconF("stack", 12) + " Load session</button>";
+    h += '<button type="button" class="btn btn-pink" data-session-queue="' + esc(s.id) + '" style="margin-left:auto;padding:0 12px;" aria-label="Queue session ' + esc(s.name) + ' on the Timer, replacing what is queued">' + iconF("playlistAdd", 12) + " Queue</button>";
+    h += '<button type="button" class="btn btn-volt" data-session-start="' + esc(s.id) + '" style="padding:0 12px;" aria-label="Start session ' + esc(s.name) + ' in the Timer now">' + iconF("timer", 12) + " Start</button>";
     h += "</div></article>";
     return h;
   }).join("");
@@ -8698,19 +8941,23 @@ function renderSavedSessionsList(el) {
     (state.savedSessions || []).forEach(function (s) { if (s.id === id) found = s; });
     return found;
   }
-  function loadFromCard(id) {
-    var sess = findSession(id);
-    if (!sess) return;
-    /* Loading from Labs lands on the Timer, where the loaded
-       queue is — after any Replace/Add choice is made. */
-    requestLoadSession(sess, function () { switchTab("timer"); });
-  }
-  el.querySelectorAll("[data-session-load]").forEach(function (b) {
-    b.addEventListener("click", function () { loadFromCard(b.getAttribute("data-session-load")); });
+  el.querySelectorAll("[data-session-queue]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var sess = findSession(b.getAttribute("data-session-queue"));
+      if (sess) queueSessionFromCard(sess);
+    });
+  });
+  el.querySelectorAll("[data-session-start]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var sess = findSession(b.getAttribute("data-session-start"));
+      if (sess) startSessionFromCard(sess);
+    });
   });
   el.querySelectorAll("[data-session-rename]").forEach(function (b) {
     b.addEventListener("click", function () {
       var sess = findSession(b.getAttribute("data-session-rename"));
+      state.sessionMenuOpenId = null;
+      renderLabsList();
       if (sess) openSessionRenameModal(sess);
     });
   });
@@ -8747,52 +8994,127 @@ function renderSavedSessionsList(el) {
     });
   });
 }
-/* Rename a saved session — the shared rename-sheet pattern on
-   #modal-root (the category rename's twin): a field, Cancel, and
-   a volt Save. */
-var sessionRenameState = null;
-function closeSessionRenameModal() {
+/* The name sheet — the shared rename pattern on #modal-root (the
+   category rename's twin): a title, the current name in a field,
+   Cancel, and a volt Save name. Saved sessions and every lab kind
+   rename through it; onSave gets the trimmed new name. */
+function closeNameModal() {
   var root = document.getElementById("modal-root");
   if (root) { root.hidden = true; root.innerHTML = ""; root.onclick = null; }
-  sessionRenameState = null;
 }
-function openSessionRenameModal(sess) {
-  sessionRenameState = sess;
+function openNameModal(opts) {
   var root = document.getElementById("modal-root");
-  var h = '<div class="modal-card" role="dialog" aria-modal="true" aria-label="Rename session ' + esc(sess.name) + '">';
+  var h = '<div class="modal-card" role="dialog" aria-modal="true" aria-label="' + esc(opts.title) + '">';
   h += '<div class="modal-scroll">';
-  h += '<p class="fd modal-title">Rename session</p>';
-  h += '<div class="cat-add-row"><input class="field grow" id="session-rename-input" style="background:var(--surface);" value="' + esc(sess.name) + '" autocomplete="off" maxlength="80" aria-label="New name for this session" /></div>';
+  h += '<p class="fd modal-title">' + esc(opts.title) + "</p>";
+  h += '<div class="cat-add-row"><input class="field grow" id="name-sheet-input" style="background:var(--surface);" value="' + esc(opts.value) + '" autocomplete="off" maxlength="80" aria-label="' + esc(opts.label) + '" /></div>';
   h += "</div>";
-  h += '<div class="modal-actions"><button type="button" class="btn-lg btn-lg-ghost" id="session-rename-cancel">Cancel</button>';
-  h += '<button type="button" class="btn-lg btn-lg-volt" id="session-rename-save">' + iconF("check", 20) + ' Save name</button></div>';
+  h += '<div class="modal-actions"><button type="button" class="btn-lg btn-lg-ghost" id="name-sheet-cancel">Cancel</button>';
+  h += '<button type="button" class="btn-lg btn-lg-volt" id="name-sheet-save">' + iconF("check", 20) + ' Save name</button></div>';
   h += "</div>";
   root.innerHTML = h;
   root.hidden = false;
-  root.onclick = function (e) { if (e.target === root) closeSessionRenameModal(); };
-  document.getElementById("session-rename-cancel").addEventListener("click", closeSessionRenameModal);
+  root.onclick = function (e) { if (e.target === root) closeNameModal(); };
+  document.getElementById("name-sheet-cancel").addEventListener("click", closeNameModal);
   function save() {
-    var inp = document.getElementById("session-rename-input");
-    var v = (inp.value || "").trim();
+    var inp = document.getElementById("name-sheet-input");
+    var v = (inp.value || "").trim().slice(0, 80);
     if (!v) { inp.focus(); return; }
-    var target = sessionRenameState;
-    closeSessionRenameModal();
-    if (!target) return;
-    /* Batch .78: same rule as the category rename — Save name
-       always confirms, even when the name didn't change. */
-    if (v === target.name) { showToast("Name saved."); return; }
-    state.savedSessions.forEach(function (s) { if (s.id === target.id) s.name = v.slice(0, 80); });
-    saveSavedSessions();
-    renderLabsList();
-    showToast("Renamed to “" + v.slice(0, 80) + "”.");
+    closeNameModal();
+    /* Batch .78: Save name always confirms, even unchanged. */
+    if (v === opts.value) { showToast("Name saved."); return; }
+    opts.onSave(v);
+    showToast("Renamed to “" + v + "”.");
   }
-  document.getElementById("session-rename-save").addEventListener("click", save);
-  var inp = document.getElementById("session-rename-input");
+  document.getElementById("name-sheet-save").addEventListener("click", save);
+  var inp = document.getElementById("name-sheet-input");
   inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); save(); } });
   setTimeout(function () {
-    var i2 = document.getElementById("session-rename-input");
+    var i2 = document.getElementById("name-sheet-input");
     if (i2) { i2.focus(); try { i2.setSelectionRange(i2.value.length, i2.value.length); } catch (e) {} }
   }, 30);
+}
+function openSessionRenameModal(sess) {
+  openNameModal({
+    title: "Rename session",
+    value: sess.name,
+    label: "New name for this session",
+    onSave: function (v) {
+      state.savedSessions.forEach(function (s) { if (s.id === sess.id) s.name = v; });
+      saveSavedSessions();
+      renderLabsList();
+    }
+  });
+}
+/* Queued copies of a renamed lab carry the new name, so the Timer
+   reads the same and the session's time still finds the lab. */
+function renameQueuedDrills(oldName, newName, match) {
+  var changed = false;
+  state.drills.forEach(function (d) {
+    if (d.name === oldName && match(d)) { d.name = newName; changed = true; }
+  });
+  if (changed) queue.onDrillsChanged();
+}
+/* Rename any lab from its card menu ("lab|id", "cond|id" or
+   "bloom|id"). A built-in lab becomes her own copy with the new
+   name, as the lab editor already does, and keeps its stats. */
+function openLabRename(ref) {
+  var kind = ref.split("|")[0], id = ref.slice(kind.length + 1);
+  if (kind === "cond" || kind === "bloom") {
+    var rec = kind === "cond" ? findConductorPreset(id) : findBloom(id);
+    if (!rec) return;
+    var curC = kind === "cond" ? rec.name || conductorPresetAutoName(rec.anim, rec.settings || {}) : rec.name || bloomAutoName(rec.words || []);
+    openNameModal({
+      title: "Rename lab",
+      value: curC,
+      label: "New name for this lab",
+      onSave: function (v) {
+        rec.name = v;
+        if (kind === "cond") storeSet(LS_CONDUCTOR_PRESETS, state.conductorPresets);
+        else storeSet(LS_BLOOMS_SAVED, state.savedBlooms);
+        renameQueuedDrills(curC, v, function (d) { return !!d.conductor; });
+        renderLabsList();
+      }
+    });
+    return;
+  }
+  var lab = findLab(id);
+  if (!lab) return;
+  var isNL = isNoteLab(lab), isW = isWildLab(lab);
+  var cur = isNL ? noteLabDisplayName(lab) : lab.name || (isW ? wildName(lab.wildCats) : labName(pairsForLab(lab)));
+  openNameModal({
+    title: "Rename lab",
+    value: cur,
+    label: "New name for this lab",
+    onSave: function (v) {
+      if (lab.baked) {
+        var stats = labStatsOf(lab);
+        hideBakedLab(lab);
+        var opts = isNL ? { noteKey: lab.noteKey } : isW ? { wildCats: lab.wildCats, allowDuplicate: true } : { allowDuplicate: true };
+        var copy = saveLocalLab(v, isNL || isW ? [] : pairsForLab(lab).map(function (p) { return { category: p.category, item: p.item || "" }; }), lab.source || "", opts);
+        state.localLabs.forEach(function (l) { if (copy && l.id === copy.id) { l.name = v; l.stats = stats; } });
+      } else {
+        state.localLabs.forEach(function (l) { if (l.id === lab.id) l.name = v; });
+      }
+      storeSet(LS_LABS, state.localLabs);
+      renameQueuedDrills(cur, v, function (d) { return !d.conductor; });
+      renderLabsList();
+      updateLabsLabel();
+    }
+  });
+}
+function wireLabRename(el) {
+  if (el.getAttribute("data-rename-wired") === "1") return;
+  el.setAttribute("data-rename-wired", "1");
+  el.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-lab-rename]");
+    if (!b) return;
+    state.labMenuOpenId = null;
+    state.condMenuOpenId = null;
+    state.bloomMenuOpenId = null;
+    renderLabsList();
+    openLabRename(b.getAttribute("data-lab-rename"));
+  });
 }
 
 /* =====================================================================
@@ -9034,12 +9356,263 @@ function renderLabEditActions() {
   document.getElementById("labedit-cancel").addEventListener("click", closeLabEditModal);
 }
 
+/* ---------------- Labs list: sort + type filter ----------------
+   One sticky bar above the list on both tabs: the sort chip (volt,
+   opens a menu under it) and the type chips with live counts. The
+   cards keep rendering exactly as before; applyLabsView then orders
+   and hides them in place with CSS order, so every renderer that
+   refills a part of the list (Conductor cards re-render on their
+   own) only has to call it again. The choice is kept per tab. */
+function labViewOption(list, key) {
+  for (var i = 0; i < list.length; i++) if (list[i][0] === key) return list[i];
+  return null;
+}
+function cleanLabsView(raw) {
+  var out = {};
+  ["labs", "sessions"].forEach(function (tab) {
+    var r = raw && typeof raw === "object" && raw[tab] && typeof raw[tab] === "object" ? raw[tab] : {};
+    out[tab] = {
+      type: labViewOption(LAB_VIEW_TYPES, r.type) ? r.type : "all",
+      sort: labViewOption(LAB_VIEW_SORTS, r.sort) ? r.sort : "recent"
+    };
+  });
+  return out;
+}
+function currentLabsView() { return state.labsView[state.labsTab === "sessions" ? "sessions" : "labs"]; }
+function sessionEntryType(e) {
+  if (e.conductor) return "conductor";
+  if (e.noteKey) return "prompt";
+  if (e.wildCats && e.wildCats.length) return "wild";
+  return "drill";
+}
+function sessionHasType(sess, type) {
+  if (type === "all") return true;
+  return (sess.labs || []).some(function (e) { return sessionEntryType(e) === type; });
+}
+function cssEsc(v) { return String(v).replace(/["\\]/g, "\\$&"); }
+/* Every card the active tab shows, with what sorting needs. */
+function labsViewItems() {
+  var items = [];
+  if (state.labsTab === "sessions") {
+    (state.savedSessions || []).forEach(function (s) {
+      items.push({ sel: '[data-sess-card="' + cssEsc(s.id) + '"]', sess: s, name: s.name || "", text: s.name || "", created: s.createdAt || 0, last: s.lastUsed || 0, count: s.uses || 0, secs: 0 });
+    });
+    return items;
+  }
+  allLabs().forEach(function (lab) {
+    var st = labStatsOf(lab);
+    var type = isNoteLab(lab) ? "prompt" : isWildLab(lab) ? "wild" : "drill";
+    var pairs = pairsForLab(lab);
+    var name = lab.name || labName(pairs);
+    if (isNoteLab(lab) && pairs.length) name = String(pairs[0].item);
+    /* Search reads the lab's name, its items (the tags it plays)
+       or wild card categories, and a Prompt's own text. */
+    var text = [lab.name || "", name].concat(pairs.map(pairLabel), lab.wildCats || []).join("\n");
+    items.push({ sel: '[data-lab-card="' + cssEsc(lab.id) + '"]', type: type, name: name, text: text, created: lab.createdAt || 0, last: st.last, count: st.count, secs: st.secs });
+  });
+  (state.conductorPresets || []).forEach(function (p) {
+    if (p.anim !== "grid" && p.anim !== "shifter") return;
+    var st = cleanLabStats(p.stats);
+    var name = p.name || conductorPresetAutoName(p.anim, p.settings || {});
+    items.push({ sel: '[data-cond-card="' + cssEsc(p.id) + '"]', type: "conductor", name: name, text: name, created: p.createdAt || 0, last: st.last, count: st.count, secs: st.secs });
+  });
+  (state.savedBlooms || []).forEach(function (b) {
+    var st = cleanLabStats(b.stats);
+    var name = b.name || bloomAutoName(b.words || []);
+    items.push({ sel: '[data-bloom-card="' + cssEsc(b.id) + '"]', type: "conductor", name: name, text: name + "\n" + (b.words || []).join("\n"), created: b.createdAt || 0, last: st.last, count: st.count, secs: st.secs });
+  });
+  return items;
+}
+function labsQuery() {
+  return (state.labsSearch[state.labsTab] || "").trim().toLowerCase();
+}
+function labsMatching(items) {
+  var q = labsQuery();
+  return q ? items.filter(function (it) { return it.text.toLowerCase().indexOf(q) !== -1; }) : items;
+}
+/* Volt highlight on live DOM text: unmarkText undoes an earlier
+   pass, markText wraps each match of q in the text under root. */
+function unmarkText(root) {
+  root.querySelectorAll("mark.hl").forEach(function (m) {
+    var p = m.parentNode;
+    p.replaceChild(document.createTextNode(m.textContent), m);
+    p.normalize();
+  });
+}
+function markText(root, q) {
+  if (!q) return;
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  var nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(function (node) {
+    var s = node.nodeValue, lower = s.toLowerCase(), i = lower.indexOf(q);
+    if (i === -1) return;
+    var frag = document.createDocumentFragment(), at = 0;
+    while (i !== -1) {
+      if (i > at) frag.appendChild(document.createTextNode(s.slice(at, i)));
+      var m = document.createElement("mark");
+      m.className = "hl";
+      m.textContent = s.slice(i, i + q.length);
+      frag.appendChild(m);
+      at = i + q.length;
+      i = lower.indexOf(q, at);
+    }
+    if (at < s.length) frag.appendChild(document.createTextNode(s.slice(at)));
+    node.parentNode.replaceChild(frag, node);
+  });
+}
+function labsViewCounts(items) {
+  var counts = { all: items.length };
+  LAB_VIEW_TYPES.forEach(function (t) { if (t[0] !== "all") counts[t[0]] = 0; });
+  items.forEach(function (it) {
+    if (it.sess) {
+      LAB_VIEW_TYPES.forEach(function (t) { if (t[0] !== "all" && sessionHasType(it.sess, t[0])) counts[t[0]] += 1; });
+    } else counts[it.type] += 1;
+  });
+  return counts;
+}
+function sortLabsViewItems(items, sort) {
+  items.forEach(function (it, i) { it.idx = i; });
+  return items.slice().sort(function (a, b) {
+    var d = 0;
+    if (sort === "recent") d = (b.last - a.last) || (b.created - a.created);
+    else if (sort === "practiced") d = (b.count - a.count) || (b.secs - a.secs);
+    else if (sort === "newest") d = b.created - a.created;
+    else if (sort === "name") d = a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true });
+    return d || (a.idx - b.idx);
+  });
+}
+function renderLabsFilter() {
+  var host = document.getElementById("labs-filter");
+  if (!host) return;
+  var items = labsViewItems();
+  var search = document.getElementById("labs-search");
+  if (search) search.hidden = !items.length;
+  if (!items.length) { host.innerHTML = ""; return; }
+  var view = currentLabsView();
+  var counts = labsViewCounts(labsMatching(items));
+  var sortLabel = labViewOption(LAB_VIEW_SORTS, view.sort)[1];
+  var h = '<div class="lf-row" role="toolbar" aria-label="Sort and filter the list">';
+  h += '<button type="button" class="minchip lf-chip lf-sort" id="lf-sort" aria-haspopup="menu" aria-expanded="' + (state.labsSortOpen ? "true" : "false") + '" aria-label="Sort: ' + esc(sortLabel) + '">' + icon("arrowsSort", 12) + esc(sortLabel) + "</button>";
+  LAB_VIEW_TYPES.forEach(function (t) {
+    h += '<button type="button" class="minchip lf-chip" data-lf-type="' + t[0] + '" aria-pressed="' + (view.type === t[0] ? "true" : "false") + '">' + esc(t[1]) + " · " + counts[t[0]] + "</button>";
+  });
+  h += "</div>";
+  if (state.labsSortOpen) {
+    h += '<button type="button" class="export-backdrop" id="lf-sort-backdrop" aria-label="Close the sort menu"></button>';
+    h += '<div class="export-menu lf-menu" role="menu" aria-label="Sort by">';
+    LAB_VIEW_SORTS.forEach(function (o) {
+      var on = view.sort === o[0];
+      h += '<button type="button" role="menuitemradio" aria-checked="' + (on ? "true" : "false") + '" data-lf-sort="' + o[0] + '">' + icon("check", 16) + " " + esc(o[1]) + "</button>";
+    });
+    h += "</div>";
+  }
+  host.innerHTML = h;
+  var row = host.querySelector(".lf-row");
+  var sortBtn = document.getElementById("lf-sort");
+  sortBtn.addEventListener("click", function () {
+    state.labsSortOpen = !state.labsSortOpen;
+    renderLabsFilter();
+  });
+  var menu = host.querySelector(".lf-menu");
+  if (menu) menu.style.left = Math.max(12, sortBtn.offsetLeft - row.scrollLeft) + "px";
+  var backdrop = document.getElementById("lf-sort-backdrop");
+  if (backdrop) backdrop.addEventListener("click", function () {
+    state.labsSortOpen = false;
+    renderLabsFilter();
+  });
+  host.querySelectorAll("[data-lf-sort]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      currentLabsView().sort = b.getAttribute("data-lf-sort");
+      state.labsSortOpen = false;
+      storeSet(LS_LABS_VIEW, state.labsView);
+      renderLabsFilter();
+      applyLabsView();
+      keepListUnderLabsFilter();
+    });
+  });
+  host.querySelectorAll("[data-lf-type]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v = currentLabsView();
+      var t = b.getAttribute("data-lf-type");
+      v.type = v.type === t ? "all" : t;
+      state.labsSortOpen = false;
+      storeSet(LS_LABS_VIEW, state.labsView);
+      var scrollLeft = row.scrollLeft;
+      renderLabsFilter();
+      host.querySelector(".lf-row").scrollLeft = scrollLeft;
+      applyLabsView();
+      keepListUnderLabsFilter();
+    });
+  });
+}
+/* When the bar is stuck and the list changes under it, bring the
+   list's top back to just under the bar. */
+function keepListUnderLabsFilter() {
+  var scroller = viewScroller(document.getElementById("view-labs"));
+  var list = document.getElementById("labs-list");
+  if (!scroller || !list) return;
+  var gap = list.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+  if (gap < 0) scroller.scrollTop += gap;
+}
+function applyLabsView() {
+  var list = document.getElementById("labs-list");
+  if (!list) return;
+  wrapIsoCards();
+  var items = labsViewItems();
+  var view = currentLabsView();
+  list.classList.add("lv");
+  var q = labsQuery();
+  var hits = labsMatching(items);
+  var shown = 0;
+  unmarkText(list);
+  sortLabsViewItems(items, view.sort).forEach(function (it, i) {
+    var card = list.querySelector(it.sel);
+    if (!card) return;
+    var cell = card.parentNode && card.parentNode.classList.contains("iso") ? card.parentNode : card;
+    var keep = hits.indexOf(it) !== -1 && (view.type === "all" || (it.sess ? sessionHasType(it.sess, view.type) : it.type === view.type));
+    cell.style.order = String(i);
+    cell.style.display = keep ? "" : "none";
+    if (keep) {
+      shown += 1;
+      card.querySelectorAll(it.sel.indexOf("data-lab-card") !== -1 ? "h3, .t-body" : "h3").forEach(function (t) { markText(t, q); });
+    }
+  });
+  var empty = list.querySelector(".lv-empty");
+  if (empty) empty.parentNode.removeChild(empty);
+  if (items.length && !shown) {
+    var label = labViewOption(LAB_VIEW_TYPES, view.type)[1];
+    if (q) {
+      var sessions = state.labsTab === "sessions";
+      list.insertAdjacentHTML("beforeend", searchEmptyHTML("lv-empty", (sessions ? "No sessions match “" : "No labs match “") + state.labsSearch[state.labsTab].trim() + "”", sessions ? "Search looks at session names." : "Search looks at lab names, the items in them, and prompt text.", "labs-search-reset"));
+      document.getElementById("labs-search-reset").addEventListener("click", function () {
+        state.labsSearch[state.labsTab] = "";
+        var inp = document.getElementById("labs-search-input");
+        if (inp) { inp.value = ""; document.getElementById("labs-search-clear").hidden = true; }
+        renderLabsFilter();
+        applyLabsView();
+      });
+    } else {
+      empty = document.createElement("p");
+      empty.className = "dim base lv-empty";
+      empty.textContent = state.labsTab === "sessions" ? "No saved sessions with a " + label + " lab yet." : "No " + label + " labs yet.";
+      list.appendChild(empty);
+    }
+  }
+}
+/* The search empty state every page shares: what found nothing,
+   what the search looks at, and a Clear search button. */
+function searchEmptyHTML(cls, title, hint, btnId) {
+  return '<div class="search-empty ' + cls + '"><p class="t-body-l search-empty-title">' + esc(title) + '</p><p class="t-body dim search-empty-hint">' + esc(hint) + '</p><button type="button" class="btn" id="' + btnId + '">Clear search</button></div>';
+}
 function renderLabsList() {
   var el = document.getElementById("labs-list");
   if (!el) return;
+  wireLabRename(el);
+  renderLabsFilter();
   /* The Saved sessions tab owns this region when it's active —
      nothing else on the page changes with the tab (batch .59). */
-  if (state.labsTab === "sessions") { renderSavedSessionsList(el); return; }
+  if (state.labsTab === "sessions") { renderSavedSessionsList(el); applyLabsView(); return; }
   var labs = allLabs();
   /* Batch .70: Conductor labs live IN this list now — the preset
      and bloom containers ride at the end of Your labs and
@@ -9083,22 +9656,20 @@ function renderLabsList() {
       h += '<h3 class="t-heading fd" style="margin:0;padding-top:8px;overflow-wrap:break-word;">' + esc(name) + "</h3>";
     }
     h += '<div class="row" style="gap:6px;flex:none;">';
-    if (isNL) {
-      h += '<button type="button" class="iconbtn" data-lab-noteedit="' + esc(lab.id) + '" title="Edit" aria-label="Edit the text of Prompt ' + esc(name) + '">' + iconF("pencil", 16) + "</button>";
-    } else if (isW) {
-      h += '<button type="button" class="iconbtn" data-lab-wildedit="' + esc(lab.id) + '" title="Edit" aria-label="Edit wild card ' + esc(name) + '">' + iconF("pencil", 16) + "</button>";
-    } else {
-      h += '<button type="button" class="iconbtn" data-lab-edit="' + esc(lab.id) + '" title="Edit" aria-label="Edit lab ' + esc(name) + '">' + iconF("pencil", 16) + "</button>";
-    }
     h += '<div class="export-wrap">';
     h += '<button type="button" class="iconbtn" data-lab-menu="' + esc(lab.id) + '" title="More actions" aria-haspopup="menu" aria-expanded="' + (menuOpen ? "true" : "false") + '" aria-label="More actions for ' + esc(name) + '">' + iconF("dots", 16) + "</button>";
     if (menuOpen) {
       h += '<button type="button" class="export-backdrop" data-lab-menu-close aria-label="Close the actions menu"></button>';
       h += '<div class="export-menu" role="menu" aria-label="Actions for ' + esc(name) + '">';
+      /* Edit opens the same editor the card's pencil used to:
+         a Prompt's note text, a wild card's categories, a Drill's slots. */
+      var editAttr = isNL ? "data-lab-noteedit" : isW ? "data-lab-wildedit" : "data-lab-edit";
+      h += '<button type="button" role="menuitem" ' + editAttr + '="' + esc(lab.id) + '">' + icon("pencil", 16) + " Edit</button>";
+      h += '<button type="button" role="menuitem" data-lab-rename="lab|' + esc(lab.id) + '">' + icon("cursorText", 16) + " Rename</button>";
       h += '<button type="button" role="menuitem" data-lab-menu-dup="' + esc(lab.id) + '">' + icon("copyPlus", 16) + " Duplicate</button>";
-      h += '<button type="button" role="menuitem" data-lab-menu-del="' + esc(lab.id) + '">' + icon("trash", 16) + " Delete</button>";
       h += '<button type="button" role="menuitem" data-lab-menu-info="' + esc(lab.id) + '">' + icon("info", 16) + " Info</button>";
       h += '<button type="button" role="menuitem" data-lab-addnote="' + esc(lab.id) + '">' + icon("notePlus", 16) + " Add note</button>";
+      h += '<button type="button" role="menuitem" data-lab-menu-del="' + esc(lab.id) + '">' + icon("trash", 16) + " Delete</button>";
       h += "</div>";
     }
     h += "</div>";
@@ -9157,6 +9728,8 @@ function renderLabsList() {
   el.querySelectorAll("[data-lab-noteedit]").forEach(function (b) {
     b.addEventListener("click", function () {
       var lab = findLab(b.getAttribute("data-lab-noteedit"));
+      state.labMenuOpenId = null;
+      renderLabsList();
       if (lab) openNoteLabEditModal(lab);
     });
   });
@@ -9184,6 +9757,8 @@ function renderLabsList() {
   el.querySelectorAll("[data-lab-edit]").forEach(function (b) {
     b.addEventListener("click", function () {
       var lab = findLab(b.getAttribute("data-lab-edit"));
+      state.labMenuOpenId = null;
+      renderLabsList();
       if (!lab) return;
       /* The editor opens in its modal (batch .59) — no more jump
          to the top of the page. */
@@ -9193,6 +9768,8 @@ function renderLabsList() {
   el.querySelectorAll("[data-lab-wildedit]").forEach(function (b) {
     b.addEventListener("click", function () {
       var lab = findLab(b.getAttribute("data-lab-wildedit"));
+      state.labMenuOpenId = null;
+      renderLabsList();
       if (!lab || !isWildLab(lab)) return;
       openWildEditModal(lab);
     });
@@ -9351,7 +9928,12 @@ function openLabInfoModal(lab) {
   root.querySelectorAll("[data-info-note]").forEach(function (b) {
     b.addEventListener("click", function () {
       closeLabInfoModal();
-      openNoteDetail(b.getAttribute("data-info-note"));
+      openNoteDetail(b.getAttribute("data-info-note"), {
+        reopen: function () {
+          var live = allLabs().filter(function (l) { return l.id === lab.id; })[0];
+          if (live) openLabInfoModal(live);
+        }
+      });
     });
   });
 }
@@ -9633,16 +10215,16 @@ function renderLabsBlooms() {
     h += '<div class="row lab-top" style="justify-content:space-between;align-items:flex-start;gap:8px;">';
     h += '<h3 class="t-heading fd" style="margin:0;padding-top:8px;overflow-wrap:break-word;">' + esc(name) + "</h3>";
     h += '<div class="row" style="gap:6px;flex:none;">';
-    h += '<button type="button" class="iconbtn" data-bloom-edit="' + esc(bloom.id) + '" title="Edit" aria-label="Edit bloom ' + esc(name) + ', name, words and settings, with a live preview">' + iconF("pencil", 16) + "</button>";
     h += '<div class="export-wrap">';
     h += '<button type="button" class="iconbtn" data-bloom-menu="' + esc(bloom.id) + '" title="More actions" aria-haspopup="menu" aria-expanded="' + (menuOpen ? "true" : "false") + '" aria-label="More actions for bloom ' + esc(name) + '">' + iconF("dots", 16) + "</button>";
     if (menuOpen) {
       h += '<button type="button" class="export-backdrop" data-bloom-menu-close aria-label="Close the actions menu"></button>';
       h += '<div class="export-menu" role="menu" aria-label="Actions for bloom ' + esc(name) + '">';
       h += '<button type="button" role="menuitem" data-bloom-menu-edit="' + esc(bloom.id) + '">' + icon("pencil", 16) + " Edit</button>";
+      h += '<button type="button" role="menuitem" data-lab-rename="bloom|' + esc(bloom.id) + '">' + icon("cursorText", 16) + " Rename</button>";
       h += '<button type="button" role="menuitem" data-bloom-menu-dup="' + esc(bloom.id) + '">' + icon("copyPlus", 16) + " Duplicate</button>";
-      h += '<button type="button" role="menuitem" data-bloom-menu-del="' + esc(bloom.id) + '">' + icon("trash", 16) + " Delete</button>";
       h += '<button type="button" role="menuitem" data-bloom-menu-info="' + esc(bloom.id) + '">' + icon("info", 16) + " Info</button>";
+      h += '<button type="button" role="menuitem" data-bloom-menu-del="' + esc(bloom.id) + '">' + icon("trash", 16) + " Delete</button>";
       h += "</div>";
     }
     h += "</div>";
@@ -9709,7 +10291,7 @@ function renderLabsBlooms() {
     });
   });
   el.querySelectorAll("[data-bloom-menu-edit]").forEach(function (b) {
-    b.addEventListener("click", function () { openBloomEdit(b.getAttribute("data-bloom-menu-edit")); });
+    b.addEventListener("click", function () { state.bloomMenuOpenId = null; openBloomEdit(b.getAttribute("data-bloom-menu-edit")); });
   });
   /* Duplicate + Info (batch .72 parity): the same menu the lab
      cards carry, which the Conductor menus lacked. */
@@ -9758,6 +10340,7 @@ function renderLabsBlooms() {
 function renderLabsConductor() {
   renderLabsConductorPresets();
   renderLabsBlooms();
+  applyLabsView();
 }
 function renderLabsConductorPresets() {
   var el = document.getElementById("labs-conductor-presets");
@@ -9785,15 +10368,16 @@ function renderLabsConductorPresets() {
     h += '<div class="row lab-top" style="justify-content:space-between;align-items:flex-start;gap:8px;">';
     h += '<h3 class="t-heading fd" style="margin:0;padding-top:8px;overflow-wrap:break-word;">' + esc(name) + "</h3>";
     h += '<div class="row" style="gap:6px;flex:none;">';
-    h += '<button type="button" class="iconbtn" data-cond-edit="' + esc(preset.id) + '" title="Edit" aria-label="Edit Conductor lab ' + esc(name) + ', name and settings, with a live preview">' + iconF("pencil", 16) + "</button>";
     h += '<div class="export-wrap">';
     h += '<button type="button" class="iconbtn" data-cond-menu="' + esc(preset.id) + '" title="More actions" aria-haspopup="menu" aria-expanded="' + (menuOpen ? "true" : "false") + '" aria-label="More actions for Conductor lab ' + esc(name) + '">' + iconF("dots", 16) + "</button>";
     if (menuOpen) {
       h += '<button type="button" class="export-backdrop" data-cond-menu-close aria-label="Close the actions menu"></button>';
       h += '<div class="export-menu" role="menu" aria-label="Actions for Conductor lab ' + esc(name) + '">';
+      h += '<button type="button" role="menuitem" data-cond-edit="' + esc(preset.id) + '">' + icon("pencil", 16) + " Edit</button>";
+      h += '<button type="button" role="menuitem" data-lab-rename="cond|' + esc(preset.id) + '">' + icon("cursorText", 16) + " Rename</button>";
       h += '<button type="button" role="menuitem" data-cond-menu-dup="' + esc(preset.id) + '">' + icon("copyPlus", 16) + " Duplicate</button>";
-      h += '<button type="button" role="menuitem" data-cond-menu-del="' + esc(preset.id) + '">' + icon("trash", 16) + " Delete</button>";
       h += '<button type="button" role="menuitem" data-cond-menu-info="' + esc(preset.id) + '">' + icon("info", 16) + " Info</button>";
+      h += '<button type="button" role="menuitem" data-cond-menu-del="' + esc(preset.id) + '">' + icon("trash", 16) + " Delete</button>";
       h += "</div>";
     }
     h += "</div>";
@@ -9832,6 +10416,7 @@ function renderLabsConductorPresets() {
   el.querySelectorAll("[data-cond-edit]").forEach(function (b) {
     b.addEventListener("click", function () {
       var preset = findConductorPreset(b.getAttribute("data-cond-edit"));
+      state.condMenuOpenId = null;
       if (!preset) { showToast("That Conductor lab isn't there any more, it may have been deleted."); return; }
       openConductorEditModal(conductorLabFromPreset(preset));
     });
@@ -9919,15 +10504,17 @@ function exportLabs() {
     var rem = removedLookup(k);
     mergedCustom[k] = mergedCustom[k].filter(function (it) { return !rem[String(it).toLowerCase()]; });
   });
-  var catsNow = effectiveCategories();
+  var catsNow = tagCategories();
   function fileNote(key, body) {
     var tags = (state.noteTags[key] || []).slice();
     var pairs = pairsFromTags(tags, catsNow);
     var labs = (state.noteLabLinks[key] || []).slice();
+    var title = noteNamedTitle(key);
     /* Built-ins with nothing attached carry nothing worth backing up. */
-    if (body === undefined && tags.length === 0 && pairs.length === 0 && labs.length === 0) return null;
+    if (body === undefined && !title && tags.length === 0 && pairs.length === 0 && labs.length === 0) return null;
     var entry = { key: key, tags: tags, pairs: pairs, labs: labs };
     if (body !== undefined) entry.body = body;
+    if (title) entry.title = title;
     return entry;
   }
   var fileNotes = [];
@@ -10019,6 +10606,7 @@ function exportLabs() {
     hiddenNotes: state.hiddenNotes.slice(),
     removedItems: JSON.parse(JSON.stringify(state.removedItems || {})),
     removedCategories: (state.removedCats || []).slice(),
+    tagOnlyCategories: state.tagOnlyCats.slice(),
     defaultCatalog: JSON.parse(JSON.stringify(state.defaultOff || { cats: [], items: {} })),
     bloomWords: bloomWordPairs()
   };
@@ -10178,7 +10766,7 @@ document.getElementById("import-file").addEventListener("change", function (e) {
       var skippedNotes = 0;
       if (isFile && Array.isArray(parsed.notes)) {
         var catByLower = {};
-        effectiveCategories().forEach(function (c) {
+        tagCategories().forEach(function (c) {
           var items = {};
           c.items.forEach(function (it) { items[it.toLowerCase()] = it; });
           catByLower[c.name.toLowerCase()] = { name: c.name, items: items };
@@ -10193,6 +10781,15 @@ document.getElementById("import-file").addEventListener("change", function (e) {
         var tagsChanged = false;
         var linksChanged = false;
         var editsChanged = false;
+        var titlesChanged = false;
+        /* A title in the file fills in a note that has none here; a
+           title she already gave the note is kept. */
+        function applyNoteTitle(key, fileTitle) {
+          if (!fileTitle || noteNamedTitle(key)) return false;
+          state.noteTitles[key] = fileTitle;
+          titlesChanged = true;
+          return true;
+        }
         function applyNoteMeta(key, fileTags, filePairs, fileLabs) {
           var changed = false;
           var mergedTags = (state.noteTags[key] || []).slice();
@@ -10226,20 +10823,23 @@ document.getElementById("import-file").addEventListener("change", function (e) {
           var fileTags = Array.isArray(raw.tags) ? raw.tags.filter(function (t) { return typeof t === "string"; }).map(function (t) { return t.trim(); }).filter(function (t) { return t.length > 0 && t.length <= 80; }) : [];
           var filePairs = Array.isArray(raw.pairs) ? raw.pairs.filter(function (p) { return p && typeof p === "object" && typeof p.category === "string" && typeof p.item === "string"; }).map(function (p) { return { category: p.category.trim(), item: p.item.trim() }; }).slice(0, 32) : [];
           var fileLabs = Array.isArray(raw.labs) ? raw.labs.filter(function (l) { return typeof l === "string"; }).map(function (l) { return l.trim(); }).filter(function (l) { return l.length > 0; }) : [];
+          var fileTitle = typeof raw.title === "string" ? raw.title.trim().slice(0, 120) : "";
           if (key.indexOf("user-") === 0) {
             var body = typeof raw.body === "string" ? raw.body : "";
             if (!body || body.trim().length === 0 || body.length > 20000) { skippedNotes += 1; return; }
             var existingKey = userKeyByBody[body];
-            if (existingKey) { applyNoteMeta(existingKey, fileTags, filePairs, fileLabs); return; }
+            if (existingKey) { applyNoteMeta(existingKey, fileTags, filePairs, fileLabs); applyNoteTitle(existingKey, fileTitle); return; }
             var note = { id: newId("note"), body: body };
             state.userNotes.unshift(note);
             notesChanged = true;
             var newKey = "user-" + note.id;
             userKeyByBody[body] = newKey;
-            addedNotes.push(noteTitleFromBody(body));
+            addedNotes.push(fileTitle || noteTitleFromBody(body));
             applyNoteMeta(newKey, fileTags, filePairs, fileLabs);
+            applyNoteTitle(newKey, fileTitle);
           } else if (builtInByKey[key]) {
             var metaChanged = applyNoteMeta(key, fileTags, filePairs, fileLabs);
+            if (applyNoteTitle(key, fileTitle)) metaChanged = true;
             /* An edited built-in carries its edited text in the
                file; it lands as an edit override here, never as a
                rewrite of the catalog. */
@@ -10258,6 +10858,7 @@ document.getElementById("import-file").addEventListener("change", function (e) {
         if (tagsChanged) storeSet(LS_NOTETAGS, state.noteTags);
         if (linksChanged) storeSet(LS_NOTELINKS, state.noteLabLinks);
         if (editsChanged) storeSet(LS_NOTE_EDITS, state.noteEdits);
+        if (titlesChanged) storeSet(LS_NOTE_TITLES, state.noteTitles);
       }
       /* Built-ins she split away stay split away after a restore. */
       if (isFile && Array.isArray(parsed.hiddenNotes)) {
@@ -10312,6 +10913,12 @@ document.getElementById("import-file").addEventListener("change", function (e) {
           saveDefaultOff();
           defaultsImported = true;
         }
+      }
+      /* Tags-only categories: the file's join this browser's. */
+      if (isFile && Array.isArray(parsed.tagOnlyCategories)) {
+        parsed.tagOnlyCategories.forEach(function (n) {
+          if (typeof n === "string" && n.trim() && findCatalogCategory(n.trim())) setTagOnlyCat(n.trim(), true);
+        });
       }
       /* The Word bloom's word set (v2 files that carry it): pairs
          merge into this browser's set — a union, never a
@@ -10584,9 +11191,21 @@ function noteTitleFromBody(body) {
   for (var i = 0; i < lines.length; i++) if (lines[i].trim().length > 0) return lines[i].trim();
   return "Untitled note";
 }
+/* A note's optional title (set in New note or on its page), or "". */
+function noteNamedTitle(key) {
+  var t = state.noteTitles[key];
+  return typeof t === "string" ? t.trim() : "";
+}
+function setNoteTitle(key, title) {
+  var t = String(title || "").trim().slice(0, 120);
+  if (t) state.noteTitles[key] = t; else delete state.noteTitles[key];
+  storeSet(LS_NOTE_TITLES, state.noteTitles);
+}
 function allUnifiedNotes() {
   var mine = state.userNotes.map(function (n) {
-    return { key: "user-" + n.id, id: n.id, title: noteTitleFromBody(n.body), group: "My notes", body: n.body, userId: n.id };
+    var key = "user-" + n.id;
+    var named = noteNamedTitle(key);
+    return { key: key, id: n.id, title: named || noteTitleFromBody(n.body), named: named, group: "My notes", body: n.body, userId: n.id };
   });
   var hidden = {};
   state.hiddenNotes.forEach(function (k) { hidden[k] = true; });
@@ -10600,7 +11219,8 @@ function allUnifiedNotes() {
     var edited = state.noteEdits[n.id];
     var hasEdit = typeof edited === "string";
     var body = hasEdit ? edited : n.body;
-    return { key: n.id, id: n.id, title: hasEdit ? noteTitleFromBody(body) : n.title, group: n.group, body: body, userId: null };
+    var named = noteNamedTitle(n.id);
+    return { key: n.id, id: n.id, title: named || (hasEdit ? noteTitleFromBody(body) : n.title), named: named, group: n.group, body: body, userId: null };
   });
   return mine.concat(built);
 }
@@ -10621,7 +11241,7 @@ function usedTags() {
 function vocabList() {
   var seen = {}, out = [];
   function push(v) { var k = v.toLowerCase(); if (!seen[k]) { seen[k] = true; out.push(v); } }
-  effectiveCategories().forEach(function (c) { push(c.name); c.items.forEach(push); });
+  tagCategories().forEach(function (c) { push(c.name); c.items.forEach(push); });
   usedTags().forEach(push);
   return out;
 }
@@ -10705,7 +11325,7 @@ function registerTagEditor(id, opts) {
 function tagVocabEntries() {
   var out = [], seen = {};
   function push(label, hint) { var k = label.toLowerCase(); if (seen[k]) return; seen[k] = true; out.push({ label: label, hint: hint }); }
-  effectiveCategories().forEach(function (c) { push(c.name, "Category"); c.items.forEach(function (it) { push(it, c.name); }); });
+  tagCategories().forEach(function (c) { push(c.name, "Category"); c.items.forEach(function (it) { push(it, c.name); }); });
   usedTags().forEach(function (t) { push(t, "Tag in use"); });
   return out;
 }
@@ -10937,10 +11557,32 @@ function renderNotes() {
   if (state.noteOpenKey) { renderNoteDetail(el); return; }
   renderNotesList(el);
 }
-function openNoteDetail(key) {
+/* Where Back returns from a note's page: the tab and scroll it was
+   opened from, plus what to reopen there (the lab's Info modal).
+   Paging to another note keeps the first one's. */
+var noteDetailReturn = null;
+/* The Notes tab lands on the list: no writer, note page or split. */
+function resetNotesToList() {
+  state.noteWriting = false;
+  state.noteOpenKey = null;
+  state.noteSplitting = false;
+  state.noteEditing = false;
+  state.noteLabPickOpen = false;
+  state.fanOpen = false;
+  state.noteReturnTab = null;
+  noteDetailReturn = null;
+}
+function openNoteDetail(key, opts) {
+  opts = opts || {};
+  if (!opts.keepReturn) {
+    var fromNotes = state.tab === "notes";
+    var scroller = fromNotes ? document.getElementById("notes-scroll") : viewScroller(document.getElementById("view-" + state.tab));
+    noteDetailReturn = { tab: state.tab, scroll: scroller && !(fromNotes && state.noteOpenKey) ? scroller.scrollTop : 0, reopen: opts.reopen || null };
+  }
   state.noteOpenKey = key;
   state.noteEditing = false;
   state.noteSplitting = false;
+  state.notesSortOpen = false;
   state.noteLabPickOpen = false;
   state.noteWriting = false;
   if (state.tab !== "notes") switchTab("notes");
@@ -10950,6 +11592,24 @@ function openNoteDetail(key) {
   v.scrollTop = 0;
   requestAnimationFrame(function () { v.scrollTop = 0; });
 }
+function leaveNoteDetail() {
+  var ret = noteDetailReturn || { tab: "notes", scroll: 0, reopen: null };
+  noteDetailReturn = null;
+  state.noteOpenKey = null;
+  state.noteEditing = false;
+  state.noteSplitting = false;
+  var restore;
+  if (ret.tab === "notes") {
+    renderNotes();
+    restore = function () { var sc = document.getElementById("notes-scroll"); if (sc) sc.scrollTop = ret.scroll; };
+  } else {
+    switchTab(ret.tab);
+    restore = function () { var v = viewScroller(document.getElementById("view-" + ret.tab)); if (v) v.scrollTop = ret.scroll; };
+  }
+  restore();
+  requestAnimationFrame(restore);
+  if (ret.reopen) ret.reopen();
+}
 function openNoteWriter(tags, returnTab) {
   state.noteWriting = true;
   state.noteOpenKey = null;
@@ -10957,6 +11617,7 @@ function openNoteWriter(tags, returnTab) {
   state.noteReturnTab = returnTab || null;
   state.fanOpen = false;
   noteDraftBody = "";
+  noteDraftTitle = "";
   noteDraftPrompt = false;
   noteDraftTags = (tags || []).slice();
   registerTagEditor("new-note", {
@@ -10972,10 +11633,48 @@ function openNoteWriter(tags, returnTab) {
 
 /* -------------------------------- list ------------------------------- */
 var noteDraftBody = "";
+var noteDraftTitle = "";
 var noteDraftTags = [];
 function isFilteringNotes() { return state.notesTagFilters.length > 0 || state.notesSearch.trim().length > 0; }
+/* The list's resting order: her notes, then each built-in group in
+   turn. Every sort breaks ties on it. */
+function notesBaseOrder() {
+  var all = allUnifiedNotes();
+  var groups = (state.userNotes.length > 0 ? ["My notes"] : []).concat(DATA.noteGroups);
+  var seen = {};
+  var ordered = [];
+  groups.forEach(function (group) {
+    all.forEach(function (n) {
+      if (n.group === group && !seen[n.key]) { seen[n.key] = true; ordered.push(n); }
+    });
+  });
+  all.forEach(function (n) {
+    if (!seen[n.key]) { seen[n.key] = true; ordered.push(n); }
+  });
+  return ordered;
+}
+/* Her notes carry their creation time in their id (newId). */
+function noteCreatedAt(n) {
+  var m = n.userId !== null ? /^note-([0-9a-z]+)-/.exec(String(n.userId)) : null;
+  return m ? parseInt(m[1], 36) || 0 : 0;
+}
+/* Built-in notes have no creation time, so they sit after hers
+   on Newest and before them on Oldest. Ties keep the base order. */
+function sortNotes(list) {
+  var sort = state.notesSort;
+  var items = list.map(function (n, i) { return { note: n, idx: i, created: noteCreatedAt(n), name: n.title || "" }; });
+  items.sort(function (a, b) {
+    var d = 0;
+    if (sort === "newest") d = b.created - a.created;
+    else if (sort === "oldest") d = a.created - b.created;
+    else if (sort === "name") d = a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true });
+    return d || (a.idx - b.idx);
+  });
+  return items.map(function (it) { return it.note; });
+}
+/* The notes the list shows, in the order it shows them. */
 function filteredNotes() {
-  var list = allUnifiedNotes();
+  var list = notesBaseOrder();
   /* Batch .80: the tag filter is MULTI-SELECT with AND — a
      note shows only when it carries EVERY selected tag. */
   if (state.notesTagFilters.length > 0) {
@@ -10992,7 +11691,7 @@ function filteredNotes() {
         (state.noteTags[n.key] || []).some(function (t) { return t.toLowerCase().indexOf(q) !== -1; });
     });
   }
-  return list;
+  return sortNotes(list);
 }
 function noteCardHTML(n) {
   /* Cards show the note and its tags — no "Lab: …" link line (the
@@ -11013,13 +11712,14 @@ function noteCardHTML(n) {
      read the same centred. */
   var tags = state.noteTags[n.key] || [];
   var isPrompt = !!findNoteLab(n.key);
+  var q = state.notesSearch.trim().toLowerCase();
   var h = '<div class="note-card">';
-  h += '<button type="button" data-open-note="' + esc(n.key) + '" aria-label="Open note: ' + esc(n.title) + '" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:0;"><span class="note-excerpt">' + esc(n.body) + '</span><span class="dim" style="flex:none;display:inline-flex;">' + icon("chevR", 20) + "</span></button>";
+  h += '<button type="button" data-open-note="' + esc(n.key) + '" aria-label="Open note: ' + esc(n.title) + '" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:0;"><span class="note-card-text">' + (n.named ? '<span class="note-card-title">' + matchHTML(n.named, q) + "</span>" : "") + '<span class="note-excerpt">' + matchHTML(n.body, q) + '</span></span><span class="dim" style="flex:none;display:inline-flex;">' + icon("chevR", 20) + "</span></button>";
   if (isPrompt || tags.length > 0) {
     h += '<div class="note-card-tags no-scrollbar" role="group" aria-label="Tags on this note">';
     if (isPrompt) h += '<span class="note-prompt-tag">Prompt</span>';
     tags.forEach(function (tag) {
-      h += '<button type="button" class="tagchip" data-cardtag="' + esc(tag) + '" aria-label="Show all notes tagged ' + esc(tag) + '">' + esc(tag) + "</button>";
+      h += '<button type="button" class="tagchip" data-cardtag="' + esc(tag) + '" aria-label="Show all notes tagged ' + esc(tag) + '">' + (q ? "<span>" + matchHTML(tag, q) + "</span>" : esc(tag)) + "</button>";
     });
     h += "</div>";
   }
@@ -11027,45 +11727,13 @@ function noteCardHTML(n) {
   return h;
 }
 function notesResultsHTML() {
-  if (isFilteringNotes()) {
-    var list = filteredNotes();
-    if (list.length === 0) return '<p class="dim" style="text-align:center;padding:24px 0;">Nothing matches that yet.</p>';
-    return list.map(noteCardHTML).join("");
-  }
-  /* One flat list in the order the groups used to present — but no
-     section headings ("My notes", "Hip hop freestyle", …): the tags
-     do the grouping now, so the sections only got in the way. */
-  var all = allUnifiedNotes();
-  var groups = (state.userNotes.length > 0 ? ["My notes"] : []).concat(DATA.noteGroups);
-  var seen = {};
-  var ordered = [];
-  groups.forEach(function (group) {
-    all.forEach(function (n) {
-      if (n.group === group && !seen[n.key]) { seen[n.key] = true; ordered.push(n); }
-    });
-  });
-  all.forEach(function (n) {
-    if (!seen[n.key]) { seen[n.key] = true; ordered.push(n); }
-  });
-  return ordered.map(noteCardHTML).join("");
-}
-function notesFilterMetaHTML() {
-  /* Batch .77 (tag filtering, option B): this row does not
-     present the tag filter at all — a tapped tag stays
-     highlighted in the tag row under "Your notes", and no
-     separate selected-tag row appears. Batch .80: the filter
-     there is multi-select AND, deselected by tapping the tag
-     again (the option-B × is gone). The row belongs to the
-     search alone: it renders only while a search is typed,
-     shows the match count, and its Clear clears the search —
-     a tag filter is cleared on the tags themselves. */
-  if (!state.notesSearch.trim()) return "";
-  var count = filteredNotes().length;
-  var h = '<div class="row" style="justify-content:space-between;gap:12px;border-top:1px solid var(--border);margin-top:10px;padding-top:12px;">';
-  h += '<p class="base" style="margin:0;font-weight:700;">' + count + (count === 1 ? " note" : " notes") + "</p>";
-  h += '<button type="button" class="btn btn-s" id="notes-clear-filter" aria-label="Clear search" style="text-transform:uppercase;">' + iconF("x", 12) + " Clear</button>";
-  h += "</div>";
-  return h;
+  /* One flat list, no section headings ("My notes", "Hip hop
+     freestyle", …): the tags do the grouping. */
+  var list = filteredNotes();
+  var q = state.notesSearch.trim();
+  if (list.length === 0 && q) return searchEmptyHTML("", "No notes match “" + q + "”", "Search looks at note text, titles and tags.", "notes-search-reset");
+  if (list.length === 0 && isFilteringNotes()) return '<p class="dim" style="text-align:center;padding:24px 0;">Nothing matches that yet.</p>';
+  return list.map(noteCardHTML).join("");
 }
 function fanHTML() {
   /* Batch .73: the fan menu is gone. Categories has its own tab
@@ -11078,7 +11746,21 @@ function fanHTML() {
      established shape. */
   return '<div id="notes-fan"><button type="button" class="fan-main" id="fan-main" aria-label="New note">' + iconF("notePlus", 32) + "</button></div>";
 }
-function renderNotesList(el) {
+/* The tag filter chips. A search narrows them to the tags that
+   match it, so a tag is found by typing its name; selected tags
+   always stay in the row. */
+function notesTagChipsHTML(used) {
+  var q = state.notesSearch.trim().toLowerCase();
+  var tags = q ? used.filter(function (tag) { return state.notesTagFilters.indexOf(tag) !== -1 || tag.toLowerCase().indexOf(q) !== -1; }) : used;
+  var h = "";
+  if (used.length > 0 && !q) h += '<button type="button" class="tagchip" data-filtertag="" aria-pressed="' + (state.notesTagFilters.length === 0 ? "true" : "false") + '" aria-label="Show all notes, whatever their tags">All</button>';
+  tags.forEach(function (tag) {
+    var on = state.notesTagFilters.indexOf(tag) !== -1;
+    h += '<button type="button" class="tagchip" data-filtertag="' + esc(tag) + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + (on ? "Notes tagged " + esc(tag) + " are included in the filter, tap to remove " + esc(tag) + " from it" : "Show notes tagged " + esc(tag) + ", added to any tags already picked") + '">' + esc(tag) + "</button>";
+  });
+  return h;
+}
+function renderNotesList(el, opts) {
   el = el || document.getElementById("view-notes");
   el.classList.add("notes-list-mode");
   var used = usedTags();
@@ -11092,12 +11774,13 @@ function renderNotesList(el) {
      tap it again to clear) moved out of this block to under
      the "Your notes" title below — they filter the notes,
      not the search. */
+  var oldScroll = document.getElementById("notes-scroll");
+  var keepTop = oldScroll && el.contains(oldScroll) ? oldScroll.scrollTop : 0;
   var h = '<div class="notes-sticky"><section aria-label="Search and filter notes">';
   h += '<div class="search-wrap"><span class="search-ic">' + icon("search", 20) + '</span>';
   h += '<input class="search-input" id="notes-search" aria-label="Search notes" placeholder="Search notes and tags…" autocomplete="off" value="' + esc(state.notesSearch) + '" />';
   h += '<button type="button" class="search-clear" id="notes-search-clear" aria-label="Clear search"' + (state.notesSearch ? "" : " hidden") + ">" + icon("x", 12) + "</button></div>";
-  h += '<div id="notes-filter-meta">' + notesFilterMetaHTML() + "</div>";
-  h += "</section></div>";
+  h += "</section>";
   /* Batch .76: the tag row filters the NOTES, not the search,
      so it leaves the search block and sits under the "Your
      notes" title it belongs to, scrolling with the list.
@@ -11109,23 +11792,40 @@ function renderNotesList(el) {
      selected tag, and "All" clears the whole selection. The
      option-B × on the selected chip is gone: deselecting is
      the tag's own tap. */
-  var tagsRow = "";
-  if (used.length > 0) {
-    tagsRow += '<div class="all-tags-row" role="group" aria-label="Filter by tag" style="margin-top:8px;">';
-    tagsRow += '<button type="button" class="tagchip" data-filtertag="" aria-pressed="' + (state.notesTagFilters.length === 0 ? "true" : "false") + '" aria-label="Show all notes, whatever their tags">All</button>';
-    used.forEach(function (tag) {
-      var on = state.notesTagFilters.indexOf(tag) !== -1;
-      tagsRow += '<button type="button" class="tagchip" data-filtertag="' + esc(tag) + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + (on ? "Notes tagged " + esc(tag) + " are included in the filter, tap to remove " + esc(tag) + " from it" : "Show notes tagged " + esc(tag) + ", added to any tags already picked") + '">' + esc(tag) + "</button>";
-    });
-    tagsRow += "</div>";
-  }
-  /* "Your notes" titles the list under the search block, in the
-     same style as the other pages' section titles — it scrolls
-     with the results. */
-  h += '<div class="notes-results-scroll" id="notes-scroll"><h2 class="t-title" style="margin:0;">Your notes</h2>' + tagsRow + '<div id="notes-results" class="mt4">' + notesResultsHTML() + "</div>";
+  /* The row leads with the sort chip (the Labs list's own sort and
+     menu), then the tag filter. */
+  var sortLabel = labViewOption(NOTES_SORTS, state.notesSort)[1];
+  h += '<div class="notes-chips"><div class="all-tags-row" role="toolbar" aria-label="Sort and filter notes" style="margin-top:8px;">';
+  h += '<button type="button" class="minchip lf-chip lf-sort" id="notes-sort" aria-haspopup="menu" aria-expanded="' + (state.notesSortOpen ? "true" : "false") + '" aria-label="Sort: ' + esc(sortLabel) + '">' + icon("arrowsSort", 12) + esc(sortLabel) + "</button>";
+  h += notesTagChipsHTML(used);
   h += "</div>";
+  if (state.notesSortOpen) {
+    h += '<button type="button" class="export-backdrop" id="notes-sort-backdrop" aria-label="Close the sort menu"></button>';
+    h += '<div class="export-menu lf-menu" role="menu" aria-label="Sort notes by">';
+    NOTES_SORTS.forEach(function (o) {
+      h += '<button type="button" role="menuitemradio" aria-checked="' + (state.notesSort === o[0] ? "true" : "false") + '" data-notes-sort="' + o[0] + '">' + icon("check", 16) + " " + esc(o[1]) + "</button>";
+    });
+    h += "</div>";
+  }
+  h += "</div></div>";
+  /* "Your notes" titles the page and scrolls away with the list;
+     the search and the sort + tag row stay. */
+  h = '<h2 class="t-title notes-title" style="margin:0;">Your notes</h2><div class="notes-results-scroll" id="notes-scroll">' + h + '<div id="notes-results">' + notesResultsHTML() + "</div></div>";
   h += fanHTML();
+  var rowScroll = el.querySelector(".notes-chips .all-tags-row");
+  var keepLeft = rowScroll ? rowScroll.scrollLeft : 0;
   el.innerHTML = h;
+  /* Opening or closing the sort menu keeps the scroll exactly. A
+     new order or filter keeps the bar where it was: a stuck bar
+     stays stuck, with the list starting right under it. */
+  var sc = document.getElementById("notes-scroll");
+  var bar = sc.querySelector(".notes-sticky");
+  var stuckAt = bar.getBoundingClientRect().top - sc.getBoundingClientRect().top;
+  if (keepTop > 0) sc.scrollTop = opts && opts.keepScroll ? keepTop : Math.min(keepTop, stuckAt);
+  var row = el.querySelector(".notes-chips .all-tags-row");
+  row.scrollLeft = keepLeft;
+  var menu = el.querySelector(".notes-chips .lf-menu");
+  if (menu) menu.style.left = Math.max(0, document.getElementById("notes-sort").offsetLeft - row.scrollLeft) + "px";
   wireNotesList(el);
 }
 function wireNotesList(el) {
@@ -11134,11 +11834,16 @@ function wireNotesList(el) {
     search.addEventListener("input", function () {
       state.notesSearch = search.value;
       var results = document.getElementById("notes-results");
-      if (results) { results.innerHTML = notesResultsHTML(); wireNoteCards(results); }
-      var meta = document.getElementById("notes-filter-meta");
-      if (meta) { meta.innerHTML = notesFilterMetaHTML(); wireNotesMeta(); }
+      if (results) { results.innerHTML = notesResultsHTML(); wireNoteCards(results); wireNotesSearchReset(el); }
       var clr = document.getElementById("notes-search-clear");
       if (clr) clr.hidden = !state.notesSearch;
+      var row = el.querySelector(".notes-chips .all-tags-row");
+      if (row) {
+        row.querySelectorAll("[data-filtertag]").forEach(function (b) { b.remove(); });
+        row.insertAdjacentHTML("beforeend", notesTagChipsHTML(usedTags()));
+        row.scrollLeft = 0;
+        wireNotesTagChips(el);
+      }
     });
   }
   var clrBtn = document.getElementById("notes-search-clear");
@@ -11146,20 +11851,26 @@ function wireNotesList(el) {
     state.notesSearch = "";
     renderNotesList(el);
   });
-  el.querySelectorAll("[data-filtertag]").forEach(function (b) {
+  wireNotesSearchReset(el);
+  wireNotesTagChips(el);
+  var sortBtn = document.getElementById("notes-sort");
+  if (sortBtn) sortBtn.addEventListener("click", function () {
+    state.notesSortOpen = !state.notesSortOpen;
+    renderNotesList(el, { keepScroll: true });
+  });
+  var sortBackdrop = document.getElementById("notes-sort-backdrop");
+  if (sortBackdrop) sortBackdrop.addEventListener("click", function () {
+    state.notesSortOpen = false;
+    renderNotesList(el, { keepScroll: true });
+  });
+  el.querySelectorAll("[data-notes-sort]").forEach(function (b) {
     b.addEventListener("click", function () {
-      var tag = b.getAttribute("data-filtertag");
-      /* Batch .80: "All" clears every selected tag; a tag
-         toggles — selected tags stack with AND. */
-      if (!tag) state.notesTagFilters = [];
-      else {
-        var at = state.notesTagFilters.indexOf(tag);
-        if (at === -1) state.notesTagFilters.push(tag); else state.notesTagFilters.splice(at, 1);
-      }
+      state.notesSort = b.getAttribute("data-notes-sort");
+      state.notesSortOpen = false;
+      storeSet(LS_NOTES_SORT, state.notesSort);
       renderNotesList(el);
     });
   });
-  wireNotesMeta();
   wireNoteCards(el);
   var fanMain = document.getElementById("fan-main");
   if (fanMain) fanMain.addEventListener("click", function () {
@@ -11168,13 +11879,32 @@ function wireNotesList(el) {
     openNoteWriter([], null);
   });
 }
-function wireNotesMeta() {
-  var clear = document.getElementById("notes-clear-filter");
-  if (clear) clear.addEventListener("click", function () {
-    /* Batch .77, option B: the meta row's Clear clears the
-       search only; a tag filter is cleared on its tag. */
+function wireNotesSearchReset(el) {
+  var reset = document.getElementById("notes-search-reset");
+  if (reset) reset.addEventListener("click", function () {
     state.notesSearch = "";
-    renderNotesList(document.getElementById("view-notes"));
+    renderNotesList(el);
+  });
+}
+function wireNotesTagChips(el) {
+  el.querySelectorAll("[data-filtertag]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var tag = b.getAttribute("data-filtertag");
+      /* Batch .80: "All" clears every selected tag; a tag
+         toggles — selected tags stack with AND. Picking a tag the
+         search found clears the search: the typing was finding
+         the tag. */
+      if (!tag) state.notesTagFilters = [];
+      else {
+        var at = state.notesTagFilters.indexOf(tag);
+        if (at === -1) {
+          state.notesTagFilters.push(tag);
+          state.notesSearch = "";
+        } else state.notesTagFilters.splice(at, 1);
+      }
+      state.notesSortOpen = false;
+      renderNotesList(el);
+    });
   });
 }
 function wireNoteCards(root) {
@@ -11215,6 +11945,7 @@ function renderNoteWriter(el) {
      iOS draw the caret on a different line grid than the text, and
      type under 16px makes it auto-zoom on focus — both throw the
      cursor off the words. Normal leading, 18px here. */
+  h += '<input class="note-title-input" id="new-note-title" aria-label="Note title, optional" placeholder="Title (optional)" maxlength="120" autocomplete="off" value="' + esc(noteDraftTitle) + '" />';
   h += '<textarea class="note-body-input" id="new-note-body" aria-label="New note text" rows="4" placeholder="Type your note…">' + esc(noteDraftBody) + "</textarea>";
   /* Batch .79: Prompt is a checkbox under the note input now,
      not a button — OFF by default; checked, Save note saves the
@@ -11245,6 +11976,8 @@ function renderNoteWriter(el) {
   el.innerHTML = h;
   var host = el.querySelector('[data-taged-host="new-note"]');
   if (host) { host.innerHTML = tagEditorHTML("new-note"); wireTagEditor("new-note"); }
+  var titleIn = document.getElementById("new-note-title");
+  if (titleIn) titleIn.addEventListener("input", function () { noteDraftTitle = titleIn.value; });
   var ta = document.getElementById("new-note-body");
   if (ta) {
     ta.addEventListener("input", function () {
@@ -11288,8 +12021,10 @@ function saveNewNote(again, asLab) {
      note in Notes; the lab is a note lab pointing at it — one lab
      per note, and further notes can attach to the lab from its
      card. Nothing is removed from Notes. */
-  if (asLab) saveNoteLab({ key: "user-" + note.id, title: noteTitleFromBody(note.body) });
+  if (noteDraftTitle.trim()) setNoteTitle("user-" + note.id, noteDraftTitle);
+  if (asLab) saveNoteLab({ key: "user-" + note.id, title: noteDraftTitle.trim() || noteTitleFromBody(note.body) });
   noteDraftBody = "";
+  noteDraftTitle = "";
   if (again) {
     /* Tags stay — they're usually shared — for the next quick capture. */
     showToast("Saved. Write the next one.");
@@ -11317,6 +12052,7 @@ function saveNewNote(again, asLab) {
 
 /* ------------------------------- detail ------------------------------ */
 var noteEditBody = "";
+var noteEditTitle = "";
 function pairsFromTags(tags, categories) {
   var pairs = [], used = {};
   (tags || []).forEach(function (tag) {
@@ -11356,7 +12092,7 @@ function renderNoteDetail(el) {
     getText: function () { return note.body; },
     collapsible: true
   });
-  var siblings = isFilteringNotes() ? filteredNotes() : allUnifiedNotes().filter(function (n) { return n.group === note.group; });
+  var siblings = filteredNotes();
   var at = -1;
   siblings.forEach(function (n, i) { if (n.key === key) at = i; });
   var prev = at > 0 ? siblings[at - 1] : null;
@@ -11380,17 +12116,19 @@ function renderNoteDetail(el) {
   }
   h += "</div>";
   if (state.noteEditing) {
-    h += '<div style="margin-top:20px;"><label class="sr-only" for="edit-note-body">Note text</label>';
+    h += '<input class="note-title-input note-title-row" id="edit-note-title" aria-label="Note title, optional" placeholder="Title (optional)" maxlength="120" autocomplete="off" value="' + esc(noteEditTitle) + '" />';
+    h += '<div class="note-edit-wrap"><label class="sr-only" for="edit-note-body">Note text</label>';
     h += '<textarea class="note-body-input note-body-edit" id="edit-note-body" aria-label="Note text" rows="6">' + esc(noteEditBody) + "</textarea>";
     h += '<div class="row mt3" style="justify-content:space-between;">';
     h += '<button type="button" class="btn t-button-l" id="edit-cancel" aria-label="Cancel editing note text">Cancel</button>';
-    h += '<button type="button" class="btn btn-volt t-button-l" id="edit-save" aria-label="Save note">' + iconF("check", 20) + ' Save</button>';
+    h += '<button type="button" class="btn btn-volt t-button-l" id="edit-save" aria-label="Save note">' + iconF("check", 12) + ' Save</button>';
     h += "</div></div>";
   } else {
     /* The note reads as plain text, its tags right under it as
        chips; "+ Tag" opens the same search-or-create tag input
        New note uses. */
-    h += '<pre class="note-pre note-pre-plain">' + esc(note.body) + "</pre>";
+    h += '<button type="button" class="note-title-read note-title-row' + (note.named ? "" : " is-empty") + '" id="note-title-text" aria-label="' + (note.named ? "Edit this note\'s title" : "Add a title to this note") + '">' + esc(note.named || "Add a title") + "</button>";
+    h += '<pre class="note-pre note-pre-plain" id="note-text" role="button" tabindex="0" aria-label="Edit this note\'s text">' + esc(note.body) + "</pre>";
   }
   /* While editing, the rest of the page stays in place, faded and inert. */
   h += '<div class="note-detail-rest"' + (state.noteEditing ? ' inert aria-hidden="true"' : "") + ">";
@@ -11414,17 +12152,48 @@ function renderNoteDetail(el) {
   if (host) { host.innerHTML = tagEditorHTML("note-detail"); wireTagEditor("note-detail"); }
   document.getElementById("note-back").addEventListener("click", function () {
     if (state.noteEditing) { state.noteEditing = false; renderNotes(); return; }
-    state.noteOpenKey = null;
-    renderNotes();
+    leaveNoteDetail();
   });
-  var editBtn = document.getElementById("note-edit-btn");
-  if (editBtn) editBtn.addEventListener("click", function () {
+  function startEditing(caret, onTitle) {
     noteEditBody = note.body;
+    noteEditTitle = note.named;
     state.noteEditing = true;
     renderNotes();
+    if (onTitle) {
+      var ti = document.getElementById("edit-note-title");
+      if (ti) { ti.focus(); ti.setSelectionRange(ti.value.length, ti.value.length); }
+      return;
+    }
     var ta = document.getElementById("edit-note-body");
-    if (ta) ta.focus();
-  });
+    if (!ta) return;
+    ta.focus();
+    if (typeof caret === "number") ta.setSelectionRange(caret, caret);
+  }
+  var editBtn = document.getElementById("note-edit-btn");
+  if (editBtn) editBtn.addEventListener("click", function () { startEditing(); });
+  var titleText = document.getElementById("note-title-text");
+  if (titleText) titleText.addEventListener("click", function () { startEditing(null, true); });
+  /* Tapping the text edits it, the caret landing where she tapped
+     (the end, for a tap below the last line). A drag that selects
+     text is left alone. */
+  var noteText = document.getElementById("note-text");
+  if (noteText) {
+    noteText.addEventListener("click", function (e) {
+      var sel = window.getSelection ? window.getSelection() : null;
+      if (sel && !sel.isCollapsed && noteText.contains(sel.anchorNode)) return;
+      var caret = note.body.length;
+      var range = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+      if (!range && document.caretPositionFromPoint) {
+        var pos = document.caretPositionFromPoint(e.clientX, e.clientY);
+        if (pos) range = { startContainer: pos.offsetNode, startOffset: pos.offset };
+      }
+      if (range && range.startContainer && range.startContainer.parentNode === noteText) caret = range.startOffset;
+      startEditing(caret);
+    });
+    noteText.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); startEditing(); }
+    });
+  }
   var editCancel = document.getElementById("edit-cancel");
   if (editCancel) editCancel.addEventListener("click", function () { state.noteEditing = false; renderNotes(); });
   var editSave = document.getElementById("edit-save");
@@ -11432,6 +12201,8 @@ function renderNoteDetail(el) {
     var ta = document.getElementById("edit-note-body");
     var body = ta ? ta.value : noteEditBody;
     if (body.trim().length === 0) return;
+    var ti = document.getElementById("edit-note-title");
+    setNoteTitle(key, ti ? ti.value : noteEditTitle);
     if (note.userId !== null) {
       state.userNotes = state.userNotes.map(function (n) { return n.id === note.userId ? { id: n.id, body: body } : n; });
       storeSet(LS_NOTES, state.userNotes);
@@ -11510,6 +12281,7 @@ function renderNoteDetail(el) {
         }
         delete state.noteTags[key];
         storeSet(LS_NOTETAGS, state.noteTags);
+        setNoteTitle(key, "");
         delete state.noteLabLinks[key];
         storeSet(LS_NOTELINKS, state.noteLabLinks);
         /* A note-lab points at this note — with the note gone it
@@ -11518,15 +12290,14 @@ function renderNoteDetail(el) {
         var labsBefore = state.localLabs.length;
         state.localLabs = state.localLabs.filter(function (l) { return l.noteKey !== key; });
         if (state.localLabs.length !== labsBefore) storeSet(LS_LABS, state.localLabs);
-        state.noteOpenKey = null;
-        renderNotes();
+        leaveNoteDetail();
         renderLabsList();
         showToast("Note deleted.");
       }
     });
   });
   el.querySelectorAll("[data-note-nav]").forEach(function (b) {
-    b.addEventListener("click", function () { openNoteDetail(b.getAttribute("data-note-nav")); });
+    b.addEventListener("click", function () { openNoteDetail(b.getAttribute("data-note-nav"), { keepReturn: true }); });
   });
 }
 
@@ -11643,9 +12414,7 @@ function renderNoteSplit(el) {
     var splitLabsBefore = state.localLabs.length;
     state.localLabs = state.localLabs.filter(function (l) { return l.noteKey !== note.key; });
     if (state.localLabs.length !== splitLabsBefore) storeSet(LS_LABS, state.localLabs);
-    state.noteSplitting = false;
-    state.noteOpenKey = null;
-    renderNotes();
+    leaveNoteDetail();
     renderLabsList();
     showToast(good.length === 1 ? "Saved as one note, it kept its exact text and tags." : "Split into " + good.length + " notes, each one kept its exact text and tags.");
   });
@@ -11663,6 +12432,9 @@ var catAddingTo = null; // category whose add-item input is open
 var catAddDraft = "";   // text in that input, kept across re-renders
 var catSel = null;      // key of the item whose tiny menu is open (batch .78; its move / remove actions before)
 var catMenuFor = null;  // category whose header menu is open
+var catSearch = "";     // the Categories search text; the page shows results while it is non-blank
+var tagPage = null;     // {name, owner, kind: "item" | "cat" | "tag"} while a tag page is open on the Categories tab
+var tagPageMenuOpen = false;
 var moveState = null;   // {from: category name or null, item, newOpen} while the move modal is open
 /* New category (the Categories page's floating button): name it,
    optionally add items, and Create category saves it into every
@@ -11752,21 +12524,102 @@ function paintNewCategoryModal() {
     showToast("Category saved, it's in every picker now.");
   });
 }
-function renderCategoriesScreen() {
-  var el = document.getElementById("view-categories");
-  if (!el) return;
-  /* The manager edits the catalog itself, so it reads the FULL
-     list — a category left out of the defaults still lives here. */
-  var cats = catalogAll();
+/* Page search (Figma "Top search · per page"): the field sits under
+   the title at all times, and typing swaps the page body for the
+   results grouped under their categories. A category whose name
+   matches shows all its items; any other shows only the items that
+   match. Search stays on this page: it never reaches into notes. */
+function matchHTML(text, q) {
+  var s = String(text), lower = s.toLowerCase(), out = "", at = 0;
+  var i = q ? lower.indexOf(q) : -1;
+  while (i !== -1) {
+    out += esc(s.slice(at, i)) + '<mark class="hl">' + esc(s.slice(i, i + q.length)) + "</mark>";
+    at = i + q.length;
+    i = lower.indexOf(q, at);
+  }
+  return out + esc(s.slice(at));
+}
+function catPageHeadHTML() {
+  var h = '<h2 class="t-title fd" style="margin:0;">Categories</h2>';
+  h += '<div class="search-wrap cat-page-search"><span class="search-ic">' + icon("search", 20) + "</span>";
+  h += '<input class="search-input" id="cat-search" enterkeyhint="search" aria-label="Search categories and their tags" placeholder="Search categories and tags…" autocomplete="off" value="' + esc(catSearch) + '" />';
+  h += '<button type="button" class="search-clear" id="cat-search-clear" aria-label="Clear search"' + (catSearch ? "" : " hidden") + ">" + icon("x", 12) + "</button></div>";
+  return h;
+}
+function catSearchBodyHTML(cats) {
+  var q = catSearch.trim().toLowerCase();
+  var h = '<div class="cat-search-results">';
+  var any = false;
+  cats.forEach(function (c) {
+    var nameHit = c.name.toLowerCase().indexOf(q) !== -1;
+    var items = nameHit ? c.items : c.items.filter(function (it) { return it.toLowerCase().indexOf(q) !== -1; });
+    if (!nameHit && !items.length) return;
+    any = true;
+    var count = c.items.length + (c.items.length === 1 ? " item" : " items");
+    var meta = nameHit ? "Category · " + count : items.length + (items.length === 1 ? " match" : " matches");
+    h += '<div class="cat-search-group">';
+    h += '<button type="button" class="cat-search-head" data-cat-open="' + esc(c.name) + '" aria-label="Open ' + esc(c.name) + ' on the Categories page"><span class="t-row cat-search-name">' + matchHTML(c.name, q) + '</span><span class="small dim">' + esc(meta) + '</span><span class="dim cat-search-chev">' + icon("chevR", 16) + "</span></button>";
+    if (items.length) {
+      h += '<div class="row wrap" style="gap:6px;">';
+      items.forEach(function (it) { h += catItemChipHTML(c.name, it, false, q); });
+      h += "</div>";
+    }
+    h += "</div>";
+  });
+  var uncat = uncategorizedTags().filter(function (t) { return t.toLowerCase().indexOf(q) !== -1; });
+  if (uncat.length) {
+    any = true;
+    h += '<div class="cat-search-group"><div class="cat-search-head"><span class="t-row cat-search-name">Uncategorized</span><span class="small dim">' + uncat.length + (uncat.length === 1 ? " match" : " matches") + "</span></div>";
+    h += '<div class="row wrap" style="gap:6px;">';
+    uncat.forEach(function (t) { h += catItemChipHTML("", t, true, q); });
+    h += "</div></div>";
+  }
+  h += "</div>";
+  if (!any) return searchEmptyHTML("", "Nothing matches “" + catSearch.trim() + "”", "Search looks at category names and the tags inside them.", "cat-search-reset");
+  return h;
+}
+function clearCatSearch() {
+  catSearch = "";
+  catSel = null;
+  var inp = document.getElementById("cat-search");
+  if (inp) { inp.value = ""; document.getElementById("cat-search-clear").hidden = true; }
+}
+function wireCatSearch(el, freshHead) {
+  if (freshHead) {
+    var inp = document.getElementById("cat-search");
+    inp.addEventListener("input", function () {
+      catSearch = inp.value;
+      catSel = null;
+      catMenuFor = null;
+      catAddingTo = null;
+      document.getElementById("cat-search-clear").hidden = !catSearch;
+      renderCategoriesScreen();
+    });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } });
+    document.getElementById("cat-search-clear").addEventListener("click", function () {
+      clearCatSearch();
+      renderCategoriesScreen();
+      inp.focus();
+    });
+  }
+  var reset = document.getElementById("cat-search-reset");
+  if (reset) reset.addEventListener("click", function () {
+    clearCatSearch();
+    renderCategoriesScreen();
+  });
+  el.querySelectorAll("[data-cat-open]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var nm = b.getAttribute("data-cat-open");
+      clearCatSearch();
+      state.catExpanded[nm] = true;
+      renderCategoriesScreen();
+      var card = Array.prototype.filter.call(el.querySelectorAll("[data-cat-card]"), function (c) { return c.getAttribute("data-cat-card") === nm; })[0];
+      if (card) card.scrollIntoView({ block: "start" });
+    });
+  });
+}
+function catPageBodyHTML(cats) {
   var h = '<div style="padding-bottom:16px;">';
-  /* Batch .73: no back button — the page is a tab, the tab bar
-     is the way out, like every other page. */
-  /* Batch .80: the title starts at the view's own top, the
-     exact position the Timer and Labs titles start at (its
-     extra 10px top margin is gone), and the explainer block's
-     top margin grows so the block's top lands on the line the
-     other pages' first cards land on. */
-  h += '<h2 class="t-title fd page-head" style="margin-bottom:0;">Categories</h2>';
   h += '<p class="t-body-l dim" style="margin:15px 0 0;">Add a category with the + button and it shows up everywhere: Labs, Timer, and the tag picker. No lab needed. The + on a category adds an item to it, and tapping any item opens a little menu to edit it, move it, or delete it.</p>';
   /* Each row expands to show its items, closed by the "+ New item"
      chip; that chip opens an add-item input for the category — it
@@ -11780,7 +12633,7 @@ function renderCategoriesScreen() {
        category is open unless she has closed it herself
        (catExpanded[name] === false is the only closed state). */
     var expanded = state.catExpanded[c.name] !== false || adding;
-    h += '<div class="card" style="border-radius:var(--radius-inset);overflow:hidden;">';
+    h += '<div class="card" data-cat-card="' + esc(c.name) + '" style="border-radius:var(--radius-inset);overflow:hidden;">';
     /* Batch .76: the chevron rides the FAR RIGHT of the header
        row, past the item count, where the + used to sit; the
        toggle button spans the whole row again. */
@@ -11790,29 +12643,31 @@ function renderCategoriesScreen() {
     var menuOpen = catMenuFor === c.name;
     h += '<div class="cat-head">';
     h += '<button type="button" class="cat-head-toggle" data-cat-toggle="' + esc(c.name) + '" aria-expanded="' + (expanded ? "true" : "false") + '" aria-label="' + (expanded ? "Hide the items in " + esc(c.name) : "Show the " + c.items.length + " items in " + esc(c.name)) + '"></button>';
+    var tagOnly = isTagOnlyCat(c.name);
     h += '<span class="t-body-l cat-head-name">' + esc(c.name) + "</span>";
     h += '<button type="button" class="iconbtn iconbtn-bare cat-head-menu" data-cat-menu="' + esc(c.name) + '" aria-haspopup="menu" aria-expanded="' + (menuOpen ? "true" : "false") + '" aria-label="More actions for ' + esc(c.name) + '">' + iconF("dots", 16) + "</button>";
-    h += '<span class="dim small cat-head-count">' + c.items.length + (c.items.length === 1 ? " item" : " items") + "</span>";
+    h += '<span class="dim small cat-head-count">' + c.items.length + (c.items.length === 1 ? " item" : " items") + (tagOnly ? " · Tags only" : "") + "</span>";
     h += '<span class="cat-head-chev">' + icon(expanded ? "chevU" : "chevD", 20) + "</span>";
     if (menuOpen) {
       h += '<button type="button" class="export-backdrop" data-cat-head-close aria-label="Close the actions menu for ' + esc(c.name) + '"></button>';
       h += '<span class="export-menu cat-menu cat-head-menu-list" role="menu" aria-label="Actions for ' + esc(c.name) + '">';
+      h += '<button type="button" role="menuitem" data-cat-tagpage="' + esc(c.name) + '">' + icon("note", 16) + " View tag page</button>";
       h += '<button type="button" role="menuitem" data-cat-rename="' + esc(c.name) + '">' + icon("pencil", 16) + " Rename</button>";
       h += '<button type="button" role="menuitem" data-cat-dup="' + esc(c.name) + '">' + icon("copyPlus", 16) + " Duplicate</button>";
+      h += '<button type="button" role="menuitemcheckbox" aria-checked="' + (tagOnly ? "true" : "false") + '" data-cat-tagonly="' + esc(c.name) + '">' + icon("tag", 16) + ' Tags only<span class="cat-menu-check">' + (tagOnly ? icon("check", 16) : "") + "</span></button>";
       h += '<button type="button" role="menuitem" data-cat-clear="' + esc(c.name) + '"' + (c.items.length ? "" : " disabled") + ">" + icon("eraser", 16) + " Clear</button>";
       h += '<button type="button" role="menuitem" data-cat-delete="' + esc(c.name) + '">' + icon("trash", 16) + " Delete</button>";
       h += "</span>";
     }
     h += "</div>";
     if (expanded) {
-      h += '<div style="padding:12px 16px;">';
+      h += '<div style="padding:4px 16px 12px;">';
       h += '<div class="row wrap" style="gap:6px;">';
       c.items.forEach(function (it) { h += catItemChipHTML(c.name, it, false); });
       if (!adding) h += '<button type="button" class="cat-item-box cat-item-add" data-cat-add-toggle="' + esc(c.name) + '" aria-label="Add an item to ' + esc(c.name) + '">' + icon("plus", 12) + "New item</button>";
       h += "</div>";
       if (adding) {
         h += '<div class="cat-add-row"><input class="field grow" data-cat-add-input="' + esc(c.name) + '" placeholder="New ' + esc(c.name) + ' item…" autocomplete="off" maxlength="80" value="' + esc(catAddDraft) + '" aria-label="New item for ' + esc(c.name) + '" /><button type="button" class="iconbtn iconbtn-bare" data-cat-add-cancel aria-label="Cancel adding an item">' + iconF("x", 16) + "</button></div>";
-        h += '<p class="dim small" style="margin:6px 0 0;">Saves when you tap away or press Enter.</p>';
       }
       h += "</div>";
     }
@@ -11824,7 +12679,7 @@ function renderCategoriesScreen() {
   h += '<section aria-label="Uncategorized tags" style="margin-top:24px;">';
   h += '<h3 class="t-section fd" style="margin:0;">Uncategorized</h3>';
   h += '<p class="dim small" style="margin:6px 0 0;">Tags on your notes with no category yet. Tap one to file it into a category.</p>';
-  h += '<div class="card mt2" style="border-radius:var(--radius-inset);padding:12px 16px;">';
+  h += '<div class="mt2">';
   if (uncat.length > 0) {
     h += '<div class="row wrap" style="gap:6px;">';
     uncat.forEach(function (t) { h += catItemChipHTML("", t, true); });
@@ -11838,10 +12693,223 @@ function renderCategoriesScreen() {
      the same defaults checklist it always did. */
   h += '<div class="mt4 row wrap" style="justify-content:center;gap:8px;"><button type="button" class="btn" id="cat-defaults-btn" aria-label="Open the catalog defaults checklist, choose which categories and items the tool includes by default">Catalog defaults</button></div>';
   h += "</div>";
-  h += '<div id="cats-fan"><button type="button" class="fan-main" id="cat-new-btn" aria-label="New category">' + iconF("categoryPlus", 32) + "</button></div>";
-  el.innerHTML = h;
-  document.getElementById("cat-defaults-btn").addEventListener("click", openDefaults);
+  return h;
+}
+/* Tag pages: everything carrying one tag, gathered on one page. A
+   category is a tag too — its page gathers the category's own tag
+   and every item in it. Tips are notes that also carry the Tips
+   category or one of its items, grouped by that tip; the rest
+   group by the other tags they carry, and notes with nothing
+   else land in Solo notes. */
+function sameTag(a, b) { return String(a).toLowerCase() === String(b).toLowerCase(); }
+function tipsCategory() {
+  var found = null;
+  catalogAll().forEach(function (c) { if (!found && sameTag(c.name, "Tips")) found = c; });
+  return found;
+}
+function openTagPage(name, owner, kind) {
+  tagPage = { name: name, owner: owner || "", kind: kind };
+  tagPageMenuOpen = false;
+  catSel = null;
+  catMenuFor = null;
+  if (state.tab !== "categories") switchTab("categories");
+  else renderCategoriesScreen();
+  var v = document.getElementById("view-categories");
+  if (v) v.scrollTop = 0;
+}
+function closeTagPage() {
+  tagPage = null;
+  tagPageMenuOpen = false;
+  renderCategoriesScreen();
+  var v = viewScroller(document.getElementById("view-categories"));
+  if (v) v.scrollTop = 0;
+}
+function tagPageData(tp) {
+  var cat = tp.kind === "cat" ? findCatalogCategory(tp.name) : null;
+  var names = [tp.name].concat(cat ? cat.items : []);
+  function isMine(t) { return names.some(function (n) { return sameTag(n, t); }); }
+  var tc = tipsCategory();
+  var tipItems = tc ? tc.items : [];
+  /* "" is the Tips category's own tag: General tips. */
+  function tipGroupOf(t) {
+    if (sameTag(t, "Tips")) return "";
+    for (var i = 0; i < tipItems.length; i++) if (sameTag(tipItems[i], t)) return tipItems[i];
+    return null;
+  }
+  var tipGroups = {};
+  var threads = {};
+  var solo = [];
+  var notes = allUnifiedNotes().filter(function (n) { return (state.noteTags[n.key] || []).some(isMine); });
+  notes.forEach(function (n) {
+    var tags = state.noteTags[n.key] || [];
+    var tip = null;
+    tags.forEach(function (t) { if (tip === null) tip = tipGroupOf(t); });
+    if (tip !== null) {
+      (tipGroups[tip] = tipGroups[tip] || []).push(n);
+      return;
+    }
+    var rest = tags.filter(function (t) { return !sameTag(t, tp.name); });
+    if (!rest.length) { solo.push(n); return; }
+    rest = rest.slice().sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
+    var key = rest.map(function (t) { return t.toLowerCase(); }).join("\u0001");
+    if (!threads[key]) threads[key] = { label: (tp.kind === "cat" ? rest : [tp.name].concat(rest)).join(" + "), notes: [] };
+    threads[key].notes.push(n);
+  });
+  var tips = [];
+  if (tipGroups[""]) tips.push({ label: "General tips", notes: tipGroups[""] });
+  tipItems.forEach(function (it) { if (tipGroups[it]) tips.push({ label: it, notes: tipGroups[it] }); });
+  var threadList = Object.keys(threads).map(function (k) { return threads[k]; }).sort(function (a, b) {
+    return b.notes.length - a.notes.length || a.label.localeCompare(b.label);
+  });
+  var labs = allLabs().filter(function (lab) {
+    if (lab.noteKey) return (state.noteTags[lab.noteKey] || []).some(isMine);
+    if (isWildLab(lab)) return tp.kind === "cat" && lab.wildCats.some(function (c) { return sameTag(c, tp.name); });
+    return (lab.pairs || []).some(function (p) { return (p.item && isMine(p.item)) || (tp.kind === "cat" && sameTag(p.category, tp.name)); });
+  });
+  var secs = 0;
+  labs.forEach(function (lab) { secs += labStatsOf(lab).secs || 0; });
+  return { notes: notes, tips: tips, threads: threadList, solo: solo, labs: labs, minutes: Math.round(secs / 60) };
+}
+function tagPageNoteHTML(n) {
+  var h = '<button type="button" class="tagpg-note" data-tagpg-note="' + esc(n.key) + '" aria-label="Open the note: ' + esc(n.title) + '">';
+  if (n.named) h += '<span class="tagpg-note-title">' + esc(n.named) + "</span>";
+  h += '<span class="tagpg-note-body">' + esc(n.body) + "</span></button>";
+  return h;
+}
+function tagPageCount(n) { return n + (n === 1 ? " note" : " notes"); }
+function tagPageLabHTML(lab, i) {
+  var pairs = pairsForLab(lab);
+  var isNL = isNoteLab(lab);
+  var isW = isWildLab(lab);
+  var title = isNL ? (pairs.length ? String(pairs[0].item) : noteLabDisplayName(lab)).replace(/\s+/g, " ").trim() : lab.name || labName(pairs);
+  var typeLabel = isW ? "Wild card" : isNL ? "Prompt" : "Drill";
+  var inTimer = labInTimer(lab);
+  var h = '<div class="queue-item"><span class="queue-num fd">' + (i + 1) + "</span>";
+  h += '<div class="drill-row queue-card">';
+  h += '<span class="grow" style="min-width:0;"><span class="queue-title' + (isNL ? " queue-title-wrap" : "") + '">' + esc(title) + "</span>";
+  if (!isNL) h += '<span class="queue-items small"><span style="color:var(--tag);">' + esc(isW ? lab.wildCats.join(" · ") : pairs.map(pairLabel).join(" · ")) + "</span></span>";
+  h += '<span class="queue-badge"><span class="run-badge"><span class="queue-kind" style="color:var(--volt);text-transform:uppercase;">' + esc(typeLabel) + "</span> · " + icon("timer", 14) + " " + esc(queueTimeModeLabel(defaultRun())) + "</span></span></span>";
+  if (inTimer) h += '<span class="iconbtn tagpg-queued" role="img" aria-label="' + esc(title) + ' is already in the session on the Timer">' + iconF("check", 12) + "</span>";
+  else h += '<button type="button" class="iconbtn btn-pink" data-tagpg-queue="' + esc(lab.id) + '" aria-label="Queue ' + esc(title) + ' in the session on the Timer">' + iconF("plus", 12) + "</button>";
+  h += "</div></div>";
+  return h;
+}
+function tagPageHTML(tp) {
+  var d = tagPageData(tp);
+  var cat = tp.kind === "cat" ? findCatalogCategory(tp.name) : null;
+  var kindLine = tp.kind === "cat" ? "Category" : tp.kind === "tag" ? "Tag" : tp.owner;
+  var meta = [kindLine];
+  if (cat) meta.push(cat.items.length + (cat.items.length === 1 ? " item" : " items"));
+  meta.push(tagPageCount(d.notes.length), d.labs.length + (d.labs.length === 1 ? " lab" : " labs"));
+  var back = tp.kind === "item" ? tp.owner : "Categories";
+  var h = '<div class="row" style="justify-content:space-between;">';
+  h += '<button type="button" class="btn tagpg-back" id="tagpg-back" aria-label="Back to Categories">' + iconF("chevL", 12) + " " + esc(back) + "</button>";
+  h += '<div class="export-wrap">';
+  h += '<button type="button" class="iconbtn iconbtn-bare" id="tagpg-menu" aria-haspopup="menu" aria-expanded="' + (tagPageMenuOpen ? "true" : "false") + '" aria-label="More actions for ' + esc(tp.name) + '">' + iconF("dots", 16) + "</button>";
+  if (tagPageMenuOpen) {
+    h += '<button type="button" class="export-backdrop" id="tagpg-menu-close" aria-label="Close the actions menu"></button>';
+    h += '<div class="export-menu" role="menu" aria-label="Actions for ' + esc(tp.name) + '">';
+    h += '<button type="button" role="menuitem" id="tagpg-rename">' + icon("pencil", 16) + " Rename</button>";
+    h += "</div>";
+  }
+  h += "</div></div>";
+  h += '<h2 class="tagpg-title">' + esc(tp.name) + "</h2>";
+  h += '<p class="t-text-m dim tagpg-meta">' + esc(meta.join(" · ")) + "</p>";
+  h += '<div class="tagpg-body">';
+  h += '<div class="tagpg-stats">';
+  [[d.notes.length, "Notes"], [d.labs.length, "Labs"], [d.minutes, "Min practiced"]].forEach(function (s) {
+    h += '<div class="tagpg-stat"><span class="t-title">' + s[0] + '</span><span class="t-label-s dim">' + s[1] + "</span></div>";
+  });
+  h += "</div>";
+  h += '<div class="tagpg-sections">';
+  if (!d.notes.length && !d.labs.length) {
+    h += '<p class="t-body-l dim" style="margin:0;">Nothing carries “' + esc(tp.name) + '” yet. Tag a note with it, or use it in a lab, and it lands here.</p>';
+  }
+  if (d.tips.length) {
+    h += '<section class="tagpg-tips" aria-label="Tips"><p class="t-label-s tagpg-volt">Tips</p><div class="tagpg-tip-groups">';
+    d.tips.forEach(function (g) {
+      h += '<div class="tagpg-tip"><p class="t-heading fd tagpg-volt">' + esc(g.label) + '</p><div class="tagpg-notes">';
+      g.notes.forEach(function (n) { h += tagPageNoteHTML(n); });
+      h += "</div></div>";
+    });
+    h += "</div></section>";
+  }
+  if (d.threads.length) {
+    var threaded = 0;
+    d.threads.forEach(function (t) { threaded += t.notes.length; });
+    h += '<section class="tagpg-group" aria-label="Notes with other tags"><div class="tagpg-head"><span class="t-label-s tagpg-volt">Notes with other tags</span><span class="small dim">' + tagPageCount(threaded) + "</span></div>";
+    d.threads.forEach(function (t) {
+      h += '<div class="tagpg-thread"><div class="tagpg-head"><span class="t-row tagpg-tag">' + esc(t.label) + '</span><span class="small dim">' + tagPageCount(t.notes.length) + "</span></div>";
+      h += '<div class="tagpg-barred"><div class="tagpg-notes">';
+      t.notes.forEach(function (n) { h += tagPageNoteHTML(n); });
+      h += "</div></div></div>";
+    });
+    h += "</section>";
+  }
+  if (d.solo.length) {
+    h += '<section class="tagpg-group" aria-label="Solo notes"><div class="tagpg-head"><span class="t-label-s tagpg-volt">Solo notes</span><span class="small dim">' + tagPageCount(d.solo.length) + "</span></div>";
+    h += '<div class="tagpg-barred"><div class="tagpg-notes">';
+    d.solo.forEach(function (n) { h += tagPageNoteHTML(n); });
+    h += "</div></div></section>";
+  }
+  if (d.labs.length) {
+    h += '<section class="tagpg-group" aria-label="Labs"><p class="t-label-s tagpg-volt">Labs</p><div class="tagpg-labs">';
+    d.labs.forEach(function (lab, i) { h += tagPageLabHTML(lab, i); });
+    h += "</div></section>";
+  }
+  h += "</div></div>";
+  return h;
+}
+function renderTagPage(el) {
+  el.classList.remove("split");
+  el.innerHTML = '<div class="tagpg">' + tagPageHTML(tagPage) + "</div>";
+  document.getElementById("tagpg-back").addEventListener("click", closeTagPage);
+  document.getElementById("tagpg-menu").addEventListener("click", function () { tagPageMenuOpen = !tagPageMenuOpen; renderCategoriesScreen(); });
+  var menuClose = document.getElementById("tagpg-menu-close");
+  if (menuClose) menuClose.addEventListener("click", function () { tagPageMenuOpen = false; renderCategoriesScreen(); });
+  var renameBtn = document.getElementById("tagpg-rename");
+  if (renameBtn) renameBtn.addEventListener("click", function () {
+    var tp = tagPage;
+    tagPageMenuOpen = false;
+    renderCategoriesScreen();
+    if (tp.kind === "cat") openCategoryRenameModal(tp.name);
+    else openRenameModal({ isUncat: tp.kind === "tag", owner: tp.owner, item: tp.name });
+  });
+  el.querySelectorAll("[data-tagpg-note]").forEach(function (b) {
+    b.addEventListener("click", function () { openNoteDetail(b.getAttribute("data-tagpg-note")); });
+  });
+  el.querySelectorAll("[data-tagpg-queue]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var lab = findLab(b.getAttribute("data-tagpg-queue"));
+      if (!lab) return;
+      if (sendLabToTimer(lab)) showToast("Queued, it's in the session on the Timer.");
+      else showToast("Already queued, it's in this session.");
+      renderCategoriesScreen();
+    });
+  });
+}
+function renderCategoriesScreen() {
+  var el = document.getElementById("view-categories");
+  if (!el) return;
+  if (tagPage) { renderTagPage(el); return; }
+  /* The manager edits the catalog itself, so it reads the FULL
+     list — a category left out of the defaults still lives here. */
+  var cats = catalogAll();
+  /* Batch .73: no back button — the page is a tab, the tab bar
+     is the way out, like every other page. */
+  /* Batch .80: the title starts at the view's own top, the
+     exact position the Timer and Labs titles start at (its
+     extra 10px top margin is gone), and the explainer block's
+     top margin grows so the block's top lands on the line the
+     other pages' first cards land on. */
+  var searching = catSearch.trim() !== "";
+  var keepHead = !!el.querySelector(":scope > .page-head #cat-search");
+  var h = searching ? catSearchBodyHTML(cats) : catPageBodyHTML(cats);
+  renderSplitView(el, keepHead ? null : catPageHeadHTML(), h, '<div id="cats-fan"><button type="button" class="fan-main" id="cat-new-btn" aria-label="New category">' + iconF("categoryPlus", 32) + "</button></div>");
+  wireCatSearch(el, !keepHead);
   document.getElementById("cat-new-btn").addEventListener("click", openNewCategoryModal);
+  var defaultsBtn = document.getElementById("cat-defaults-btn");
+  if (defaultsBtn) defaultsBtn.addEventListener("click", openDefaults);
   el.querySelectorAll("[data-cat-toggle]").forEach(function (b) {
     b.addEventListener("click", function () {
       var nm = b.getAttribute("data-cat-toggle");
@@ -11983,6 +13051,13 @@ function renderCategoriesScreen() {
       openRenameModal(info);
     });
   });
+  el.querySelectorAll("[data-cat-tagpg]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var info = parseCatKey(b.getAttribute("data-cat-tagpg"));
+      catSearch = "";
+      openTagPage(info.item, info.owner, info.isUncat ? "tag" : "item");
+    });
+  });
 }
 /* One item on the Categories screen: a tappable box; tapping it
    opens the tiny menu (Edit / Move / Delete) — batch .78, it grew
@@ -12011,10 +13086,35 @@ function wireCategoryHeadMenus(el) {
       });
     });
   }
+  onPick("data-cat-tagpage", function (nm) { openTagPage(nm, "", "cat"); });
   onPick("data-cat-rename", openCategoryRenameModal);
   onPick("data-cat-dup", openCategoryDuplicateModal);
   onPick("data-cat-clear", confirmClearCategory);
   onPick("data-cat-delete", confirmDeleteCategory);
+  onPick("data-cat-tagonly", toggleTagOnlyCategory);
+}
+/* Turning a category tags-only takes it out of labs, so when labs
+   draw from it the switch asks first; turning it back is instant. */
+function toggleTagOnlyCategory(name) {
+  if (isTagOnlyCat(name)) {
+    setTagOnlyCat(name, false);
+    afterCategoryChange();
+    showToast(name + " is back in labs and the randomizer.");
+    return;
+  }
+  function apply() {
+    setTagOnlyCat(name, true);
+    afterCategoryChange();
+    showToast(name + " is tags only now. It stays in note tags.");
+  }
+  var used = usageLine(name);
+  if (!used) { apply(); return; }
+  openConfirm({
+    title: "Make " + name + " tags only?",
+    body: "It stays in note tags and leaves labs, the pickers and the randomizer." + used,
+    confirmLabel: "Tags only",
+    onConfirm: apply
+  });
 }
 function afterCategoryChange() {
   catSel = null;
@@ -12140,11 +13240,11 @@ function parseCatKey(key) {
   var parts = String(key).split("");
   return { isUncat: parts[0] === "u", owner: parts[1] || "", item: parts.slice(2).join("") };
 }
-function catItemChipHTML(owner, item, isUncat) {
+function catItemChipHTML(owner, item, isUncat, hl) {
   var key = catKeyOf(owner, item, isUncat);
   var sel = catSel === key;
   var h = '<span class="cat-item-wrap">';
-  h += '<button type="button" class="cat-item-box' + (sel ? " sel" : "") + '" data-cat-sel="' + esc(key) + '" aria-haspopup="menu" aria-expanded="' + (sel ? "true" : "false") + '" aria-label="' + (sel ? "Close the actions menu for " : "Open the actions menu for ") + esc(item) + (isUncat ? " (uncategorized)" : " in " + esc(owner)) + '">' + esc(item) + "</button>";
+  h += '<button type="button" class="cat-item-box' + (sel ? " sel" : "") + '" data-cat-sel="' + esc(key) + '" aria-haspopup="menu" aria-expanded="' + (sel ? "true" : "false") + '" aria-label="' + (sel ? "Close the actions menu for " : "Open the actions menu for ") + esc(item) + (isUncat ? " (uncategorized)" : " in " + esc(owner)) + '">' + (hl ? "<span>" + matchHTML(item, hl) + "</span>" : esc(item)) + "</button>";
   if (sel) {
     /* Batch .78: the tiny menu — tapping the item opens this
        little menu instead of growing three icon buttons beside
@@ -12159,6 +13259,7 @@ function catItemChipHTML(owner, item, isUncat) {
        buttons it replaces are retired. */
     h += '<button type="button" class="export-backdrop" data-cat-menu-close aria-label="Close the actions menu for ' + esc(item) + '"></button>';
     h += '<span class="export-menu cat-menu" role="menu" aria-label="Actions for ' + esc(item) + '">';
+    h += '<button type="button" role="menuitem" data-cat-tagpg="' + esc(key) + '">' + icon("note", 16) + " View tag page</button>";
     h += '<button type="button" role="menuitem" data-cat-edit="' + esc(key) + '">' + icon("pencil", 16) + " Rename</button>";
     h += '<button type="button" role="menuitem" data-cat-move="' + esc(key) + '">' + icon("move", 16) + " Move</button>";
     h += '<button type="button" role="menuitem" data-cat-del="' + esc(key) + '">' + icon("trash", 16) + " Delete</button>";
@@ -12316,6 +13417,7 @@ function renameCategoryItem(info, newName) {
     }
   });
   if (tagsChanged) storeSet(LS_NOTETAGS, state.noteTags);
+  if (tagPage && tagPage.kind !== "cat" && sameTag(tagPage.name, oldItem)) tagPage.name = next;
   return true;
 }
 /* The rename sheet lives in the same modal root as the confirm and
@@ -16827,10 +17929,10 @@ function conductorStop() {
 
 /* --------------------------- tabs + init ----------------------------- */
 document.addEventListener("scroll", function (e) {
-  var v = e.target;
-  if (!v || !v.classList || !v.classList.contains("view")) return;
-  var head = v.querySelector(".page-head");
-  if (head) head.classList.toggle("is-stuck", v.scrollTop > 0);
+  var body = e.target;
+  if (!body || !body.classList || !body.classList.contains("page-body")) return;
+  var head = body.previousElementSibling;
+  if (head && head.classList.contains("page-head")) head.classList.toggle("is-stuck", body.scrollTop > 0);
 }, true);
 function switchTab(tab) {
   /* Party's tab is gone (batch .80; it was disabled from build
@@ -16839,6 +17941,8 @@ function switchTab(tab) {
      the feature lives on as its own separate tool. */
   if (tab === "party") tab = "timer";
   state.tab = tab;
+  state.notesSortOpen = false;
+  state.labsSortOpen = false;
   /* The builder modal's Create Conductor preview (batch .68)
      lives in the modal, which is homed on the tab that opened
      it (the Timer, or the Labs page since batch .74): leaving
@@ -16884,7 +17988,7 @@ function switchTab(tab) {
      above fired when she left). */
   if (state.builderOpen && state.source === "conductor" && OVERLAY_HOME["lab-modal"] === tab) builderCondFx.start();
   /* One central rule: every screen change lands at the top. */
-  var activeView = document.getElementById("view-" + tab);
+  var activeView = viewScroller(document.getElementById("view-" + tab));
   if (activeView) activeView.scrollTop = 0;
   window.scrollTo(0, 0);
   requestAnimationFrame(function () {
@@ -16910,15 +18014,8 @@ document.querySelectorAll("#tabbar [data-tab]").forEach(function (b) {
     /* The Notes tab lands on the list (search + notes). A fresh New
        note opens only on the app's first open (see init) — never
        from the tab — so any half-open note screen closes here. */
-    if (tab === "notes") {
-      state.noteWriting = false;
-      state.noteOpenKey = null;
-      state.noteSplitting = false;
-      state.noteEditing = false;
-      state.noteLabPickOpen = false;
-      state.fanOpen = false;
-      state.noteReturnTab = null;
-    }
+    if (tab === "notes") resetNotesToList();
+    if (tab === "categories") { tagPage = null; tagPageMenuOpen = false; }
     switchTab(tab);
   });
 });
@@ -17029,6 +18126,9 @@ function applyBakedLabs(list) {
 })();
 
 function init() {
+  var toastX = document.getElementById("toast-dismiss");
+  toastX.innerHTML = icon("x", 12);
+  toastX.addEventListener("click", dismissToast);
   if (!DATA) {
     document.getElementById("today-list").innerHTML = '<p class="accent base" style="margin:0;">Couldn\'t load the tool\'s lists, check your connection and reload.</p>';
     return;
