@@ -369,7 +369,14 @@
       .builder-head-tabs button { position: relative; padding: 0; border: none; background: none; color: var(--dim); white-space: nowrap; cursor: pointer; }
       .builder-head-tabs button[aria-selected="true"] { color: var(--accent); }
       .builder-head-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 3px; border-radius: 2px; background: var(--accent); }
-      .load-summary { margin: 8px 0 0; color: var(--tag); overflow-wrap: break-word; }
+      .load-summary { margin: 8px 0 0; color: var(--dim); overflow-wrap: break-word; }
+      .load-detail { display: grid; gap: 12px; margin-top: 16px; }
+      .load-detail p { margin: 0; }
+      .load-detail-head { display: grid; gap: 2px; }
+      .load-prompt-text { white-space: pre-wrap; overflow-wrap: break-word; }
+      .load-detail .cond-create-stage.load-cond-stage { width: 160px; max-width: 160px; margin: 0 auto; border-radius: 12px; background: var(--stage-black, #000); }
+      .load-types { display: flex; gap: 8px; overflow-x: auto; margin: 4px -16px 0; padding: 0 16px; scrollbar-width: none; }
+      .load-types::-webkit-scrollbar { display: none; }
       /* Timer queue: hint + quiet actions under the title, numbered cards with one ⋯ menu, dashed Add lab slot. */
       .today-hint { margin: 6px 0 0; }
       .today-actions { margin-top: 8px; }
@@ -445,11 +452,17 @@
          them. */
       #view-notes.notes-list-mode { display: flex; flex-direction: column; overflow: hidden; }
       #view-notes.notes-list-mode[hidden] { display: none; }
-      .notes-results-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+      /* The scroller spans the full screen width, with the page's
+         12px gutter as its own padding, so rows inside can scroll
+         sideways to the device edge and the search field's focus
+         ring (2px, 2px out) has room. Content stays where it was. */
+      .notes-results-scroll { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
       .notes-title { flex: none; }
       .notes-sticky { position: sticky; top: 0; z-index: 15; padding: 24px 0 16px; background: var(--bg); }
       .notes-chips { position: relative; }
-      .notes-chips .all-tags-row { padding-bottom: 0; }
+      /* Sideways rows run to the edge of what's visible: the screen
+         on a page, the card or modal they sit in otherwise. */
+      .notes-chips .all-tags-row { margin-left: -12px; margin-right: -12px; padding: 0 12px; scroll-padding-inline: 12px; }
       .notes-chips .export-menu.lf-menu { right: auto; top: calc(100% + 4px); }
       .notes-filter { padding: 12px; }
       .search-wrap { position: relative; }
@@ -812,8 +825,9 @@
          scrolling sideways when the tags don't fit, no visible
          scrollbar (the shared .no-scrollbar rules hide it). Each
          chip keeps its natural width and never wraps or stretches
-         the card. */
-      .note-card-tags { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overflow-y: hidden; max-width: 100%; margin-top: 8px; -webkit-overflow-scrolling: touch; }
+         the card. The row runs to the card's inner edge, with the
+         card's 16px padding as its own. */
+      .note-card-tags { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overflow-y: hidden; margin: 8px -16px 0; padding: 0 16px; scroll-padding-inline: 16px; -webkit-overflow-scrolling: touch; }
       .note-card-tags .tagchip { flex: none; }
       /* A tag chip can never be wider than its container: its label
          ellipsises inside the chip instead of pushing the layout
@@ -1993,7 +2007,8 @@
       .tagpg-note-foot .iconbtn { margin: -4px -6px -4px 0; }
       .tagpg-note-queue { color: var(--queue); }
       .tagpg-prompt-label { flex: none; color: var(--prompt-marker); }
-      .tagpg-jumps { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 16px; }
+      .tagpg-jumps { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 -12px; padding: 16px 12px 12px; background: var(--bg); }
+      .tagpg-jumps + .tagpg-body { padding-top: 12px; }
       .tagpg-jumps .minchip { border: 0; }
       #labs-export-btn { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
       #labs-export-btn > svg.ic { width: 24px; height: 24px; }
@@ -2079,6 +2094,8 @@
       .move-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
       .move-list .btn { width: auto; justify-content: center; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
       .move-list .btn.move-sel { background: var(--volt); border-color: var(--volt); color: var(--ink); }
+      .merge-group { margin: 20px 0 0; }
+      .move-list.merge-chips { margin-top: 8px; }
       .move-new { display: inline-flex; align-items: center; gap: 6px; height: 36px; margin-top: 8px; padding: 0 16px; border: 1px dashed var(--dim); border-radius: 999px; background: none; color: var(--text); font-family: var(--font-body); font-size: 16px; font-weight: 400; line-height: 1.5; cursor: pointer; }
       .modal-actions.move-actions { margin-top: 32px; }
       .cat-add-row { margin-top: 12px; align-items: center; }
@@ -2377,7 +2394,7 @@ var FALLBACK_BAKED = {
    the old document — the build that kept an inflated safe-area inset
    as empty space under the tab bar, for one) and init() reloads once
    to pick up the fresh document. */
-var BUILD_ID = "2026-12-09.95";
+var BUILD_ID = "2026-12-09.102";
 
 /* ---------------- bottom inset + host clearance (batches .57–.58) ----------------
    What was measured, and why this replaces the old defences: her
@@ -4863,6 +4880,7 @@ function icon(name, size) {
     note: '<path d="M13 3H7a2 2 0 0 0 -2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2V9z"/><path d="M13 3v6h6"/>',
     info: '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     move: '<path d="M16 3l4 4l-4 4"/><path d="M10 7h10"/><path d="M8 21l-4 -4l4 -4"/><path d="M14 17H4"/>',
+    merge: '<path d="M3 7h5l3.5 5h9.5"/><path d="M3 17h5l3.495 -5"/><path d="M18 15l3 -3l-3 -3"/>',
     /* Tabler "list": three bulleted lines — the transport's
        session-preview button (batch .40). */
     list: '<path d="M9 6l11 0"/><path d="M9 12l11 0"/><path d="M9 18l11 0"/><path d="M5 6l0 .01"/><path d="M5 12l0 .01"/><path d="M5 18l0 .01"/>',
@@ -5843,7 +5861,7 @@ function renderLabBuilder() {
       if (!practiceLab) { closeLabBuilder(); return; }
     }
   }
-  var title = practice ? "Practice" : editingRun ? "How it runs" : editingQueue ? "Edit lab" : "Add lab";
+  var title = practice ? "Practice" : editingRun ? "How it runs" : editingQueue ? "Edit lab" : "New lab";
   /* Batch .75: the Labs surface's add mode (opened from the Labs
      page's + button) is a different shape from the Timer's: no
      top-level tabs and no Load — the Create page is the whole
@@ -5864,7 +5882,7 @@ function renderLabBuilder() {
      context keeps its plain title. */
   if (timerAdd) {
     h += '<div class="builder-head"><div class="builder-head-tabs" role="tablist" aria-label="Add or load a lab">';
-    h += '<button type="button" role="tab" class="fd" id="builder-top-create" aria-selected="' + (bTop === "create" ? "true" : "false") + '">Add lab</button>';
+    h += '<button type="button" role="tab" class="fd" id="builder-top-create" aria-selected="' + (bTop === "create" ? "true" : "false") + '">New lab</button>';
     h += '<button type="button" role="tab" class="fd" id="builder-top-load" aria-selected="' + (bTop === "load" ? "true" : "false") + '">Load lab</button>';
     h += "</div>";
   } else {
@@ -5897,7 +5915,7 @@ function renderLabBuilder() {
     /* Editing a queued lab: its slots are loaded in the picker
        below, its run underneath — confirm writes both back. */
     h += '<div id="builder-picker"></div>';
-    h += '<p class="dim small" style="margin:10px 0 0;">Editing: <span class="fd" id="builder-name-preview" style="color:var(--text);font-weight:700;">' + esc(currentPickerTitle(currentPickerPairs())) + "</span></p>";
+    if (state.source !== "prompt") h += '<p class="dim small" style="margin:10px 0 0;">Editing: <span class="fd" id="builder-name-preview" style="color:var(--text);font-weight:700;">' + esc(currentPickerTitle(currentPickerPairs())) + "</span></p>";
   } else if (timerAdd && bTop === "load") {
     h += '<div id="builder-picker"></div>';
   } else {
@@ -6142,6 +6160,35 @@ function saveConductorCreateLab(anim) {
   return savedPreset ? conductorLabFromPreset(savedPreset) : null;
 }
 /* A Load lab entry's type, as the type filter chips name it. */
+/* What the picked saved lab is, under the Load dropdown: its type,
+   then a Prompt's full text, a Drill's items, a Wild card's
+   categories, or a Conductor lab's settings over a live preview. */
+function builderLoadConductor() {
+  if (state.source !== "lab" || builderTop() !== "load") return null;
+  var le = selectedLoadEntry();
+  return le && le.cl ? le.cl : null;
+}
+function loadEntryDetailHTML(e) {
+  var type = loadEntryType(e);
+  var h = '<div class="load-detail"><div class="load-detail-head"><p class="t-label-s volt">' + esc(type) + "</p>";
+  if (e.cl) {
+    var sum = conductorLabSummary(e.cl);
+    h += '<p class="small dim">' + esc(conductorKindLabel(e.cl) + (sum ? " · " + sum : "")) + "</p></div>";
+    var anim = e.cl.ckind === "bloom" ? "bloom" : e.cl.anim;
+    h += '<div class="cond-create-stage load-cond-stage">';
+    if (anim === "bloom") h += '<canvas id="bc-bloom-gl" aria-hidden="true"></canvas><canvas id="bc-bloom-stage" aria-label="Live preview of ' + esc(e.cl.name) + '"></canvas>';
+    else h += '<canvas id="bc-cond-canvas" aria-label="Live preview of ' + esc(e.cl.name) + '"></canvas>';
+    return h + "</div></div>";
+  }
+  var lab = e.lab;
+  if (isWildLab(lab)) {
+    h += '<p class="small dim">Rolls fresh each round.</p></div>';
+    return h + '<p class="t-body-medium tagpg-tag">' + esc(lab.wildCats.join(" · ")) + "</p></div>";
+  }
+  h += "</div>";
+  if (isNoteLab(lab)) return h + '<p class="t-body-l load-prompt-text">' + esc(String(pairsForLab(lab)[0].item).trim()) + "</p></div>";
+  return h + '<p class="t-body-medium tagpg-tag">' + esc(pairsForLab(lab).map(pairLabel).join(" · ")) + "</p></div>";
+}
 function loadEntryType(e) {
   if (e.cl) return "Conductor";
   if (isNoteLab(e.lab)) return "Prompt";
@@ -6153,6 +6200,7 @@ function renderBuilderPicker() {
   if (!body) return;
   var labs = allLabs();
   if (state.source !== "conductor") builderCondFx.stop();
+  if (state.source !== "lab") state.builderLoadCondKey = null;
   if (state.source === "conductor") {
     /* Create a Conductor lab (batch .68): the create section
        inside the modal's scrolling middle — the smaller live
@@ -6205,12 +6253,14 @@ function renderBuilderPicker() {
     var selEntry = selectedLoadEntry();
     if (!selEntry || !filtered.some(function (e) { return e.key === selEntry.key; })) state.selectedLabId = filtered[0].key;
     selEntry = selectedLoadEntry();
-    var h = '<p class="flabel" style="margin:12px 0 0;">Saved lab</p>';
+    var h = "";
     if (types.length > 1) {
-      h += '<div class="row wrap mt2" role="group" aria-label="Show saved labs of one type" style="gap:8px;">';
-      h += '<button type="button" class="tagchip" data-loadtype="" aria-pressed="' + (state.labLoadType ? "false" : "true") + '" aria-label="Show all saved labs">All</button>';
+      var typeCounts = {};
+      entries.forEach(function (e) { var t = loadEntryType(e); typeCounts[t] = (typeCounts[t] || 0) + 1; });
+      h += '<div class="load-types" role="group" aria-label="Show saved labs of one type">';
+      h += '<button type="button" class="minchip lf-chip" data-loadtype="" aria-pressed="' + (state.labLoadType ? "false" : "true") + '" aria-label="Show all saved labs">All · ' + entries.length + "</button>";
       types.forEach(function (t) {
-        h += '<button type="button" class="tagchip" data-loadtype="' + esc(t) + '" aria-pressed="' + (state.labLoadType === t ? "true" : "false") + '" aria-label="Show only ' + esc(t) + ' labs">' + esc(t) + "</button>";
+        h += '<button type="button" class="minchip lf-chip" data-loadtype="' + esc(t) + '" aria-pressed="' + (state.labLoadType === t ? "true" : "false") + '" aria-label="Show only ' + esc(t) + ' labs">' + esc(t) + " · " + typeCounts[t] + "</button>";
       });
       h += "</div>";
     }
@@ -6224,8 +6274,24 @@ function renderBuilderPicker() {
       h += '<option value="' + esc(e.key) + '"' + (selEntry && e.key === selEntry.key ? " selected" : "") + ">" + esc(e.name) + "</option>";
     });
     h += "</select>";
-    if (selEntry) h += '<p class="load-summary">' + esc(loadEntrySummary(selEntry)) + "</p>";
+    if (selEntry) h += loadEntryDetailHTML(selEntry);
     body.innerHTML = h;
+    if (selEntry && selEntry.cl) {
+      if (state.builderLoadCondKey !== selEntry.key) {
+        state.builderLoadCondKey = selEntry.key;
+        applyConductorSnapshot(conductorSnapshot(selEntry.cl));
+      }
+      var loadAnim = selEntry.cl.ckind === "bloom" ? "bloom" : selEntry.cl.anim;
+      conductor.mode = loadAnim;
+      if (loadAnim !== "bloom") conductorAnim.setMode(loadAnim);
+      builderCondFx.start();
+    } else {
+      state.builderLoadCondKey = null;
+      builderCondFx.stop();
+    }
+    var typeRow = body.querySelector(".load-types");
+    var typeOn = typeRow && typeRow.querySelector('[aria-pressed="true"]');
+    if (typeOn) typeRow.scrollLeft = Math.max(0, typeOn.offsetLeft + typeOn.offsetWidth - typeRow.clientWidth + 16);
     body.querySelectorAll("[data-loadtype]").forEach(function (b) {
       b.addEventListener("click", function () {
         var t = b.getAttribute("data-loadtype");
@@ -6600,7 +6666,23 @@ function openQueueEditor(drillId) {
     renderLabBuilder();
     return;
   }
-  if (drillNoteKey(drill)) { openRunEditor(drillId); return; }
+  var promptKey = drillNoteKey(drill);
+  if (promptKey) {
+    /* A queued Prompt edits in the Prompt box, its text filled in;
+       any half-typed Add lab prompt comes back when the editor closes. */
+    var promptNote = findUnifiedNote(promptKey);
+    state.builderOpen = true;
+    state.builderEditDrillId = null;
+    state.builderEditQueueId = drillId;
+    state.builderPractice = false;
+    state.builderPracticeLabId = null;
+    state.builderPromptDraft = state.promptText;
+    state.source = "prompt";
+    state.promptText = promptNote ? String(promptNote.body || "") : drill.name || "";
+    state.builderRun = drillRun(drill);
+    renderLabBuilder();
+    return;
+  }
   if (isWildDrill(drill)) {
     /* A queued wild card edits as what it is: its category set in
        the wild picker, its run underneath — no slots to load. */
@@ -6638,6 +6720,11 @@ function closeLabBuilder() {
   state.builderCondEditing = false;
   state.builderCondEditSeeded = false;
   state.builderCondEditAnim = null;
+  state.builderLoadCondKey = null;
+  if (typeof state.builderPromptDraft === "string") {
+    state.promptText = state.builderPromptDraft;
+    state.builderPromptDraft = null;
+  }
   var root = document.getElementById("lab-modal");
   if (root) { root.hidden = true; root.innerHTML = ""; }
 }
@@ -6681,18 +6768,31 @@ function confirmLabBuilder() {
       state.drills.forEach(function (d) { if (d.id === state.builderEditQueueId) qTarget = d; });
       if (qTarget && isConductorDrill(qTarget)) {
         var oldSnap = conductorSnapshotClean(qTarget.conductor);
+        var condNew = false;
         if (oldSnap) {
+          var nextSnap;
           if (oldSnap.ckind === "bloom") {
             var wsQ = bloomWordPairs();
             if (wsQ.length === 0) { showToast("Choose some words first, tap Choose words in the bloom controls."); return; }
-            qTarget.conductor = conductorSnapshotClean({ ckind: "bloom", refId: oldSnap.refId, name: oldSnap.name, anim: "bloom", words: wsQ, settings: currentBloomSettings() }) || qTarget.conductor;
+            nextSnap = conductorSnapshotClean({ ckind: "bloom", refId: oldSnap.refId, name: oldSnap.name, anim: "bloom", words: wsQ, settings: currentBloomSettings() });
           } else {
-            qTarget.conductor = conductorSnapshotClean({ ckind: "preset", refId: oldSnap.refId, name: oldSnap.name, anim: oldSnap.anim, settings: currentConductorSettings(oldSnap.anim) }) || qTarget.conductor;
+            nextSnap = conductorSnapshotClean({ ckind: "preset", refId: oldSnap.refId, name: oldSnap.name, anim: oldSnap.anim, settings: currentConductorSettings(oldSnap.anim) });
           }
+          var changed = nextSnap && JSON.stringify([nextSnap.words || null, nextSnap.settings]) !== JSON.stringify([oldSnap.words || null, oldSnap.settings]);
+          if (changed && findConductorLab(oldSnap.ckind, oldSnap.refId)) {
+            var condBefore = (state.conductorPresets || []).length + (state.savedBlooms || []).length;
+            var clSaved = saveConductorCreateLab(oldSnap.ckind === "bloom" ? "bloom" : oldSnap.anim);
+            if (clSaved) {
+              nextSnap = conductorSnapshot(clSaved);
+              condNew = (state.conductorPresets || []).length + (state.savedBlooms || []).length > condBefore;
+            }
+          }
+          if (nextSnap) qTarget.conductor = nextSnap;
         }
         qTarget.run = crun;
         queue.onDrillsChanged();
-        showToast("Saved, " + conductorRunSummary(crun) + ".");
+        if (condNew) renderLabs();
+        showToast("Saved, " + conductorRunSummary(crun) + (condNew ? ". Saved as a new lab in Labs too." : "."));
       }
       closeLabBuilder();
       renderToday();
@@ -6797,32 +6897,64 @@ function confirmLabBuilder() {
     var qTarget = null;
     state.drills.forEach(function (d) { if (d.id === state.builderEditQueueId) qTarget = d; });
     if (!qTarget) { closeLabBuilder(); return; }
-    if (state.source === "wild" || isWildDrill(qTarget)) {
+    /* Changing what a lab loaded from Labs is (its text, items or
+       categories) saves the edit as a new lab and leaves the saved
+       one alone; a run-only change stays on the queued lab and is
+       kept with the session. */
+    var savedNew = false;
+    if (state.source === "prompt") {
+      var qBody = state.promptText;
+      if (!qBody || !qBody.trim()) { showToast("Write the prompt first."); return; }
+      var oldKey = drillNoteKey(qTarget);
+      var oldNote = oldKey ? findUnifiedNote(oldKey) : null;
+      if (!oldNote || String(oldNote.body || "").trim() !== qBody.trim()) {
+        var qLab = findPromptLabByBody(qBody);
+        if (!qLab) {
+          var qNote = { id: newId("note"), body: qBody };
+          state.userNotes.unshift(qNote);
+          storeSet(LS_NOTES, state.userNotes);
+          qLab = saveNoteLab({ key: "user-" + qNote.id, title: noteTitleFromBody(qBody) });
+          savedNew = !!qLab;
+        }
+        if (qLab) {
+          qTarget.noteKey = qLab.noteKey;
+          qTarget.name = qLab.name;
+          qTarget.pairs = [];
+        }
+      }
+    } else if (state.source === "wild" || isWildDrill(qTarget)) {
       /* Saving a queued wild card writes its category set back —
          there are no slot pairs to write. */
       var qCats = cleanWildCats(state.wildCats);
       if (!qCats.length) { showToast("Pick at least one category first."); return; }
+      if (!sameWildCats(qTarget.wildCats, qCats) && allLabs().some(function (l) { return isWildLab(l) && sameWildCats(l.wildCats, qTarget.wildCats); })) {
+        var wBefore = state.localLabs.length;
+        saveWildLab(qCats);
+        savedNew = state.localLabs.length > wBefore;
+      }
       qTarget.wildCats = qCats;
       qTarget.pairs = [];
       qTarget.name = wildName(qCats);
-      qTarget.run = run;
-      queue.onDrillsChanged();
-      closeLabBuilder();
-      renderToday();
-      renderTimerFooter();
-      showToast("Saved, " + runSummary(run) + ".");
-      return;
+    } else {
+      var qPairs = snapshotPairs(pickers.quick.slots);
+      if (qPairs.length === 0) { showToast("Pick at least one item first."); return; }
+      var qName = labName(qPairs);
+      if (qName !== qTarget.name && allLabs().some(function (l) { return !l.noteKey && !isWildLab(l) && (l.name || labName(pairsForLab(l))) === qTarget.name; })) {
+        var dBefore = state.localLabs.length;
+        var dLab = saveLocalLab(qName, qPairs, "");
+        savedNew = state.localLabs.length > dBefore;
+        if (dLab && !savedNew) qName = dLab.name || labName(pairsForLab(dLab));
+      }
+      qTarget.pairs = qPairs.map(function (p) { return { category: p.category, item: p.item || "" }; });
+      qTarget.name = qName;
     }
-    var qPairs = snapshotPairs(pickers.quick.slots);
-    if (qPairs.length === 0) { showToast("Pick at least one item first."); return; }
-    qTarget.pairs = qPairs.map(function (p) { return { category: p.category, item: p.item || "" }; });
-    qTarget.name = labName(qPairs);
     qTarget.run = run;
     queue.onDrillsChanged();
     closeLabBuilder();
     renderToday();
     renderTimerFooter();
-    showToast("Saved, " + runSummary(run) + ".");
+    if (savedNew) { renderLabs(); updateLabsLabel(); }
+    showToast("Saved, " + runSummary(run) + (savedNew ? ". Saved as a new lab in Labs too." : "."));
     return;
   }
   if (state.builderEditDrillId) {
@@ -7569,7 +7701,7 @@ function makeCondStageFx(getEls, isPlaying, opts) {
      mode, set here on every frame so whichever driver is live
      owns the flag; the session stage passes no opts and keeps
      the safe zone. */
-  var fill = !!(opts && opts.fill);
+  var fillOpt = opts && opts.fill;
   return {
     raf: null, lastTs: 0,
     start: function () {
@@ -7588,6 +7720,7 @@ function makeCondStageFx(getEls, isPlaying, opts) {
     drawFrame: function (ts) {
       var els = getEls();
       if (!els) return;
+      var fill = typeof fillOpt === "function" ? !!fillOpt() : !!fillOpt;
       conductorAnim.setFillFrame(fill);
       bloomAnim.setFillFrame(fill);
       conductorAnim.setFrameRect(els.frame || null);
@@ -7605,8 +7738,9 @@ function makeCondStageFx(getEls, isPlaying, opts) {
         if (stage.width !== pw || stage.height !== ph) { stage.width = pw; stage.height = ph; }
         var ctx = stage.getContext("2d");
         if (!ctx) return;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        bloomAnim.frame(ctx, els.gl, w, h, dtMs / 1000, playing);
+        var k = els.virtual ? w / els.virtual : 1;
+        ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+        bloomAnim.frame(ctx, els.gl, w / k, h / k, dtMs / 1000, playing);
         return;
       }
       var canvas = els.canvas;
@@ -7618,9 +7752,10 @@ function makeCondStageFx(getEls, isPlaying, opts) {
       if (canvas.width !== pw2 || canvas.height !== ph2) { canvas.width = pw2; canvas.height = ph2; }
       var ctx2 = canvas.getContext("2d");
       if (!ctx2) return;
-      ctx2.setTransform(dpr2, 0, 0, dpr2, 0, 0);
+      var k2 = els.virtual ? w2 / els.virtual : 1;
+      ctx2.setTransform(dpr2 * k2, 0, 0, dpr2 * k2, 0, 0);
       if (playing) conductorAnim.step((dtMs / 1000) * conductorAnim.state.speed);
-      conductorAnim.draw(ctx2, w2, h2);
+      conductorAnim.draw(ctx2, w2 / k2, h2 / k2);
     }
   };
 }
@@ -7670,19 +7805,38 @@ var editCondFx = makeCondStageFx(function () {
    parked on another tab, while Create is showing Prompt or
    Drill, or while the Conductor edit modal owns the engines. */
 var builderCondFx = makeCondStageFx(function () {
-  if (!state.builderOpen || state.source !== "conductor" || condEdit) return null;
+  var loadCl = builderLoadConductor();
+  if (!state.builderOpen || (state.source !== "conductor" && !loadCl) || condEdit) return null;
   var root = document.getElementById("lab-modal");
   if (!root || root.hidden || root.classList.contains("overlay-parked")) return null;
   /* Batch .72: the queued-Conductor edit shares this driver; its
-     animation is the drill's own, not the Create pick. */
-  var fxAnim = state.builderCondEditing ? (state.builderCondEditAnim || "grid") : (state.builderCondAnim || "grid");
+     animation is the drill's own, not the Create pick. A Conductor
+     lab picked under Load previews its own animation too. */
+  var fxAnim = loadCl ? (loadCl.ckind === "bloom" ? "bloom" : loadCl.anim) : state.builderCondEditing ? (state.builderCondEditAnim || "grid") : (state.builderCondAnim || "grid");
   if (fxAnim === "bloom") {
     var st = document.getElementById("bc-bloom-stage");
-    return st ? { bloom: true, gl: document.getElementById("bc-bloom-gl"), stage: st } : null;
+    return st ? { bloom: true, gl: document.getElementById("bc-bloom-gl"), stage: st, frame: loadCl ? loadPreviewFrame(312) : null, virtual: loadCl ? LOAD_PREVIEW_SIZE : 0 } : null;
   }
   var c = document.getElementById("bc-cond-canvas");
-  return c ? { canvas: c } : null;
-}, function () { return true; }, { fill: true });
+  return c ? { canvas: c, frame: loadCl ? loadPreviewFrame(loadPreviewSpan()) : null, virtual: loadCl ? LOAD_PREVIEW_SIZE : 0 } : null;
+}, function () { return true; }, { fill: function () { return !builderLoadConductor(); } });
+/* The Load preview draws the animation at a phone session's stage
+   size and shrinks it into its small square, so settings measured
+   in pixels (cube position) keep their session layout. The frame
+   is centred and sized so the animation's widest reach at its
+   settings (points riding the outer grid lines, a tilted, spinning,
+   raised cube, a 3D shape at 1.5x) stays inside the square. */
+var LOAD_PREVIEW_SIZE = 360;
+function loadPreviewFrame(span) {
+  var inset = (LOAD_PREVIEW_SIZE - span) / 2;
+  return { left: inset, top: inset, width: span, height: span };
+}
+function loadPreviewSpan() {
+  var S = conductorAnim.state;
+  if (S.mode === "shifter") return Math.min(300, 146 / (0.48 * conductorAnim.shifterSize()));
+  if (S.gridType === "cube") return Math.min(300, (156 - Math.abs(S.cubePosY || 0)) / 0.52);
+  return 272;
+}
 
 var session = {
   active: false, plain: false, coach: false, labs: [], labIndex: 0, title: "", items: [], mode: "together",
@@ -10454,7 +10608,7 @@ function renderLabsBlooms() {
   el.querySelectorAll("[data-bloom-queue]").forEach(function (b) {
     b.addEventListener("click", function () {
       queueConductorLab(conductorLabFromBloom(findBloom(b.getAttribute("data-bloom-queue"))));
-      renderLabsBlooms();
+      renderLabsBlooms(); applyLabsView();
       renderToday();
     });
   });
@@ -10474,13 +10628,13 @@ function renderLabsBlooms() {
     b.addEventListener("click", function () {
       var id = b.getAttribute("data-bloom-menu");
       state.bloomMenuOpenId = state.bloomMenuOpenId === id ? null : id;
-      renderLabsBlooms();
+      renderLabsBlooms(); applyLabsView();
     });
   });
   el.querySelectorAll("[data-bloom-menu-close]").forEach(function (b) {
     b.addEventListener("click", function () {
       state.bloomMenuOpenId = null;
-      renderLabsBlooms();
+      renderLabsBlooms(); applyLabsView();
     });
   });
   el.querySelectorAll("[data-bloom-menu-edit]").forEach(function (b) {
@@ -10492,14 +10646,14 @@ function renderLabsBlooms() {
     b.addEventListener("click", function () {
       var bloom = findBloom(b.getAttribute("data-bloom-menu-dup"));
       state.bloomMenuOpenId = null;
-      if (bloom) duplicateBloom(bloom); else renderLabsBlooms();
+      if (bloom) duplicateBloom(bloom); else { renderLabsBlooms(); applyLabsView(); }
     });
   });
   el.querySelectorAll("[data-bloom-menu-info]").forEach(function (b) {
     b.addEventListener("click", function () {
       var bloom = findBloom(b.getAttribute("data-bloom-menu-info"));
       state.bloomMenuOpenId = null;
-      renderLabsBlooms();
+      renderLabsBlooms(); applyLabsView();
       if (bloom) openConductorInfoModal(conductorLabFromBloom(bloom));
     });
   });
@@ -10507,7 +10661,7 @@ function renderLabsBlooms() {
     b.addEventListener("click", function () {
       var bloom = findBloom(b.getAttribute("data-bloom-menu-del"));
       state.bloomMenuOpenId = null;
-      renderLabsBlooms();
+      renderLabsBlooms(); applyLabsView();
       if (!bloom) return;
       var name = bloom.name || bloomAutoName(bloom.words || []);
       openConfirm({
@@ -10516,7 +10670,7 @@ function renderLabsBlooms() {
         confirmLabel: "Delete it",
         onConfirm: function () {
           deleteBloom(bloom.id);
-          renderLabsBlooms();
+          renderLabsBlooms(); applyLabsView();
           showToast("Bloom deleted.");
         }
       });
@@ -10595,7 +10749,7 @@ function renderLabsConductorPresets() {
   el.querySelectorAll("[data-cond-queue]").forEach(function (b) {
     b.addEventListener("click", function () {
       queueConductorLab(conductorLabFromPreset(findConductorPreset(b.getAttribute("data-cond-queue"))));
-      renderLabsConductorPresets();
+      renderLabsConductorPresets(); applyLabsView();
       renderToday();
     });
   });
@@ -10620,13 +10774,13 @@ function renderLabsConductorPresets() {
     b.addEventListener("click", function () {
       var id = b.getAttribute("data-cond-menu");
       state.condMenuOpenId = state.condMenuOpenId === id ? null : id;
-      renderLabsConductorPresets();
+      renderLabsConductorPresets(); applyLabsView();
     });
   });
   el.querySelectorAll("[data-cond-menu-close]").forEach(function (b) {
     b.addEventListener("click", function () {
       state.condMenuOpenId = null;
-      renderLabsConductorPresets();
+      renderLabsConductorPresets(); applyLabsView();
     });
   });
   /* Duplicate + Info (batch .72 parity): the same menu the lab
@@ -10635,14 +10789,14 @@ function renderLabsConductorPresets() {
     b.addEventListener("click", function () {
       var preset = findConductorPreset(b.getAttribute("data-cond-menu-dup"));
       state.condMenuOpenId = null;
-      if (preset) duplicateConductorPreset(preset); else renderLabsConductorPresets();
+      if (preset) duplicateConductorPreset(preset); else { renderLabsConductorPresets(); applyLabsView(); }
     });
   });
   el.querySelectorAll("[data-cond-menu-info]").forEach(function (b) {
     b.addEventListener("click", function () {
       var preset = findConductorPreset(b.getAttribute("data-cond-menu-info"));
       state.condMenuOpenId = null;
-      renderLabsConductorPresets();
+      renderLabsConductorPresets(); applyLabsView();
       if (preset) openConductorInfoModal(conductorLabFromPreset(preset));
     });
   });
@@ -10650,7 +10804,7 @@ function renderLabsConductorPresets() {
     b.addEventListener("click", function () {
       var preset = findConductorPreset(b.getAttribute("data-cond-menu-del"));
       state.condMenuOpenId = null;
-      renderLabsConductorPresets();
+      renderLabsConductorPresets(); applyLabsView();
       if (!preset) return;
       var name = preset.name || conductorPresetAutoName(preset.anim, preset.settings || {});
       openConfirm({
@@ -11976,22 +12130,39 @@ function notesResultsHTML() {
      freestyle", …): the tags do the grouping. */
   var list = filteredNotes();
   var q = state.notesSearch.trim();
-  var linkTag = notesLinkTag();
-  var link = linkTag ? tagLinkCardHTML(linkTag) : "";
+  var link = notesLinkTags().map(tagLinkCardHTML).join("");
   if (list.length === 0 && q) return link + searchEmptyHTML("", "No notes match “" + q + "”", "Search looks at note text, titles and tags.", "notes-search-reset");
   if (list.length === 0 && isFilteringNotes()) return link + '<p class="dim" style="text-align:center;padding:24px 0;">Nothing matches that yet.</p>';
   return link + list.map(noteCardHTML).join("");
 }
-/* The tag whose page leads the results: a search that names a tag
-   exactly, or else the one tag picked in the chip row. */
-function notesLinkTag() {
+/* The tags whose pages lead the results: every tag the search
+   matches (up to three), or else the one tag picked in the chip row. */
+function notesLinkTags() {
   var q = state.notesSearch.trim();
   if (q) {
-    var found = null;
-    usedTags().concat(tagVocabEntries().map(function (e) { return e.label; })).forEach(function (t) { if (!found && sameTag(t, q)) found = t; });
-    return found;
+    var ql = q.toLowerCase().replace(/\s+/g, " ");
+    if (ql.length < 2) return [];
+    /* Exact name, then names that start with the query, then names
+       with a word that starts with it; a match mid-word only counts
+       when nothing better turns up. Shorter names first within a rank. */
+    function rank(t) {
+      var n = String(t).toLowerCase().replace(/\s+/g, " ");
+      if (sameTag(t, q)) return 0;
+      if (n.indexOf(ql) === 0) return 1;
+      if ((" " + n.replace(/[^a-z0-9]+/g, " ")).indexOf(" " + ql) >= 0) return 2;
+      return n.indexOf(ql) >= 0 ? 3 : -1;
+    }
+    var hits = [];
+    usedTags().concat(tagVocabEntries().map(function (e) { return e.label; })).forEach(function (t) {
+      var r = rank(t);
+      if (r < 0 || hits.some(function (h) { return sameTag(h.t, t); })) return;
+      hits.push({ t: t, r: r });
+    });
+    hits.sort(function (a, b) { return a.r - b.r || String(a.t).length - String(b.t).length; });
+    if (hits.length && hits[0].r < 3) hits = hits.filter(function (h) { return h.r < 3; });
+    return hits.slice(0, 3).map(function (h) { return h.t; });
   }
-  return state.notesTagFilters.length === 1 ? state.notesTagFilters[0] : null;
+  return state.notesTagFilters.length === 1 ? [state.notesTagFilters[0]] : [];
 }
 function tagLinkCardHTML(name) {
   var t = tagPageTarget(name);
@@ -13266,6 +13437,7 @@ function tagPageHTML(tp) {
       h += '<button type="button" role="menuitem" data-tagpg-act="clear"' + (cat.items.length ? "" : " disabled") + ">" + icon("eraser", 16) + " Clear</button>";
     } else {
       h += '<button type="button" role="menuitem" data-tagpg-act="move">' + icon("move", 16) + " Move</button>";
+      h += '<button type="button" role="menuitem" data-tagpg-act="merge">' + icon("merge", 16) + " Merge</button>";
     }
     h += '<button type="button" role="menuitem" data-tagpg-act="delete">' + icon("trash", 16) + " Delete</button>";
     h += "</div>";
@@ -13274,7 +13446,20 @@ function tagPageHTML(tp) {
   h += '<h2 class="tagpg-title">' + esc(tp.name) + "</h2>";
   h += '<p class="t-text-m dim tagpg-meta">' + esc(meta.join(" · ")) + "</p>";
   var head = h;
-  h = '<div class="tagpg-body">';
+  var threaded = d.more.length;
+  d.threads.forEach(function (t) { threaded += t.notes.length; });
+  var jumps = [];
+  d.boxes.forEach(function (b) { jumps.push([b.def.id, b.def.name]); });
+  if (threaded) jumps.push(["notes", "Notes"]);
+  if (d.solo.length) jumps.push(["solo", "Solo notes"]);
+  if (d.listLabs.length) jumps.push(["labs", "Labs"]);
+  h = "";
+  if (jumps.length > 1) {
+    h += '<nav class="tagpg-jumps" aria-label="Jump to a section">';
+    jumps.forEach(function (j) { h += '<button type="button" class="minchip lf-chip" data-tagpg-jump="' + j[0] + '">' + j[1] + "</button>"; });
+    h += "</nav>";
+  }
+  h += '<div class="tagpg-body">';
   h += '<div class="tagpg-stats">';
   /* Older backups kept session counts but no dates, so a page with
      runs and no date shows the count instead of a blank. */
@@ -13283,18 +13468,6 @@ function tagPageHTML(tp) {
     h += '<div class="tagpg-stat"><span class="t-title">' + esc(String(s[0])) + '</span><span class="t-label-s dim">' + s[1] + "</span></div>";
   });
   h += "</div>";
-  var threaded = d.more.length;
-  d.threads.forEach(function (t) { threaded += t.notes.length; });
-  var jumps = [];
-  d.boxes.forEach(function (b) { jumps.push([b.def.id, b.def.name]); });
-  if (threaded) jumps.push(["notes", "Notes"]);
-  if (d.solo.length) jumps.push(["solo", "Solo notes"]);
-  if (d.listLabs.length) jumps.push(["labs", "Labs"]);
-  if (jumps.length > 1) {
-    h += '<nav class="tagpg-jumps" aria-label="Jump to a section">';
-    jumps.forEach(function (j) { h += '<button type="button" class="minchip lf-chip" data-tagpg-jump="' + j[0] + '">' + j[1] + "</button>"; });
-    h += "</nav>";
-  }
   h += '<div class="tagpg-sections">';
   if (!d.notes.length && !d.labs.length) {
     h += '<p class="t-body-l dim" style="margin:0;">Nothing carries “' + esc(tp.name) + '” yet. Tag a note with it, or use it in a lab, and it lands here.</p>';
@@ -13380,7 +13553,8 @@ function renderTagPage(el) {
       else if (act === "move") {
         moveState = { from: info.isUncat ? null : info.owner, item: info.item, newOpen: false, sel: null };
         openMoveModal();
-      } else if (act === "delete") confirmDeleteCatItem(info);
+      } else if (act === "merge") openMergeModal(info);
+      else if (act === "delete") confirmDeleteCatItem(info);
     });
   });
   /* The inline more / less sits inside the note's button, so a tap
@@ -13406,7 +13580,8 @@ function renderTagPage(el) {
       var sec = document.getElementById("tagpg-sec-" + b.getAttribute("data-tagpg-jump"));
       var sc = viewScroller(el);
       if (!sec || !sc) return;
-      var top = sc.scrollTop + sec.getBoundingClientRect().top - sc.getBoundingClientRect().top - 16;
+      var bar = el.querySelector(".tagpg-jumps");
+      var top = sc.scrollTop + sec.getBoundingClientRect().top - sc.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0) - 16;
       sc.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     });
   });
@@ -13515,28 +13690,28 @@ function renderCategoriesScreen() {
     b.addEventListener("click", function () { catSel = null; renderCategoriesScreen(); });
   });
   wireCategoryHeadMenus(el);
-  el.querySelectorAll("[data-cat-del]").forEach(function (b) {
-    b.addEventListener("click", function () { confirmDeleteCatItem(parseCatKey(b.getAttribute("data-cat-del"))); });
-  });
-  el.querySelectorAll("[data-cat-move]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var info = parseCatKey(b.getAttribute("data-cat-move"));
-      moveState = { from: info.isUncat ? null : info.owner, item: info.item, newOpen: false, sel: null };
-      openMoveModal();
+  /* An item menu action closes the menu before its sheet or page
+     opens, so the menu never hangs over what it opened. */
+  function onItemPick(attr, fn) {
+    el.querySelectorAll("[" + attr + "]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var info = parseCatKey(b.getAttribute(attr));
+        catSel = null;
+        renderCategoriesScreen();
+        fn(info);
+      });
     });
+  }
+  onItemPick("data-cat-del", confirmDeleteCatItem);
+  onItemPick("data-cat-move", function (info) {
+    moveState = { from: info.isUncat ? null : info.owner, item: info.item, newOpen: false, sel: null };
+    openMoveModal();
   });
-  el.querySelectorAll("[data-cat-edit]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var info = parseCatKey(b.getAttribute("data-cat-edit"));
-      openRenameModal(info);
-    });
-  });
-  el.querySelectorAll("[data-cat-tagpg]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var info = parseCatKey(b.getAttribute("data-cat-tagpg"));
-      catSearch = "";
-      openTagPage(info.item, info.owner, info.isUncat ? "tag" : "item");
-    });
+  onItemPick("data-cat-edit", openRenameModal);
+  onItemPick("data-cat-merge", openMergeModal);
+  onItemPick("data-cat-tagpg", function (info) {
+    catSearch = "";
+    openTagPage(info.item, info.owner, info.isUncat ? "tag" : "item");
   });
 }
 /* One item on the Categories screen: a tappable box; tapping it
@@ -13805,6 +13980,7 @@ function catItemChipHTML(owner, item, isUncat, hl) {
     h += '<button type="button" role="menuitem" data-cat-tagpg="' + esc(key) + '">' + icon("note", 16) + " View tag page</button>";
     h += '<button type="button" role="menuitem" data-cat-edit="' + esc(key) + '">' + icon("pencil", 16) + " Rename</button>";
     h += '<button type="button" role="menuitem" data-cat-move="' + esc(key) + '">' + icon("move", 16) + " Move</button>";
+    h += '<button type="button" role="menuitem" data-cat-merge="' + esc(key) + '">' + icon("merge", 16) + " Merge</button>";
     h += '<button type="button" role="menuitem" data-cat-del="' + esc(key) + '">' + icon("trash", 16) + " Delete</button>";
     h += "</span>";
   }
@@ -14016,6 +14192,127 @@ function openRenameModal(info) {
     var i2 = document.getElementById("rename-input");
     if (i2) { i2.focus(); try { i2.setSelectionRange(i2.value.length, i2.value.length); } catch (e) {} }
   }, 30);
+}
+/* Merge folds one tag into another that already exists: every note
+   carrying it carries the kept tag instead (once), labs and drills
+   saved in this browser that hold it as an item hold the kept tag
+   under the kept tag's category, and the merged tag leaves its
+   category. The same name under another category is a valid target,
+   so a tag filed twice can be folded into one home. */
+function mergeTag(info, target) {
+  var lower = info.item.toLowerCase();
+  var fromCat = info.isUncat ? "" : info.owner;
+  var next = target.item;
+  var tagsChanged = false;
+  Object.keys(state.noteTags).forEach(function (k) {
+    var tags = state.noteTags[k] || [];
+    if (!tags.some(function (t) { return t.toLowerCase() === lower; })) return;
+    var out = [];
+    tags.forEach(function (t) {
+      var v = t.toLowerCase() === lower ? next : t;
+      if (!out.some(function (o) { return sameTag(o, v); })) out.push(v);
+    });
+    state.noteTags[k] = out;
+    tagsChanged = true;
+  });
+  if (tagsChanged) storeSet(LS_NOTETAGS, state.noteTags);
+  function retarget(list) {
+    var changed = false;
+    list.forEach(function (l) {
+      (l.pairs || []).forEach(function (p) {
+        if ((p.category || "") === fromCat && p.item && p.item.toLowerCase() === lower) { p.item = next; p.category = target.owner; changed = true; }
+      });
+    });
+    return changed;
+  }
+  if (retarget(state.localLabs)) storeSet(LS_LABS, state.localLabs);
+  if (retarget(state.drills)) storeSet(LS_DRILLS, state.drills);
+  if (fromCat) removeCategoryItem(fromCat, info.item);
+  if (tagPage && tagPage.kind !== "cat" && sameTag(tagPage.name, info.item)) {
+    tagPage.name = next;
+    tagPage.owner = target.owner;
+    tagPage.kind = target.owner ? "item" : "tag";
+  }
+}
+var mergeState = null;
+function closeMergeModal() {
+  var root = document.getElementById("modal-root");
+  if (root) { root.hidden = true; root.innerHTML = ""; root.onclick = null; }
+  mergeState = null;
+}
+/* Every tag the merge can fold into, grouped by category with
+   Uncategorized last — all but the tag being merged itself. */
+function mergeTargets(info) {
+  var fromCat = info.isUncat ? "" : info.owner;
+  var groups = catalogAll().map(function (c) { return { name: c.name, items: c.items.slice() }; });
+  groups.push({ name: "", items: uncategorizedTags() });
+  groups.forEach(function (g) {
+    g.items = g.items.filter(function (it) { return !(g.name === fromCat && sameTag(it, info.item)); });
+  });
+  return groups.filter(function (g) { return g.items.length; });
+}
+function openMergeModal(info) {
+  mergeState = { info: info, sel: null, q: "" };
+  var root = document.getElementById("modal-root");
+  var h = '<div class="modal-card" role="dialog" aria-modal="true" aria-label="Merge ' + esc(info.item) + ' into another tag">';
+  h += '<div class="modal-scroll">';
+  h += '<p class="fd modal-title">Merge “' + esc(info.item) + '”</p>';
+  h += '<p class="modal-body">Pick the tag to keep. Every note and saved lab tagged “' + esc(info.item) + '” takes that tag instead, and “' + esc(info.item) + '” goes away.</p>';
+  h += '<div class="search-wrap mt2"><span class="search-ic">' + icon("search", 20) + '</span>';
+  h += '<input class="search-input" id="merge-search" aria-label="Search tags" placeholder="Search tags…" autocomplete="off" /></div>';
+  h += '<div id="merge-list"></div>';
+  h += "</div>";
+  h += '<div class="modal-actions move-actions"><button type="button" class="btn-lg btn-lg-ghost" id="merge-cancel">Cancel</button>';
+  h += '<button type="button" class="btn-lg btn-lg-volt" id="merge-confirm" disabled>' + icon("merge", 20) + " Merge</button></div>";
+  h += "</div>";
+  root.innerHTML = h;
+  root.hidden = false;
+  root.onclick = function (e) { if (e.target === root) closeMergeModal(); };
+  document.getElementById("merge-cancel").addEventListener("click", closeMergeModal);
+  document.getElementById("merge-search").addEventListener("input", function (e) {
+    mergeState.q = e.target.value;
+    renderMergeList();
+  });
+  document.getElementById("merge-confirm").addEventListener("click", function () {
+    if (!mergeState || !mergeState.sel) return;
+    var from = mergeState.info;
+    var to = mergeState.sel;
+    mergeTag(from, to);
+    closeMergeModal();
+    catSel = null;
+    refreshPickers();
+    renderCategoriesScreen();
+    renderNotes();
+    renderLabsList();
+    showToast("Merged “" + from.item + "” into “" + to.item + "”" + (to.owner ? " in " + to.owner : "") + ".");
+  });
+  renderMergeList();
+}
+function renderMergeList() {
+  var box = document.getElementById("merge-list");
+  if (!box || !mergeState) return;
+  var q = mergeState.q.trim().toLowerCase();
+  var sel = mergeState.sel;
+  var h = "";
+  mergeTargets(mergeState.info).forEach(function (g) {
+    var items = q ? g.items.filter(function (it) { return it.toLowerCase().indexOf(q) !== -1; }) : g.items;
+    if (!items.length) return;
+    h += '<p class="t-label-s dim merge-group">' + esc(g.name || "Uncategorized") + "</p>";
+    h += '<div class="move-list merge-chips" role="group" aria-label="' + esc(g.name || "Uncategorized") + '">';
+    items.forEach(function (it) {
+      var on = !!sel && sel.owner === g.name && sel.item === it;
+      h += '<button type="button" class="btn' + (on ? " move-sel" : "") + '" data-merge-owner="' + esc(g.name) + '" data-merge-item="' + esc(it) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(it) + "</button>";
+    });
+    h += "</div>";
+  });
+  box.innerHTML = h || '<p class="dim base merge-group">No tags match “' + esc(mergeState.q.trim()) + "”.</p>";
+  box.querySelectorAll("[data-merge-item]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      mergeState.sel = { owner: b.getAttribute("data-merge-owner"), item: b.getAttribute("data-merge-item") };
+      document.getElementById("merge-confirm").disabled = false;
+      renderMergeList();
+    });
+  });
 }
 
 /* ------------------------- catalog defaults ------------------------- */
@@ -15550,7 +15847,7 @@ var conductorAnim = (function () {
      true and sometimes a rectangle of random dimensions, the
      triangle leans and stretches, the polygon rolls a fresh
      figure of 3 to 10 points (a rhombus, an octagon, and so
-     on), and the letter and number glyphs are fresh each turn,
+     on; irregular only up to five sides), and the letter and number glyphs are fresh each turn,
      as the letter always was. */
   const NUMBER_DIGITS = "0123456789";
   let shifterNumberChar = "7";
@@ -15587,12 +15884,31 @@ var conductorAnim = (function () {
     }
     if (shape === "polygon") {
       const n = 3 + Math.floor(Math.random() * 8);
+      const step = (Math.PI * 2) / n;
       const verts = [];
+      /* Up to five sides the figure may be irregular; from six up
+         it keeps a mirror symmetry about the vertical axis: evenly
+         spaced corners, either one radius or (even counts) two
+         alternating radii, sometimes stretched along one axis. */
+      if (n <= 5) {
+        for (let i = 0; i < n; i++) {
+          const a = -Math.PI / 2 + step * i + (Math.random() * 2 - 1) * step * 0.22;
+          const r = 0.78 + Math.random() * 0.27;
+          verts.push([r * Math.cos(a), r * Math.sin(a)]);
+        }
+        return sampleClosedPolyline(verts);
+      }
+      const r1 = 0.95;
+      const r2 = n % 2 === 0 && Math.random() < 0.4 ? r1 * (0.62 + Math.random() * 0.25) : r1;
+      let sx = 1, sy = 1;
+      if (Math.random() < 0.35) {
+        if (Math.random() < 0.5) sx = 0.72 + Math.random() * 0.2;
+        else sy = 0.72 + Math.random() * 0.2;
+      }
       for (let i = 0; i < n; i++) {
-        const step = (Math.PI * 2) / n;
-        const a = -Math.PI / 2 + step * i + (Math.random() * 2 - 1) * step * 0.22;
-        const r = 0.78 + Math.random() * 0.27;
-        verts.push([r * Math.cos(a), r * Math.sin(a)]);
+        const a = -Math.PI / 2 + step * i;
+        const r = i % 2 === 0 ? r1 : r2;
+        verts.push([sx * r * Math.cos(a), sy * r * Math.sin(a)]);
       }
       return sampleClosedPolyline(verts);
     }
@@ -16423,6 +16739,7 @@ var conductorAnim = (function () {
     setShifterTransition: function (v) { shifter.morphDur = Math.max(0.6, Math.min(3, v)); },
     setShifterHold: function (v) { shifter.holdDur = Math.max(0, Math.min(15, v)); },
     setShifterSize: function (v) { shifter.size = Math.max(0.6, Math.min(1.5, v)); },
+    shifterSize: function () { return shifter.size; },
     setShifterSway: function (v) { shifter.swayDeg = Math.max(0, Math.min(30, v)); },
     setShifterRotate: function (v) { shifter.rotate = Math.max(0, Math.min(2, v)); },
     /* The Motion toggles (batch .73): on restores the default
@@ -17078,6 +17395,14 @@ var bloomAnim = (function () {
     var halfW = ctx2d.measureText(word).width * S.size / 2;
     var halfH = baseSize * S.size * 0.62;
     var zone = safeRect();
+    /* A long word at a big size can be wider than the stage; it
+       shrinks to fit rather than running off the edges. */
+    var fit = Math.min(1, (zone.width / 2 - 16) / halfW, (zone.height / 2 - 16) / halfH);
+    if (fit > 0 && fit < 1) {
+      baseSize *= fit;
+      halfW *= fit;
+      halfH *= fit;
+    }
     var marginX = Math.min(halfW + 12, zone.width * 0.44);
     var marginY = Math.min(halfH + 14, zone.height * 0.4);
     /* Words never overlap coming in: a new bloom's box (its size at
@@ -18529,7 +18854,7 @@ function switchTab(tab) {
   /* Batch .74: a builder modal homed on this tab, left open on
      its Conductor path, resumes its preview on return (the stop
      above fired when she left). */
-  if (state.builderOpen && state.source === "conductor" && OVERLAY_HOME["lab-modal"] === tab) builderCondFx.start();
+  if (state.builderOpen && (state.source === "conductor" || builderLoadConductor()) && OVERLAY_HOME["lab-modal"] === tab) builderCondFx.start();
   /* One central rule: every screen change lands at the top. */
   var activeView = viewScroller(document.getElementById("view-" + tab));
   if (activeView) activeView.scrollTop = 0;
