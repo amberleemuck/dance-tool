@@ -34,6 +34,7 @@
         /* Soft Glitch: pink is the queue / delete colour; ink is the
            text on every filled colour (yellow, pink, teal, gradients). */
         --queue: #ff59ad;
+        --prompt-marker: #4a4752;
         --run: #b8a6f0;
         --ink: #1c1b20;
         --field-border: #7b7588;
@@ -65,21 +66,14 @@
            the clamped number as an inline property, in every
            display mode, on load / pageshow / resize. */
         --inset-b: 0px;
-        /* Viewport gap: in the Home Screen app, iOS can end the
-           layout viewport above the screen's real bottom edge (by
-           the status-bar height), so a fixed bottom:0 bar floats
-           that far up. measureBottomInset writes the measured gap
-           here; everything pinned to the bottom drops by it. 0px
-           wherever the viewport reaches the screen's bottom. */
-        --vp-gap: 0px;
         /* The tab bar's total height: 40px of content (2px inner top
            padding + 38px button: 4px pad, 18px icon, 2px gap, label,
            2px pad) plus the home-indicator inset. One variable, used
            everywhere something has to sit exactly above the bar.
            --tabbar-space is the room the app reserves at the bottom
-           of the layout viewport: the bar, less any viewport gap. */
+           of the layout viewport for it. */
         --tabbar-h: calc(40px + var(--inset-b));
-        --tabbar-space: calc(var(--tabbar-h) - var(--vp-gap));
+        --tabbar-space: var(--tabbar-h);
       }
       * { box-sizing: border-box; }
       html, body { height: 100%; }
@@ -172,9 +166,8 @@
          slides under it. Its one script assist is
          measureBottomInset, which measures the bottom inset in
          script and writes it clamped — CSS no longer reads env()
-         for the bottom inset at all — and the viewport gap. See
-         --inset-b / --vp-gap at :root. */
-      #tabbar { position: fixed; left: 0; right: 0; bottom: calc(0px - var(--vp-gap)); z-index: 40; height: var(--tabbar-h); border-top: 1px solid var(--border); background: rgba(28, 27, 32, 0.97); }
+         for the bottom inset at all. See --inset-b at :root. */
+      #tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; height: var(--tabbar-h); border-top: 1px solid var(--border); background: rgba(28, 27, 32, 0.97); }
       #tabbar .inner { display: grid; grid-template-columns: repeat(4, 1fr); height: 100%; max-width: 768px; margin: 0 auto; padding: 2px 8px var(--inset-b); }
       #tabbar button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 2px; border-radius: 8px; color: var(--dim); }
       #tabbar button svg.ic { width: 18px; height: 18px; }
@@ -1886,6 +1879,27 @@
       .done-title { margin: 0; }
       .done-summary { margin: 6px 0 0; }
       .done-label { color: var(--dim2); }
+      .tag-link-card { display: flex; width: 100%; align-items: center; gap: 12px; text-align: left; color: inherit; font: inherit; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 8px; transition: transform 90ms ease-out; }
+      .tag-link-card:active { transform: scale(0.98); }
+      @media (prefers-reduced-motion: reduce) { .tag-link-card { transition: none; } .tag-link-card:active { transform: none; } }
+      .tag-link-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+      .tag-link-name { font-family: var(--font-body); font-size: 16px; font-weight: 500; line-height: 1.25; color: var(--text); overflow-wrap: break-word; }
+      .tag-link-meta { font-family: var(--font-body); font-size: 12px; line-height: 1.25; color: var(--dim); }
+      .tag-label-link, .lab-tag-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+      .lab-tag-link { font-weight: 500; color: var(--tag); }
+      .info-tags { gap: 6px; margin-top: 10px; }
+      .note-lines > span:not(.tagpg-li) { display: block; }
+      /* The notes list gives up height first, so Done and Add note stay on screen. */
+      .modal-card > .info-notes { flex: 0 1 auto; min-height: 96px; }
+      .export-menu.menu-up { top: auto; bottom: calc(100% + 8px); }
+      body.menu-open .fan-main { opacity: 0; pointer-events: none; }
+      .modal-card textarea.note-body-input { max-height: 40vh; overflow-y: auto; }
+      #session textarea.note-body-input { max-height: 30vh; overflow-y: auto; }
+      .tagchip .xbtn { position: relative; }
+      .tagchip .xbtn::after { content: ""; position: absolute; inset: -8px; }
+      .toast-action { flex: none; height: 24px; padding: 0 8px; border: 0; background: none; color: var(--volt); font: inherit; text-transform: uppercase; }
+      .toast-action[hidden] { display: none; }
+      .note-title-read.is-empty { height: 32px; line-height: 32px; font-size: 14px; font-weight: 500; }
       #s-log-note { height: 90px; background: var(--surface); }
       .log-row { border-color: var(--stroke-subtle); border-radius: var(--radius-inset); }
       /* Chips: tag and category chips are filled, no border. */
@@ -1940,6 +1954,7 @@
       .t-clock, .session-clock { font-family: var(--font-display); font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: 0; text-transform: none; }
       @media (max-height: 660px) { .plain-clock { font-size: 64px; } }
       .t-hero, .session-item, .break-big, .plain-break-big, .plain-finished, .done-title { font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1.15; letter-spacing: 0; text-transform: none; }
+      .t-tag-title, .tagpg-title { font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1.15; letter-spacing: 0; text-transform: uppercase; }
       @media (min-width: 700px) { .session-item { font-size: 64px; line-height: 1; } }
       .t-title, .modal-title, .labs-switch-btn, .builder-head-tabs button, .party-caption h2, .party-sheet-head h2 { font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: 0; text-transform: uppercase; }
       /* Categories search results (Figma "Top search · per page"). */
@@ -1952,7 +1967,7 @@
       .tagpg { padding-bottom: 32px; }
       .tagpg p { margin: 0; }
       .btn.tagpg-back { background: transparent; border-color: transparent; padding: 0 14px; }
-      .tagpg-title { margin: 20px 0 0; font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1.15; text-transform: uppercase; color: var(--tag); overflow-wrap: break-word; }
+      .tagpg-title { margin: 20px 0 0; color: var(--tag); overflow-wrap: break-word; }
       .tagpg-meta { margin-top: 6px; }
       .tagpg-body { display: grid; gap: 16px; padding-top: 24px; }
       .tagpg-stats { display: flex; gap: 8px; }
@@ -1964,9 +1979,24 @@
       .tagpg-volt { color: var(--volt); }
       .tagpg-tag { color: var(--tag); }
       .tagpg-notes { display: grid; gap: 16px; flex: 1; min-width: 0; }
-      .tagpg-note { display: grid; width: 100%; padding: 0; border: none; background: none; color: var(--text); text-align: left; cursor: pointer; }
-      .tagpg-note-title { padding-top: 4px; font-family: var(--font-body); font-size: 12px; font-weight: 400; line-height: 1.5; }
-      .tagpg-note-body { font-family: var(--font-body); font-size: 16px; font-weight: 400; line-height: 1.5; white-space: pre-wrap; overflow-wrap: break-word; }
+      .tagpg-note { display: grid; gap: 6px; min-width: 0; }
+      .tagpg-note + .tagpg-note::before { content: ""; width: 16px; height: 1px; margin-bottom: 10px; background: var(--border); }
+      .tagpg-note-open { display: grid; width: 100%; padding: 0; border: none; background: none; color: var(--text); text-align: left; cursor: pointer; }
+      .tagpg-note-title { padding-top: 4px; }
+      .tagpg-note-body { display: grid; overflow-wrap: break-word; }
+      .tagpg-li { display: flex; gap: 8px; }
+      .tagpg-li-mark { flex: none; min-width: 10px; color: var(--dim); }
+      .tagpg-gap { height: 0.5em; }
+      .tagpg-more { color: var(--dim); white-space: nowrap; cursor: pointer; }
+      .tagpg-note-foot { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+      .tagpg-note-tags { flex: 1; min-width: 0; }
+      .tagpg-note-foot .iconbtn { margin: -4px -6px -4px 0; }
+      .tagpg-note-queue { color: var(--queue); }
+      .tagpg-prompt-label { flex: none; color: var(--prompt-marker); }
+      .tagpg-jumps { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 16px; }
+      .tagpg-jumps .minchip { border: 0; }
+      #labs-export-btn { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+      #labs-export-btn > svg.ic { width: 24px; height: 24px; }
       .tagpg-group { display: grid; gap: 24px; }
       .tagpg-thread { display: grid; gap: 10px; }
       .tagpg-head { display: flex; align-items: center; gap: 8px; }
@@ -1987,11 +2017,11 @@
       .t-button-m, .btn, .btn-s, .btn.btn-s, .btn-volt, .btn-ghost, .btn-back, .modal-actions .btn, .export-menu button, .queue-add-slot, .party-filebtn { font-family: var(--font-ui); font-size: 12px; font-weight: 800; line-height: normal; letter-spacing: 0.015em; text-transform: uppercase; }
       .t-text-m, .seg, #timer-footer .seg, .conductor-switch button, .mode-switch button, .party-speedseg button, .tabs button, #toast .pill { font-family: var(--font-ui); font-size: 12px; font-weight: 700; line-height: normal; letter-spacing: 0; text-transform: none; }
       .t-label-s, .flabel, .ctl-label, .stage-field-label, .kicker, .cond-kind, .tag-drop .hint, #tabbar button, .queue-kind, .note-prompt-tag, .note-pager-count, .lab-notes-head, .done-label, .party-caption .party-era, .party-sheet .party-era, .party-row dt { font-family: var(--font-ui); font-size: 11px; font-weight: 700; line-height: normal; letter-spacing: 0.06em; text-transform: uppercase; }
-      .t-body-l, .field, .tag-input, .search-input, .tag-drop button, .move-list .btn, .note-pre, .note-pre-plain, .note-body-input { font-family: var(--font-body); font-size: 16px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
+      .t-body-l, .field, .tag-input, .search-input, .tag-drop button, .move-list .btn, .note-pre, .note-pre-plain, .note-body-input, .tagpg-note-body { font-family: var(--font-body); font-size: 16px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
       .field, .tag-input, .search-input { line-height: normal; }
       .t-body, body, .base, .modal-body, .bloom-preview, .cond-summary, .today-hint, .note-excerpt, .midnote-text, .done-note-line, .info-rows, .info-note-body, .info-notes-empty, .ghost-1 { font-family: var(--font-body); font-size: 14px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
       .t-body-medium, .log-row .t, .lab-note-line .t, .lab-note-box .t, .prompt-check-label, .load-summary, .ctl-stepper .ctl-val, .info-row > span:last-child, #notes-fan .fan-opt, .btn[data-labnote], .party-select-wrap select { font-family: var(--font-body); font-size: 14px; font-weight: 500; line-height: 1.5; letter-spacing: 0; text-transform: none; }
-      .t-small, .small, .sm2, .dim.small, .lab-note-box .g, .def-item, .run-desc, .log-row .m, .today-total, .sess-total, .info-note-date, .party-clip-status, .party-row dd small, .party-missing, .ghost-2 { font-family: var(--font-body); font-size: 12px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
+      .t-small, .small, .sm2, .dim.small, .lab-note-box .g, .def-item, .run-desc, .log-row .m, .today-total, .sess-total, .info-note-date, .party-clip-status, .party-row dd small, .party-missing, .ghost-2, .tagpg-note-title { font-family: var(--font-body); font-size: 12px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
       .t-small-medium, .minchip, .tagchip, .suggchip, .pairchip, .cat-item-box, .chip-s, .chip-m, .jumpchip, .run-badge, .session-elapsed, .lab-name-line, .ctl-val { font-family: var(--font-body); font-size: 12px; font-weight: 500; line-height: 1.5; letter-spacing: 0; text-transform: none; }
 
       /* ================= Figma spec pass (Dec 8) =================
@@ -2292,7 +2322,7 @@
          #modal-root) opens over it, as it does over the stage. -->
     <div id="conductor-edit-modal" role="dialog" aria-modal="true" aria-label="Edit Conductor lab" hidden></div>
 
-    <div id="toast" hidden><div class="pill"><p class="toast-msg" role="status"></p><button type="button" class="toast-x" id="toast-dismiss" aria-label="Dismiss"></button></div></div>
+    <div id="toast" hidden><div class="pill"><p class="toast-msg" role="status"></p><button type="button" class="toast-action" id="toast-action" hidden></button><button type="button" class="toast-x" id="toast-dismiss" aria-label="Dismiss"></button></div></div>
     <div id="modal-root" hidden></div>
     <div id="defaults-view" class="overlay" role="dialog" aria-modal="true" hidden></div>
 
@@ -2347,7 +2377,7 @@ var FALLBACK_BAKED = {
    the old document — the build that kept an inflated safe-area inset
    as empty space under the tab bar, for one) and init() reloads once
    to pick up the fresh document. */
-var BUILD_ID = "2026-12-09.87";
+var BUILD_ID = "2026-12-09.90";
 
 /* ---------------- bottom inset + host clearance (batches .57–.58) ----------------
    What was measured, and why this replaces the old defences: her
@@ -2375,9 +2405,12 @@ var BUILD_ID = "2026-12-09.87";
    padding is exactly its offsetHeight), clamps the reading to
    the true 0–34px range, and always writes the clamped value as
    an inline property on the root, which outranks the stylesheet.
-   It also measures the viewport gap (see --vp-gap at :root):
-   in the Home Screen app, how far the layout viewport's bottom
-   sits above the screen's bottom edge. */
+   It also measures the viewport gap: in the Home Screen app, iOS
+   can end the layout viewport above the screen's bottom edge (by
+   the status-bar height) and clips fixed elements at that edge, so
+   the bar can't be moved down into the strip below — that strip
+   shows the page background, which is the bar's colour. With a gap
+   the home indicator sits in that strip, so the bar drops its inset. */
 function measureBottomInset() {
   try {
     var root = document.documentElement;
@@ -2388,12 +2421,12 @@ function measureBottomInset() {
     var reported = probe.offsetHeight;
     if (probe.parentNode) probe.parentNode.removeChild(probe);
     var clamped = Math.max(0, Math.min(34, Math.round(reported || 0)));
-    root.style.setProperty("--inset-b", clamped + "px");
     var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
     var portrait = window.innerHeight > window.innerWidth;
     var screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
     var gap = standalone ? Math.round(screenH - window.innerHeight) : 0;
-    root.style.setProperty("--vp-gap", (gap >= 20 && gap <= 80 ? gap : 0) + "px");
+    var short = gap >= 20 && gap <= 80;
+    root.style.setProperty("--inset-b", (short ? 0 : clamped) + "px");
   } catch (e) { /* CSS fallback is 0px — the bar sits flush, never high */ }
 }
 measureBottomInset();
@@ -3895,11 +3928,17 @@ function sessionEntryLineText(entry) {
 /* A saved session names itself from its labs: every lab's name
    joined, or — when that runs long — the first lab plus a count. */
 function sessionAutoName(labs) {
-  var names = (labs || []).map(function (e) { return sessionEntryDisplayName(e); });
+  var names = (labs || []).map(function (e) { return sessionEntryLineText(e); });
   if (!names.length) return "Session";
   var joined = names.join(" · ");
   if (joined.length <= 80) return joined;
-  return names[0] + " + " + (names.length - 1) + " more";
+  return cutAtWord(names[0], 40) + " + " + (names.length - 1) + " more";
+}
+function cutAtWord(text, max) {
+  var s = String(text).replace(/\s+/g, " ").trim();
+  if (s.length <= max) return s;
+  var cut = s.slice(0, max + 1).replace(/\s+\S*$/, "") || s.slice(0, max);
+  return cut.replace(/[\s.,;:!?·–—\/-]+$/, "") + "…";
 }
 /* One saved-session entry's run, as the card line shows it: the
    mode and its time ("Freeform · 5 min", "In turn · 30s each",
@@ -4505,19 +4544,60 @@ document.addEventListener("visibilitychange", function () {
 /* One feedback language: confirmations are an ephemeral toast that
    dismisses itself; anything destructive asks first in this one modal. */
 var toastTimer = null;
-function showToast(message) {
+/* action, when given, is { label, run }: a button in the toast that
+   runs once and closes it. */
+function showToast(message, action) {
   var t = document.getElementById("toast");
   if (!t) return;
   var pill = t.querySelector(".pill");
   pill.querySelector(".toast-msg").textContent = message;
+  var act = document.getElementById("toast-action");
+  act.hidden = !action;
+  act.textContent = action ? action.label : "";
+  act.onclick = action ? function () { dismissToast(); action.run(); } : null;
   t.hidden = false;
   /* Restart the quick fade in/out for each new message. */
   pill.classList.remove("toast-anim");
   void pill.offsetWidth;
   pill.classList.add("toast-anim");
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { t.hidden = true; }, 3000);
+  toastTimer = setTimeout(function () { t.hidden = true; }, action ? 5000 : 3000);
 }
+/* Every render path builds its own menus and note boxes, so one
+   watcher fits them as they land: a dropdown with no room above the
+   tab bar opens upward, and a note box grows to fit its text. */
+function placeMenu(menu) {
+  if (!menu.offsetParent || menu.classList.contains("menu-placed")) return;
+  menu.classList.add("menu-placed");
+  var bar = document.getElementById("tabbar");
+  var floor = bar && !bar.hidden ? bar.getBoundingClientRect().top : window.innerHeight;
+  if (menu.getBoundingClientRect().bottom <= floor - 8) return;
+  menu.classList.add("menu-up");
+  if (menu.getBoundingClientRect().top < 8) menu.classList.remove("menu-up");
+}
+function growNoteBox(ta) {
+  if (!ta.offsetParent) return;
+  var sc = ta.parentElement;
+  while (sc && !(sc.scrollHeight > sc.clientHeight && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+  var keep = sc ? sc.scrollTop : 0;
+  ta.style.height = "";
+  var need = ta.scrollHeight + ta.offsetHeight - ta.clientHeight;
+  if (need > ta.offsetHeight) ta.style.height = need + "px";
+  if (sc) sc.scrollTop = keep;
+}
+function fitDynamicUI() {
+  document.querySelectorAll(".export-menu:not(.menu-placed)").forEach(placeMenu);
+  document.body.classList.toggle("menu-open", !!document.querySelector(".export-menu.menu-placed"));
+  document.querySelectorAll("textarea.note-body-input:not([data-grown])").forEach(function (ta) {
+    if (!ta.offsetParent) return;
+    ta.setAttribute("data-grown", "");
+    growNoteBox(ta);
+  });
+}
+new MutationObserver(fitDynamicUI).observe(document.body, { childList: true, subtree: true });
+document.addEventListener("input", function (e) {
+  if (e.target.matches && e.target.matches("textarea.note-body-input")) growNoteBox(e.target);
+});
 function dismissToast() {
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = null;
@@ -8215,6 +8295,21 @@ function openSessionNoteComposer() {
 }
 /* The Done screen's Notes added list: the notes written mid-session
    (in lab order) and then the ones added on the Done screen. */
+/* The tags of the labs that actually ran: each slot's item as it
+   rolled, a Prompt's note tags. */
+function sessionPracticedTags() {
+  var out = [];
+  function add(t) {
+    t = String(t || "").trim();
+    if (t && !out.some(function (o) { return sameTag(o, t); })) out.push(t);
+  }
+  session.labs.forEach(function (lab, i) {
+    if (!(session.labElapsed[i] > 0) || lab.conductor) return;
+    if (lab.noteKey) { (state.noteTags[lab.noteKey] || []).forEach(add); return; }
+    (lab.items && lab.items.length ? lab.items : lab.pairs || []).forEach(function (it) { add(it.item || it.category); });
+  });
+  return out;
+}
 function sessionNotesAdded() {
   var out = [];
   (session.midNotes || []).forEach(function (arr) { (arr || []).forEach(function (n) { out.push(String(n)); }); });
@@ -8503,7 +8598,14 @@ function renderSession() {
       h += '<div class="log-row"><span class="t">' + esc(lab.title || "Lab") + '</span><span class="m">' + esc(queueTimeModeLabel(lrun)) + esc(cyc) + '</span><span class="s">' + esc(fmtClock(session.labElapsed[i] || 0)) + "</span></div>";
     });
     h += "</div>";
-    h += '<div class="done-block" style="margin-top:48px;">';
+    var practiced = sessionPracticedTags();
+    if (practiced.length) {
+      h += '<div class="done-block" style="margin-top:24px;"><p class="stage-field-label done-label" style="margin:0;">Tags you practiced</p>';
+      h += '<div class="row wrap" role="group" aria-label="Tags you practiced" style="gap:6px;margin-top:8px;">';
+      practiced.forEach(function (t) { h += '<button type="button" class="tagchip" data-done-tag="' + esc(t) + '" aria-label="Open the tag page for ' + esc(t) + '">' + esc(t) + "</button>"; });
+      h += "</div></div>";
+    }
+    h += '<div class="done-block" style="margin-top:' + (practiced.length ? 24 : 48) + 'px;">';
     h += '<label class="stage-field-label done-label" for="s-log-note">Notes from this session (optional)</label>';
     h += '<textarea class="note-body-input" id="s-log-note" rows="3" placeholder="What clicked, what to revisit…" style="margin-top:8px;">' + esc(session.logDraft) + "</textarea>";
     h += '<div class="row mt2" style="justify-content:flex-end;"><button type="button" class="btn btn-volt" id="s-add-done-note">' + iconF("notePlus", 12) + ' Add note</button></div>';
@@ -8650,6 +8752,12 @@ function renderSession() {
     showToast("Note added, it's in Notes.");
   });
   /* Finish just closes; text still typed in the box is kept as a note. */
+  el.querySelectorAll("[data-done-tag]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (logNote) session.logDraft = logNote.value;
+      openTagPageFor(b.getAttribute("data-done-tag"), "Finished");
+    });
+  });
   var doneFinish = document.getElementById("s-done-finish");
   if (doneFinish) doneFinish.addEventListener("click", function () {
     var left = (logNote ? logNote.value : session.logDraft || "").trim();
@@ -8776,7 +8884,7 @@ function renderLabs() {
   h += '<button type="button" class="labs-switch-btn" id="labs-tab-sessions" aria-pressed="' + (state.labsTab === "sessions" ? "true" : "false") + '" aria-label="Show saved sessions">Sessions</button>';
   h += "</div>";
   h += '<div class="export-wrap" style="margin-bottom:4px;">';
-  h += '<button type="button" class="iconbtn" id="labs-export-btn" aria-expanded="' + (state.exportOpen ? "true" : "false") + '" aria-haspopup="menu" aria-label="Export, import or reset labs">' + iconF("download", 16) + "</button>";
+  h += '<button type="button" class="iconbtn" id="labs-export-btn" aria-expanded="' + (state.exportOpen ? "true" : "false") + '" aria-haspopup="menu" aria-label="Export, import or reset labs">' + iconF("download", 24) + "</button>";
   if (state.exportOpen) {
     h += '<button type="button" class="export-backdrop" id="labs-export-backdrop" aria-label="Close the export menu"></button>';
     h += '<div class="export-menu" role="menu" aria-label="Labs file options">';
@@ -9428,7 +9536,7 @@ function labsQuery() {
 }
 function labsMatching(items) {
   var q = labsQuery();
-  return q ? items.filter(function (it) { return it.text.toLowerCase().indexOf(q) !== -1; }) : items;
+  return q ? items.filter(function (it) { return hasAllWords(it.text, q); }) : items;
 }
 /* Volt highlight on live DOM text: unmarkText undoes an earlier
    pass, markText wraps each match of q in the text under root. */
@@ -9439,24 +9547,49 @@ function unmarkText(root) {
     p.normalize();
   });
 }
+/* Search reads what she types as separate words, in any order. */
+function searchWords(q) { return String(q || "").toLowerCase().split(/\s+/).filter(Boolean); }
+function hasAllWords(text, q) {
+  var t = String(text).toLowerCase();
+  return searchWords(q).every(function (w) { return t.indexOf(w) !== -1; });
+}
+function hasAnyWord(text, q) {
+  var t = String(text).toLowerCase();
+  return searchWords(q).some(function (w) { return t.indexOf(w) !== -1; });
+}
+/* Every place any search word appears in s, as merged [start, end]
+   ranges in order. */
+function searchHits(s, q) {
+  var lower = String(s).toLowerCase(), ranges = [];
+  searchWords(q).forEach(function (w) {
+    for (var i = lower.indexOf(w); i !== -1; i = lower.indexOf(w, i + w.length)) ranges.push([i, i + w.length]);
+  });
+  ranges.sort(function (a, b) { return a[0] - b[0]; });
+  var merged = [];
+  ranges.forEach(function (r) {
+    var last = merged[merged.length - 1];
+    if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+    else merged.push(r.slice());
+  });
+  return merged;
+}
 function markText(root, q) {
   if (!q) return;
   var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   var nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach(function (node) {
-    var s = node.nodeValue, lower = s.toLowerCase(), i = lower.indexOf(q);
-    if (i === -1) return;
+    var s = node.nodeValue, hits = searchHits(s, q);
+    if (!hits.length) return;
     var frag = document.createDocumentFragment(), at = 0;
-    while (i !== -1) {
-      if (i > at) frag.appendChild(document.createTextNode(s.slice(at, i)));
+    hits.forEach(function (r) {
+      if (r[0] > at) frag.appendChild(document.createTextNode(s.slice(at, r[0])));
       var m = document.createElement("mark");
       m.className = "hl";
-      m.textContent = s.slice(i, i + q.length);
+      m.textContent = s.slice(r[0], r[1]);
       frag.appendChild(m);
-      at = i + q.length;
-      i = lower.indexOf(q, at);
-    }
+      at = r[1];
+    });
     if (at < s.length) frag.appendChild(document.createTextNode(s.slice(at)));
     node.parentNode.replaceChild(frag, node);
   });
@@ -9682,7 +9815,7 @@ function renderLabsList() {
          draws from — there are no items to list, because it rolls
          them fresh every time it plays. */
       h += '<p class="kicker volt" style="margin:8px 0 0;">Wild card</p>';
-      h += '<p class="t-body" style="margin:6px 0 0;"><span style="font-weight:500;color:var(--tag);">' + esc(lab.wildCats.join(" · ")) + "</span></p>";
+      h += '<p class="t-body" style="margin:6px 0 0;"><span style="font-weight:500;color:var(--tag);">' + lab.wildCats.map(function (c) { return labTagLinkHTML(c, c); }).join(" · ") + "</span></p>";
       /* Batch .71: no explainer text on wild card cards — the
          kind line and the category set are the whole card. */
     } else {
@@ -9697,7 +9830,7 @@ function renderLabsList() {
       pairs.forEach(function (pr) {
         /* The lab's words read as tags — the same blue tags use
            everywhere else in the tool. */
-        h += '<p class="t-body" style="margin:0;"><span style="font-weight:500;color:var(--tag);">' + esc(pairLabel(pr)) + "</span></p>";
+        h += '<p class="t-body" style="margin:0;">' + labTagLinkHTML(pairLabel(pr), pr.item || pr.category) + "</p>";
       });
       h += "</div>";
     }
@@ -9717,6 +9850,9 @@ function renderLabsList() {
     h += "</div></article>";
     return h;
   }).join("") + condHosts;
+  el.querySelectorAll("[data-lab-tag]").forEach(function (b) {
+    b.addEventListener("click", function () { openTagPageFor(b.getAttribute("data-lab-tag"), "Labs"); });
+  });
   el.querySelectorAll("[data-lab-addnote]").forEach(function (b) {
     b.addEventListener("click", function () {
       var lab = findLab(b.getAttribute("data-lab-addnote"));
@@ -9882,6 +10018,21 @@ function confirmDeleteLab(lab) {
    modal also shows the note's text. Rides the shared sheet on
    #modal-root, like the rename and load-choice sheets.
    ===================================================================== */
+/* The tags a lab carries: a Prompt's note tags, a wild card's
+   categories, a Drill's items (a Random slot is its category). */
+function labTagNames(lab) {
+  if (isNoteLab(lab)) return (state.noteTags[lab.noteKey] || []).slice();
+  if (isWildLab(lab)) return lab.wildCats.slice();
+  var out = [];
+  pairsForLab(lab).forEach(function (pr) {
+    var t = pr.item || pr.category;
+    if (t && !out.some(function (o) { return sameTag(o, t); })) out.push(t);
+  });
+  return out;
+}
+function labTagLinkHTML(label, tag) {
+  return '<button type="button" class="lab-tag-link" data-lab-tag="' + esc(tag) + '" aria-label="Open the tag page for ' + esc(tag) + '">' + esc(label) + "</button>";
+}
 function closeLabInfoModal() {
   var root = document.getElementById("modal-root");
   if (root) { root.hidden = true; root.innerHTML = ""; root.onclick = null; }
@@ -9899,6 +10050,12 @@ function openLabInfoModal(lab) {
   h += '<div class="info-row"><span class="dim">Times sessioned</span><span>' + (st.count > 0 ? st.count : "Not yet") + "</span></div>";
   h += '<div class="info-row"><span class="dim">Total time sessioned</span><span>' + (st.count > 0 ? esc(fmtDuration(st.secs)) : "&mdash;") + "</span></div>";
   h += "</div>";
+  var tags = labTagNames(lab);
+  if (tags.length) {
+    h += '<p class="fd info-notes-head">Tags</p><div class="row wrap info-tags" role="group" aria-label="Tags on this lab">';
+    tags.forEach(function (t) { h += '<button type="button" class="tagchip" data-info-tag="' + esc(t) + '" aria-label="Open the tag page for ' + esc(t) + '">' + esc(t) + "</button>"; });
+    h += "</div>";
+  }
   /* Every note on this lab, in full, scrolling inside the modal. */
   h += '<p class="fd info-notes-head">Notes' + (noteKeys.length ? ' <span class="dim">' + noteKeys.length + "</span>" : "") + "</p>";
   if (noteKeys.length) {
@@ -9907,7 +10064,7 @@ function openLabInfoModal(lab) {
       var n = findUnifiedNote(key);
       if (!n) return;
       var when = n.userId ? noteDateLabel(n.userId) : "";
-      h += '<button type="button" class="info-note" data-info-note="' + esc(key) + '" aria-label="Open note: ' + esc(n.title) + '"><span class="info-note-body">' + esc(n.body) + "</span>" + (when ? '<span class="info-note-date">' + esc(when) + "</span>" : "") + "</button>";
+      h += '<button type="button" class="info-note" data-info-note="' + esc(key) + '" aria-label="Open note: ' + esc(n.title) + '"><span class="info-note-body note-lines">' + noteBodyHTML(n.body) + "</span>" + (when ? '<span class="info-note-date">' + esc(when) + "</span>" : "") + "</button>";
     });
     h += "</div>";
   } else {
@@ -9924,6 +10081,15 @@ function openLabInfoModal(lab) {
   document.getElementById("lab-info-addnote").addEventListener("click", function () {
     closeLabInfoModal();
     openLabNoteModal(lab, labNoteSeedTags(lab), function () { openLabInfoModal(lab); });
+  });
+  root.querySelectorAll("[data-info-tag]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      closeLabInfoModal();
+      openTagPageFor(b.getAttribute("data-info-tag"), "Labs", function () {
+        var live = allLabs().filter(function (l) { return l.id === lab.id; })[0];
+        if (live) openLabInfoModal(live);
+      });
+    });
   });
   root.querySelectorAll("[data-info-note]").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -11231,7 +11397,12 @@ function findUnifiedNote(key) {
 }
 function usedTags() {
   var counts = {};
+  /* Only notes that still show count: a hidden or deleted note's
+     leftover tags would list a tag with nothing behind it. */
+  var live = {};
+  allUnifiedNotes().forEach(function (n) { live[n.key] = true; });
   Object.keys(state.noteTags).forEach(function (key) {
+    if (!live[key]) return;
     (state.noteTags[key] || []).forEach(function (t) { counts[t] = (counts[t] || 0) + 1; });
   });
   return Object.keys(counts).sort(function (x, y) {
@@ -11354,7 +11525,10 @@ function tagEditorHTML(id) {
   if (tags.length > 0 || collapsed) {
     h += '<div class="row wrap mt1" style="gap:6px;" aria-label="Tags on this note">';
     tags.forEach(function (tag) {
-      h += '<span class="tagchip"><span class="tag-label">' + esc(tag) + '</span><button type="button" class="xbtn" data-teremove="' + esc(tag) + '" aria-label="Remove tag ' + esc(tag) + '">' + icon("x", 12) + "</button></span>";
+      var label = id === "note-detail"
+        ? '<button type="button" class="tag-label tag-label-link" data-tepage="' + esc(tag) + '" aria-label="Open the tag page for ' + esc(tag) + '">' + esc(tag) + "</button>"
+        : '<span class="tag-label">' + esc(tag) + "</span>";
+      h += '<span class="tagchip">' + label + '<button type="button" class="xbtn" data-teremove="' + esc(tag) + '" aria-label="Remove tag ' + esc(tag) + '">' + icon("x", 12) + "</button></span>";
     });
     if (collapsed) h += id === "note-detail"
       ? '<button type="button" class="tagchip tagchip-add tagchip-add-dashed" data-teopen aria-label="Add a tag">' + icon("plus", 12) + "Add tag</button>"
@@ -11515,9 +11689,21 @@ function wireTagEditor(id) {
   root.querySelectorAll("[data-teremove]").forEach(function (b) {
     b.addEventListener("click", function () {
       var tag = b.getAttribute("data-teremove");
-      ed.setTags(ed.getTags().filter(function (t) { return t !== tag; }));
+      var before = ed.getTags().slice();
+      ed.setTags(before.filter(function (t) { return t !== tag; }));
       refreshTagEditor(id);
+      showToast("Removed “" + tag + "”.", {
+        label: "Undo",
+        run: function () {
+          ed.setTags(before);
+          refreshTagEditor(id);
+          if (state.tab === "notes" && !state.noteOpenKey && !state.noteWriting) renderNotes();
+        }
+      });
     });
+  });
+  root.querySelectorAll("[data-tepage]").forEach(function (b) {
+    b.addEventListener("click", function () { openTagPageFor(b.getAttribute("data-tepage"), "Note"); });
   });
   root.querySelectorAll("[data-tesugg]").forEach(function (b) {
     /* Keep the input focused so a collapsible editor stays open. */
@@ -11687,11 +11873,43 @@ function filteredNotes() {
   var q = state.notesSearch.trim().toLowerCase();
   if (q) {
     list = list.filter(function (n) {
-      return n.title.toLowerCase().indexOf(q) !== -1 || n.body.toLowerCase().indexOf(q) !== -1 ||
-        (state.noteTags[n.key] || []).some(function (t) { return t.toLowerCase().indexOf(q) !== -1; });
+      return hasAllWords([n.title, n.body].concat(state.noteTags[n.key] || []).join("\n"), q);
     });
   }
   return sortNotes(list);
+}
+/* Pasted lists (Apple Notes' ⁃ and tab, dashes, 1.) read as hanging
+   bullets. Each text span carries data-off, where its text starts in
+   the raw body, so a tap on the note page still places the caret. */
+function noteBodyHTML(body) {
+  var lines = String(body || "").split("\n");
+  var h = "";
+  var gap = false;
+  var pos = 0;
+  lines.forEach(function (raw) {
+    var start = pos;
+    pos += raw.length + 1;
+    var line = raw.replace(/\r$/, "");
+    var m = line.match(/^(\s*([-–—⁃•▪◦*]|\d{1,2}[.)])\s+)(\S.*)$/);
+    var rest = m ? m[3] : line;
+    var lead = rest.match(/^\s*/)[0].length;
+    var text = rest.slice(lead).replace(/\s+$/, "").replace(/\t+/g, " ");
+    if (!text) { gap = !!h; return; }
+    if (gap) h += '<span class="tagpg-gap"></span>';
+    gap = false;
+    var span = '<span data-off="' + (start + (m ? m[1].length : 0) + lead) + '">' + esc(text) + "</span>";
+    if (m) h += '<span class="tagpg-li"><span class="tagpg-li-mark">' + esc(/\d/.test(m[2]) ? m[2] : "•") + "</span>" + span + "</span>";
+    else h += span;
+  });
+  return h;
+}
+/* The same cleanup as plain text, for clamped excerpts. */
+function noteExcerptText(body) {
+  return String(body || "").split("\n").map(function (line) {
+    var m = line.replace(/\r$/, "").match(/^\s*([-–—⁃•▪◦*]|\d{1,2}[.)])\s+(\S.*)$/);
+    var text = (m ? m[2] : line).replace(/\t+/g, " ").trim();
+    return m && text ? (/\d/.test(m[1]) ? m[1] : "•") + " " + text : text;
+  }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 function noteCardHTML(n) {
   /* Cards show the note and its tags — no "Lab: …" link line (the
@@ -11714,12 +11932,12 @@ function noteCardHTML(n) {
   var isPrompt = !!findNoteLab(n.key);
   var q = state.notesSearch.trim().toLowerCase();
   var h = '<div class="note-card">';
-  h += '<button type="button" data-open-note="' + esc(n.key) + '" aria-label="Open note: ' + esc(n.title) + '" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:0;"><span class="note-card-text">' + (n.named ? '<span class="note-card-title">' + matchHTML(n.named, q) + "</span>" : "") + '<span class="note-excerpt">' + matchHTML(n.body, q) + '</span></span><span class="dim" style="flex:none;display:inline-flex;">' + icon("chevR", 20) + "</span></button>";
+  h += '<button type="button" data-open-note="' + esc(n.key) + '" aria-label="Open note: ' + esc(n.title) + '" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:0;"><span class="note-card-text">' + (n.named ? '<span class="note-card-title">' + matchHTML(n.named, q) + "</span>" : "") + '<span class="note-excerpt">' + matchHTML(noteExcerptText(n.body), q) + '</span></span><span class="dim" style="flex:none;display:inline-flex;">' + icon("chevR", 20) + "</span></button>";
   if (isPrompt || tags.length > 0) {
     h += '<div class="note-card-tags no-scrollbar" role="group" aria-label="Tags on this note">';
     if (isPrompt) h += '<span class="note-prompt-tag">Prompt</span>';
     tags.forEach(function (tag) {
-      h += '<button type="button" class="tagchip" data-cardtag="' + esc(tag) + '" aria-label="Show all notes tagged ' + esc(tag) + '">' + (q ? "<span>" + matchHTML(tag, q) + "</span>" : esc(tag)) + "</button>";
+      h += '<button type="button" class="tagchip" data-cardtag="' + esc(tag) + '" aria-label="Open the tag page for ' + esc(tag) + '">' + (q ? "<span>" + matchHTML(tag, q) + "</span>" : esc(tag)) + "</button>";
     });
     h += "</div>";
   }
@@ -11731,9 +11949,35 @@ function notesResultsHTML() {
      freestyle", …): the tags do the grouping. */
   var list = filteredNotes();
   var q = state.notesSearch.trim();
-  if (list.length === 0 && q) return searchEmptyHTML("", "No notes match “" + q + "”", "Search looks at note text, titles and tags.", "notes-search-reset");
-  if (list.length === 0 && isFilteringNotes()) return '<p class="dim" style="text-align:center;padding:24px 0;">Nothing matches that yet.</p>';
-  return list.map(noteCardHTML).join("");
+  var linkTag = notesLinkTag();
+  var link = linkTag ? tagLinkCardHTML(linkTag) : "";
+  if (list.length === 0 && q) return link + searchEmptyHTML("", "No notes match “" + q + "”", "Search looks at note text, titles and tags.", "notes-search-reset");
+  if (list.length === 0 && isFilteringNotes()) return link + '<p class="dim" style="text-align:center;padding:24px 0;">Nothing matches that yet.</p>';
+  return link + list.map(noteCardHTML).join("");
+}
+/* The tag whose page leads the results: a search that names a tag
+   exactly, or else the one tag picked in the chip row. */
+function notesLinkTag() {
+  var q = state.notesSearch.trim();
+  if (q) {
+    var found = null;
+    usedTags().concat(tagVocabEntries().map(function (e) { return e.label; })).forEach(function (t) { if (!found && sameTag(t, q)) found = t; });
+    return found;
+  }
+  return state.notesTagFilters.length === 1 ? state.notesTagFilters[0] : null;
+}
+function tagLinkCardHTML(name) {
+  var t = tagPageTarget(name);
+  var d = tagPageData(t);
+  var tips = 0;
+  d.tips.forEach(function (g) { tips += g.notes.length; });
+  var meta = [t.kind === "cat" ? "Category" : t.kind === "item" ? t.owner : "Tag"];
+  if (tips) meta.push(tips + (tips === 1 ? " tip" : " tips"));
+  meta.push(tagPageCount(d.notes.length), d.labs.length + (d.labs.length === 1 ? " lab" : " labs"));
+  var h = '<button type="button" class="tag-link-card" data-tag-link="' + esc(t.name) + '" aria-label="Open the tag page for ' + esc(t.name) + '">';
+  h += '<span class="tag-link-text"><span class="t-label-s volt">Tag page</span><span class="tag-link-name">' + esc(t.name) + '</span><span class="tag-link-meta">' + esc(meta.join(" · ")) + "</span></span>";
+  h += '<span class="dim" style="flex:none;display:inline-flex;">' + icon("chevR", 20) + "</span></button>";
+  return h;
 }
 function fanHTML() {
   /* Batch .73: the fan menu is gone. Categories has its own tab
@@ -11751,7 +11995,7 @@ function fanHTML() {
    always stay in the row. */
 function notesTagChipsHTML(used) {
   var q = state.notesSearch.trim().toLowerCase();
-  var tags = q ? used.filter(function (tag) { return state.notesTagFilters.indexOf(tag) !== -1 || tag.toLowerCase().indexOf(q) !== -1; }) : used;
+  var tags = q ? used.filter(function (tag) { return state.notesTagFilters.indexOf(tag) !== -1 || hasAnyWord(tag, q); }) : used;
   var h = "";
   if (used.length > 0 && !q) h += '<button type="button" class="tagchip" data-filtertag="" aria-pressed="' + (state.notesTagFilters.length === 0 ? "true" : "false") + '" aria-label="Show all notes, whatever their tags">All</button>';
   tags.forEach(function (tag) {
@@ -11911,14 +12155,13 @@ function wireNoteCards(root) {
   root.querySelectorAll("[data-open-note]").forEach(function (b) {
     b.addEventListener("click", function () { openNoteDetail(b.getAttribute("data-open-note")); });
   });
+  /* A card's tag opens the tag's page; filtering by a tag is the
+     chip row's job. */
   root.querySelectorAll("[data-cardtag]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      /* Batch .80: a card's tag joins the multi-select filter
-         (it set the one single filter through batch .79). */
-      var tag = b.getAttribute("data-cardtag");
-      if (state.notesTagFilters.indexOf(tag) === -1) state.notesTagFilters.push(tag);
-      renderNotesList(document.getElementById("view-notes"));
-    });
+    b.addEventListener("click", function () { openTagPageFor(b.getAttribute("data-cardtag"), "Notes"); });
+  });
+  root.querySelectorAll("[data-tag-link]").forEach(function (b) {
+    b.addEventListener("click", function () { openTagPageFor(b.getAttribute("data-tag-link"), "Notes"); });
   });
 }
 
@@ -12127,8 +12370,8 @@ function renderNoteDetail(el) {
     /* The note reads as plain text, its tags right under it as
        chips; "+ Tag" opens the same search-or-create tag input
        New note uses. */
-    h += '<button type="button" class="note-title-read note-title-row' + (note.named ? "" : " is-empty") + '" id="note-title-text" aria-label="' + (note.named ? "Edit this note\'s title" : "Add a title to this note") + '">' + esc(note.named || "Add a title") + "</button>";
-    h += '<pre class="note-pre note-pre-plain" id="note-text" role="button" tabindex="0" aria-label="Edit this note\'s text">' + esc(note.body) + "</pre>";
+    h += '<button type="button" class="note-title-read note-title-row' + (note.named ? "" : " is-empty") + '" id="note-title-text" aria-label="' + (note.named ? "Edit this note\'s title" : "Add a title to this note") + '">' + (note.named ? esc(note.named) : icon("plus", 12) + " Title") + "</button>";
+    h += '<div class="note-pre note-pre-plain note-lines" id="note-text" role="button" tabindex="0" aria-label="Edit this note\'s text">' + noteBodyHTML(note.body) + "</div>";
   }
   /* While editing, the rest of the page stays in place, faded and inert. */
   h += '<div class="note-detail-rest"' + (state.noteEditing ? ' inert aria-hidden="true"' : "") + ">";
@@ -12187,7 +12430,8 @@ function renderNoteDetail(el) {
         var pos = document.caretPositionFromPoint(e.clientX, e.clientY);
         if (pos) range = { startContainer: pos.offsetNode, startOffset: pos.offset };
       }
-      if (range && range.startContainer && range.startContainer.parentNode === noteText) caret = range.startOffset;
+      var line = range && range.startContainer && range.startContainer.parentNode;
+      if (line && noteText.contains(line) && line.hasAttribute("data-off")) caret = Number(line.getAttribute("data-off")) + range.startOffset;
       startEditing(caret);
     });
     noteText.addEventListener("keydown", function (e) {
@@ -12435,6 +12679,7 @@ var catMenuFor = null;  // category whose header menu is open
 var catSearch = "";     // the Categories search text; the page shows results while it is non-blank
 var tagPage = null;     // {name, owner, kind: "item" | "cat" | "tag"} while a tag page is open on the Categories tab
 var tagPageMenuOpen = false;
+var tagPageOpenNotes = {};
 var moveState = null;   // {from: category name or null, item, newOpen} while the move modal is open
 /* New category (the Categories page's floating button): name it,
    optionally add items, and Create category saves it into every
@@ -12530,13 +12775,11 @@ function paintNewCategoryModal() {
    matches shows all its items; any other shows only the items that
    match. Search stays on this page: it never reaches into notes. */
 function matchHTML(text, q) {
-  var s = String(text), lower = s.toLowerCase(), out = "", at = 0;
-  var i = q ? lower.indexOf(q) : -1;
-  while (i !== -1) {
-    out += esc(s.slice(at, i)) + '<mark class="hl">' + esc(s.slice(i, i + q.length)) + "</mark>";
-    at = i + q.length;
-    i = lower.indexOf(q, at);
-  }
+  var s = String(text), out = "", at = 0;
+  searchHits(s, q).forEach(function (r) {
+    out += esc(s.slice(at, r[0])) + '<mark class="hl">' + esc(s.slice(r[0], r[1])) + "</mark>";
+    at = r[1];
+  });
   return out + esc(s.slice(at));
 }
 function catPageHeadHTML() {
@@ -12551,8 +12794,8 @@ function catSearchBodyHTML(cats) {
   var h = '<div class="cat-search-results">';
   var any = false;
   cats.forEach(function (c) {
-    var nameHit = c.name.toLowerCase().indexOf(q) !== -1;
-    var items = nameHit ? c.items : c.items.filter(function (it) { return it.toLowerCase().indexOf(q) !== -1; });
+    var nameHit = hasAnyWord(c.name, q);
+    var items = nameHit ? c.items : c.items.filter(function (it) { return hasAnyWord(it, q); });
     if (!nameHit && !items.length) return;
     any = true;
     var count = c.items.length + (c.items.length === 1 ? " item" : " items");
@@ -12566,7 +12809,7 @@ function catSearchBodyHTML(cats) {
     }
     h += "</div>";
   });
-  var uncat = uncategorizedTags().filter(function (t) { return t.toLowerCase().indexOf(q) !== -1; });
+  var uncat = uncategorizedTags().filter(function (t) { return hasAnyWord(t, q); });
   if (uncat.length) {
     any = true;
     h += '<div class="cat-search-group"><div class="cat-search-head"><span class="t-row cat-search-name">Uncategorized</span><span class="small dim">' + uncat.length + (uncat.length === 1 ? " match" : " matches") + "</span></div>";
@@ -12707,9 +12950,46 @@ function tipsCategory() {
   catalogAll().forEach(function (c) { if (!found && sameTag(c.name, "Tips")) found = c; });
   return found;
 }
-function openTagPage(name, owner, kind) {
-  tagPage = { name: name, owner: owner || "", kind: kind };
+/* Where a tag's page lives: a category's own name opens the category
+   page, an item opens under its category, anything else is a loose
+   tag. */
+function tagPageTarget(name) {
+  var cat = null;
+  var owner = null;
+  var item = name;
+  catalogAll().forEach(function (c) {
+    if (!cat && sameTag(c.name, name)) cat = c;
+    if (owner) return;
+    c.items.forEach(function (it) { if (!owner && sameTag(it, name)) { owner = c.name; item = it; } });
+  });
+  if (cat) return { name: cat.name, owner: "", kind: "cat" };
+  if (owner) return { name: item, owner: owner, kind: "item" };
+  return { name: name, owner: "", kind: "tag" };
+}
+/* Opens a tag's page from another tab. Back returns to that tab at
+   the same scroll, labelled backLabel, and runs reopen (a lab's Info). */
+function openTagPageFor(name, backLabel, reopen) {
+  var from = state.tab;
+  var sc = (from === "notes" && document.getElementById("notes-scroll")) || viewScroller(document.getElementById("view-" + from));
+  var t = tagPageTarget(name);
+  catSearch = "";
+  openTagPage(t.name, t.owner, t.kind, { tab: from, label: backLabel, scroll: sc ? sc.scrollTop : 0, reopen: reopen || null });
+}
+/* A tag page opened while another is open (say from a note that page
+   opened) keeps that page as prev, so Back walks the trail back. */
+function openTagPage(name, owner, kind, back) {
+  var prev = null;
+  if (tagPage) {
+    var same = tagPage.kind === kind && sameTag(tagPage.name, name);
+    prev = same ? tagPage.prev : tagPage;
+    if (!same) {
+      var cur = viewScroller(document.getElementById("view-categories"));
+      tagPage.scroll = cur ? cur.scrollTop : 0;
+    }
+  }
+  tagPage = { name: name, owner: owner || "", kind: kind, back: back || null, prev: prev };
   tagPageMenuOpen = false;
+  tagPageOpenNotes = {};
   catSel = null;
   catMenuFor = null;
   if (state.tab !== "categories") switchTab("categories");
@@ -12718,11 +12998,24 @@ function openTagPage(name, owner, kind) {
   if (v) v.scrollTop = 0;
 }
 function closeTagPage() {
-  tagPage = null;
+  var back = tagPage && tagPage.back;
+  var prev = tagPage && tagPage.prev;
+  tagPage = prev || null;
   tagPageMenuOpen = false;
+  if (back) {
+    switchTab(back.tab);
+    var restore = function () {
+      var sc = (back.tab === "notes" && document.getElementById("notes-scroll")) || viewScroller(document.getElementById("view-" + back.tab));
+      if (sc) sc.scrollTop = back.scroll;
+    };
+    restore();
+    requestAnimationFrame(restore);
+    if (back.reopen) back.reopen();
+    return;
+  }
   renderCategoriesScreen();
   var v = viewScroller(document.getElementById("view-categories"));
-  if (v) v.scrollTop = 0;
+  if (v) v.scrollTop = prev ? prev.scroll || 0 : 0;
 }
 function tagPageData(tp) {
   var cat = tp.kind === "cat" ? findCatalogCategory(tp.name) : null;
@@ -12737,7 +13030,7 @@ function tagPageData(tp) {
     return null;
   }
   var tipGroups = {};
-  var threads = {};
+  var pending = [];
   var solo = [];
   var notes = allUnifiedNotes().filter(function (n) { return (state.noteTags[n.key] || []).some(isMine); });
   notes.forEach(function (n) {
@@ -12745,35 +13038,159 @@ function tagPageData(tp) {
     var tip = null;
     tags.forEach(function (t) { if (tip === null) tip = tipGroupOf(t); });
     if (tip !== null) {
-      (tipGroups[tip] = tipGroups[tip] || []).push(n);
+      (tipGroups[tip] = tipGroups[tip] || []).push({ note: n, tags: [] });
       return;
     }
     var rest = tags.filter(function (t) { return !sameTag(t, tp.name); });
-    if (!rest.length) { solo.push(n); return; }
-    rest = rest.slice().sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
-    var key = rest.map(function (t) { return t.toLowerCase(); }).join("\u0001");
-    if (!threads[key]) threads[key] = { label: (tp.kind === "cat" ? rest : [tp.name].concat(rest)).join(" + "), notes: [] };
-    threads[key].notes.push(n);
+    if (!rest.length) { solo.push({ note: n, tags: [] }); return; }
+    pending.push({ note: n, rest: rest });
   });
+  /* Each note joins the thread of its most shared tag on this page,
+     so a note with three other tags still lands beside its
+     neighbours. A thread left with one note is no thread: those
+     notes land in More notes with their tags shown. */
+  var freq = {};
+  pending.forEach(function (p) { p.rest.forEach(function (t) { var k = t.toLowerCase(); freq[k] = (freq[k] || 0) + 1; }); });
+  var threads = {};
+  pending.forEach(function (p) {
+    var best = null;
+    p.rest.forEach(function (t) {
+      var k = t.toLowerCase();
+      if (!best || freq[k] > freq[best.toLowerCase()] || (freq[k] === freq[best.toLowerCase()] && k < best.toLowerCase())) best = t;
+    });
+    var key = best.toLowerCase();
+    if (!threads[key]) threads[key] = { label: best, notes: [] };
+    threads[key].notes.push({ note: p.note, tags: p.rest.filter(function (t) { return !sameTag(t, best); }), all: p.rest });
+  });
+  var threadList = [];
+  var more = [];
+  Object.keys(threads).forEach(function (k) {
+    var t = threads[k];
+    if (t.notes.length > 1) threadList.push(t);
+    else more.push({ note: t.notes[0].note, tags: t.notes[0].all });
+  });
+  threadList.sort(function (a, b) { return b.notes.length - a.notes.length || a.label.localeCompare(b.label); });
   var tips = [];
   if (tipGroups[""]) tips.push({ label: "General tips", notes: tipGroups[""] });
   tipItems.forEach(function (it) { if (tipGroups[it]) tips.push({ label: it, notes: tipGroups[it] }); });
-  var threadList = Object.keys(threads).map(function (k) { return threads[k]; }).sort(function (a, b) {
-    return b.notes.length - a.notes.length || a.label.localeCompare(b.label);
-  });
   var labs = allLabs().filter(function (lab) {
     if (lab.noteKey) return (state.noteTags[lab.noteKey] || []).some(isMine);
     if (isWildLab(lab)) return tp.kind === "cat" && lab.wildCats.some(function (c) { return sameTag(c, tp.name); });
     return (lab.pairs || []).some(function (p) { return (p.item && isMine(p.item)) || (tp.kind === "cat" && sameTag(p.category, tp.name)); });
   });
-  var secs = 0;
-  labs.forEach(function (lab) { secs += labStatsOf(lab).secs || 0; });
-  return { notes: notes, tips: tips, threads: threadList, solo: solo, labs: labs, minutes: Math.round(secs / 60) };
+  /* A Prompt whose note is on this page rides on that note, so the
+     Labs list holds only what the notes don't already show. */
+  var shown = {};
+  notes.forEach(function (n) { shown[n.key] = true; });
+  var promptFor = {};
+  var listLabs = labs.filter(function (lab) {
+    if (lab.noteKey && shown[lab.noteKey]) { promptFor[lab.noteKey] = lab; return false; }
+    return true;
+  });
+  var last = 0;
+  var sessions = 0;
+  labs.forEach(function (lab) {
+    var st = labStatsOf(lab);
+    last = Math.max(last, st.last || 0);
+    sessions += st.count || 0;
+  });
+  return { notes: notes, tips: tips, threads: threadList, more: more, solo: solo, labs: labs, listLabs: listLabs, promptFor: promptFor, last: last, sessions: sessions };
 }
-function tagPageNoteHTML(n) {
-  var h = '<button type="button" class="tagpg-note" data-tagpg-note="' + esc(n.key) + '" aria-label="Open the note: ' + esc(n.title) + '">';
+function tagPageAgo(ms) {
+  if (!ms) return "—";
+  var day = 86400000;
+  var start = new Date(); start.setHours(0, 0, 0, 0);
+  if (ms >= start.getTime()) return "Today";
+  var days = Math.ceil((start.getTime() - ms) / day);
+  if (days === 1) return "Yesterday";
+  if (days < 7) return days + "d ago";
+  var d = new Date(ms);
+  var label = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return d.getFullYear() === new Date().getFullYear() ? label : label + " " + d.getFullYear();
+}
+/* Pasted lists (Apple Notes' ⁃ and tab, dashes, 1.) become hanging
+   bullets, so a wrapped line lines up under its own text. */
+/* limit (characters of text) cuts the note at a word with an
+   ellipsis; tail is HTML set inline after the last word shown. */
+function tagPageBodyHTML(body, limit, tail) {
+  var lines = String(body || "").replace(/\r\n?/g, "\n").split("\n");
+  var parts = [];
+  var gap = false;
+  var used = 0;
+  for (var i = 0; i < lines.length; i++) {
+    var m = lines[i].match(/^\s*([-–—⁃•▪◦*]|\d{1,2}[.)])\s+(\S.*)$/);
+    var text = (m ? m[2] : lines[i]).replace(/\t+/g, " ").trim();
+    if (!text) { gap = parts.length > 0; continue; }
+    if (gap) parts.push({ gap: true });
+    gap = false;
+    var cut = limit != null && used + text.length > limit;
+    var shown = text;
+    if (cut) {
+      var room = Math.max(0, limit - used);
+      shown = text.slice(0, room + 1).replace(/\s+\S*$/, "") || text.slice(0, room);
+      shown = shown.replace(/[\s.,;:!?·–—-]+$/, "") + "…";
+    }
+    used += text.length;
+    parts.push({ mark: m ? (/\d/.test(m[1]) ? m[1] : "•") : null, inner: esc(shown) });
+    if (cut) break;
+  }
+  var h = "";
+  var lastText = -1;
+  parts.forEach(function (p, k) { if (!p.gap) lastText = k; });
+  parts.forEach(function (p, k) {
+    if (p.gap) { h += '<span class="tagpg-gap"></span>'; return; }
+    var inner = p.inner + (k === lastText && tail ? tail : "");
+    if (p.mark) h += '<span class="tagpg-li"><span class="tagpg-li-mark">' + esc(p.mark) + "</span><span>" + inner + "</span></span>";
+    else h += "<span>" + inner + "</span>";
+  });
+  return h;
+}
+/* Past 5 lines a note is cut to the most text that fits in 5 lines,
+   "…" and more included; measured because only the laid-out text
+   knows where its lines break. */
+function fitTagPageNote(body, src) {
+  var key = body.getAttribute("data-tagpg-body");
+  var lineH = parseFloat(getComputedStyle(body).lineHeight) || 24;
+  var maxH = lineH * 5 + 2;
+  body.innerHTML = tagPageBodyHTML(src);
+  if (body.scrollHeight <= maxH) return;
+  if (tagPageOpenNotes[key]) {
+    body.innerHTML = tagPageBodyHTML(src, null, ' <span class="tagpg-more" data-tagpg-more role="button" aria-expanded="true">less</span>');
+    return;
+  }
+  var tail = ' <span class="tagpg-more" data-tagpg-more role="button" aria-expanded="false">more</span>';
+  var lo = 0;
+  var hi = tagPageTextLength(src);
+  while (lo < hi) {
+    var mid = Math.ceil((lo + hi) / 2);
+    body.innerHTML = tagPageBodyHTML(src, mid, tail);
+    if (body.scrollHeight <= maxH) lo = mid; else hi = mid - 1;
+  }
+  body.innerHTML = tagPageBodyHTML(src, lo, tail);
+}
+function tagPageTextLength(body) {
+  var n = 0;
+  String(body || "").split(/\r\n?|\n/).forEach(function (line) { n += line.replace(/\t+/g, " ").trim().length; });
+  return n;
+}
+function tagPageNoteHTML(entry, d) {
+  var n = entry.note;
+  var lab = d.promptFor[n.key];
+  var h = '<div class="tagpg-note">';
+  h += '<button type="button" class="tagpg-note-open" data-tagpg-note="' + esc(n.key) + '" aria-label="Open the note: ' + esc(n.title) + '">';
   if (n.named) h += '<span class="tagpg-note-title">' + esc(n.named) + "</span>";
-  h += '<span class="tagpg-note-body">' + esc(n.body) + "</span></button>";
+  h += '<span class="tagpg-note-body" data-tagpg-body="' + esc(n.key) + '">' + tagPageBodyHTML(n.body) + "</span></button>";
+  if (entry.tags.length || lab) {
+    h += '<div class="tagpg-note-foot">';
+    h += '<span class="small tagpg-tag tagpg-note-tags">' + esc(entry.tags.join(" · ")) + "</span>";
+    if (lab) {
+      h += '<span class="t-label-s tagpg-prompt-label">Prompt</span>';
+      if (labInTimer(lab)) h += '<span class="iconbtn iconbtn-bare tagpg-queued" role="img" aria-label="This prompt is already in the session on the Timer">' + iconF("check", 16) + "</span>";
+      else h += '<button type="button" class="iconbtn iconbtn-bare tagpg-note-queue" data-tagpg-queue="' + esc(lab.id) + '" aria-label="Queue this prompt in the session on the Timer">' + iconF("playlistAdd", 16) + "</button>";
+    }
+    h += "</div>";
+  }
+  h += "</div>";
   return h;
 }
 function tagPageCount(n) { return n + (n === 1 ? " note" : " notes"); }
@@ -12790,7 +13207,7 @@ function tagPageLabHTML(lab, i) {
   if (!isNL) h += '<span class="queue-items small"><span style="color:var(--tag);">' + esc(isW ? lab.wildCats.join(" · ") : pairs.map(pairLabel).join(" · ")) + "</span></span>";
   h += '<span class="queue-badge"><span class="run-badge"><span class="queue-kind" style="color:var(--volt);text-transform:uppercase;">' + esc(typeLabel) + "</span> · " + icon("timer", 14) + " " + esc(queueTimeModeLabel(defaultRun())) + "</span></span></span>";
   if (inTimer) h += '<span class="iconbtn tagpg-queued" role="img" aria-label="' + esc(title) + ' is already in the session on the Timer">' + iconF("check", 12) + "</span>";
-  else h += '<button type="button" class="iconbtn btn-pink" data-tagpg-queue="' + esc(lab.id) + '" aria-label="Queue ' + esc(title) + ' in the session on the Timer">' + iconF("plus", 12) + "</button>";
+  else h += '<button type="button" class="iconbtn btn-pink" data-tagpg-queue="' + esc(lab.id) + '" aria-label="Queue ' + esc(title) + ' in the session on the Timer">' + iconF("playlistAdd", 16) + "</button>";
   h += "</div></div>";
   return h;
 }
@@ -12801,15 +13218,24 @@ function tagPageHTML(tp) {
   var meta = [kindLine];
   if (cat) meta.push(cat.items.length + (cat.items.length === 1 ? " item" : " items"));
   meta.push(tagPageCount(d.notes.length), d.labs.length + (d.labs.length === 1 ? " lab" : " labs"));
-  var back = tp.kind === "item" ? tp.owner : "Categories";
+  var backTo = tp.back ? tp.back.label : tp.prev ? tp.prev.name : "Categories";
   var h = '<div class="row" style="justify-content:space-between;">';
-  h += '<button type="button" class="btn tagpg-back" id="tagpg-back" aria-label="Back to Categories">' + iconF("chevL", 12) + " " + esc(back) + "</button>";
+  h += '<button type="button" class="btn tagpg-back" id="tagpg-back" aria-label="Back to ' + esc(backTo) + '">' + iconF("chevL", 12) + " Back</button>";
   h += '<div class="export-wrap">';
   h += '<button type="button" class="iconbtn iconbtn-bare" id="tagpg-menu" aria-haspopup="menu" aria-expanded="' + (tagPageMenuOpen ? "true" : "false") + '" aria-label="More actions for ' + esc(tp.name) + '">' + iconF("dots", 16) + "</button>";
   if (tagPageMenuOpen) {
     h += '<button type="button" class="export-backdrop" id="tagpg-menu-close" aria-label="Close the actions menu"></button>';
     h += '<div class="export-menu" role="menu" aria-label="Actions for ' + esc(tp.name) + '">';
-    h += '<button type="button" role="menuitem" id="tagpg-rename">' + icon("pencil", 16) + " Rename</button>";
+    h += '<button type="button" role="menuitem" data-tagpg-act="rename">' + icon("pencil", 16) + " Rename</button>";
+    if (cat) {
+      var tagOnly = isTagOnlyCat(cat.name);
+      h += '<button type="button" role="menuitem" data-tagpg-act="dup">' + icon("copyPlus", 16) + " Duplicate</button>";
+      h += '<button type="button" role="menuitemcheckbox" aria-checked="' + (tagOnly ? "true" : "false") + '" data-tagpg-act="tagonly">' + icon("tag", 16) + ' Tags only<span class="cat-menu-check">' + (tagOnly ? icon("check", 16) : "") + "</span></button>";
+      h += '<button type="button" role="menuitem" data-tagpg-act="clear"' + (cat.items.length ? "" : " disabled") + ">" + icon("eraser", 16) + " Clear</button>";
+    } else {
+      h += '<button type="button" role="menuitem" data-tagpg-act="move">' + icon("move", 16) + " Move</button>";
+    }
+    h += '<button type="button" role="menuitem" data-tagpg-act="delete">' + icon("trash", 16) + " Delete</button>";
     h += "</div>";
   }
   h += "</div></div>";
@@ -12817,66 +13243,139 @@ function tagPageHTML(tp) {
   h += '<p class="t-text-m dim tagpg-meta">' + esc(meta.join(" · ")) + "</p>";
   h += '<div class="tagpg-body">';
   h += '<div class="tagpg-stats">';
-  [[d.notes.length, "Notes"], [d.labs.length, "Labs"], [d.minutes, "Min practiced"]].forEach(function (s) {
-    h += '<div class="tagpg-stat"><span class="t-title">' + s[0] + '</span><span class="t-label-s dim">' + s[1] + "</span></div>";
+  /* Older backups kept session counts but no dates, so a page with
+     runs and no date shows the count instead of a blank. */
+  var practiced = d.last || !d.sessions ? [tagPageAgo(d.last), "Last practiced"] : [d.sessions, "Sessions"];
+  [[d.notes.length, "Notes"], [d.labs.length, "Labs"], practiced].forEach(function (s) {
+    h += '<div class="tagpg-stat"><span class="t-title">' + esc(String(s[0])) + '</span><span class="t-label-s dim">' + s[1] + "</span></div>";
   });
   h += "</div>";
+  var threaded = d.more.length;
+  d.threads.forEach(function (t) { threaded += t.notes.length; });
+  var jumps = [];
+  if (d.tips.length) jumps.push(["tips", "Tips"]);
+  if (threaded) jumps.push(["notes", "Notes"]);
+  if (d.solo.length) jumps.push(["solo", "Solo notes"]);
+  if (d.listLabs.length) jumps.push(["labs", "Labs"]);
+  if (jumps.length > 1) {
+    h += '<nav class="tagpg-jumps" aria-label="Jump to a section">';
+    jumps.forEach(function (j) { h += '<button type="button" class="minchip lf-chip" data-tagpg-jump="' + j[0] + '">' + j[1] + "</button>"; });
+    h += "</nav>";
+  }
   h += '<div class="tagpg-sections">';
   if (!d.notes.length && !d.labs.length) {
     h += '<p class="t-body-l dim" style="margin:0;">Nothing carries “' + esc(tp.name) + '” yet. Tag a note with it, or use it in a lab, and it lands here.</p>';
   }
+  function notesHTML(list) {
+    var out = '<div class="tagpg-notes">';
+    list.forEach(function (e) { out += tagPageNoteHTML(e, d); });
+    return out + "</div>";
+  }
   if (d.tips.length) {
-    h += '<section class="tagpg-tips" aria-label="Tips"><p class="t-label-s tagpg-volt">Tips</p><div class="tagpg-tip-groups">';
+    h += '<section class="tagpg-tips" id="tagpg-sec-tips" aria-label="Tips"><p class="t-label-s tagpg-volt">Tips</p><div class="tagpg-tip-groups">';
     d.tips.forEach(function (g) {
-      h += '<div class="tagpg-tip"><p class="t-heading fd tagpg-volt">' + esc(g.label) + '</p><div class="tagpg-notes">';
-      g.notes.forEach(function (n) { h += tagPageNoteHTML(n); });
-      h += "</div></div>";
+      h += '<div class="tagpg-tip"><p class="t-heading fd tagpg-volt">' + esc(g.label) + "</p>" + notesHTML(g.notes) + "</div>";
     });
     h += "</div></section>";
   }
-  if (d.threads.length) {
-    var threaded = 0;
-    d.threads.forEach(function (t) { threaded += t.notes.length; });
-    h += '<section class="tagpg-group" aria-label="Notes with other tags"><div class="tagpg-head"><span class="t-label-s tagpg-volt">Notes with other tags</span><span class="small dim">' + tagPageCount(threaded) + "</span></div>";
+  if (threaded) {
+    h += '<section class="tagpg-group" id="tagpg-sec-notes" aria-label="Notes with other tags"><div class="tagpg-head"><span class="t-label-s tagpg-volt">Notes with other tags</span><span class="small dim">' + tagPageCount(threaded) + "</span></div>";
     d.threads.forEach(function (t) {
       h += '<div class="tagpg-thread"><div class="tagpg-head"><span class="t-row tagpg-tag">' + esc(t.label) + '</span><span class="small dim">' + tagPageCount(t.notes.length) + "</span></div>";
-      h += '<div class="tagpg-barred"><div class="tagpg-notes">';
-      t.notes.forEach(function (n) { h += tagPageNoteHTML(n); });
-      h += "</div></div></div>";
+      h += '<div class="tagpg-barred">' + notesHTML(t.notes) + "</div></div>";
     });
+    if (d.more.length && d.threads.length) {
+      h += '<div class="tagpg-thread"><div class="tagpg-head"><span class="t-row">More notes</span><span class="small dim">' + tagPageCount(d.more.length) + "</span></div>";
+      h += '<div class="tagpg-barred">' + notesHTML(d.more) + "</div></div>";
+    } else if (d.more.length) {
+      h += '<div class="tagpg-barred">' + notesHTML(d.more) + "</div>";
+    }
     h += "</section>";
   }
   if (d.solo.length) {
-    h += '<section class="tagpg-group" aria-label="Solo notes"><div class="tagpg-head"><span class="t-label-s tagpg-volt">Solo notes</span><span class="small dim">' + tagPageCount(d.solo.length) + "</span></div>";
-    h += '<div class="tagpg-barred"><div class="tagpg-notes">';
-    d.solo.forEach(function (n) { h += tagPageNoteHTML(n); });
-    h += "</div></div></section>";
+    h += '<section class="tagpg-group" id="tagpg-sec-solo" aria-label="Solo notes"><div class="tagpg-head"><span class="t-label-s tagpg-volt">Solo notes</span><span class="small dim">' + tagPageCount(d.solo.length) + "</span></div>";
+    h += '<div class="tagpg-barred">' + notesHTML(d.solo) + "</div></section>";
   }
-  if (d.labs.length) {
-    h += '<section class="tagpg-group" aria-label="Labs"><p class="t-label-s tagpg-volt">Labs</p><div class="tagpg-labs">';
-    d.labs.forEach(function (lab, i) { h += tagPageLabHTML(lab, i); });
+  if (d.listLabs.length) {
+    var onNotes = d.labs.length - d.listLabs.length;
+    h += '<section class="tagpg-group" id="tagpg-sec-labs" aria-label="Labs"><div class="tagpg-head"><span class="t-label-s tagpg-volt">Labs</span>';
+    if (onNotes) h += '<span class="small dim">+ ' + onNotes + (onNotes === 1 ? " prompt" : " prompts") + " on notes above</span>";
+    h += '</div><div class="tagpg-labs">';
+    d.listLabs.forEach(function (lab, i) { h += tagPageLabHTML(lab, i); });
     h += "</div></section>";
   }
   h += "</div></div>";
   return h;
 }
+/* Move, Clear and a deleted category can leave an open item page
+   pointing at a category that no longer holds it: follow the item
+   to wherever it lives now, or to Uncategorized. */
+function syncTagPageOwner() {
+  if (!tagPage || tagPage.kind === "cat") return;
+  var owner = "";
+  catalogAll().forEach(function (c) {
+    if (!owner && c.items.some(function (it) { return sameTag(it, tagPage.name); })) owner = c.name;
+  });
+  tagPage.owner = owner;
+  tagPage.kind = owner ? "item" : "tag";
+}
 function renderTagPage(el) {
+  syncTagPageOwner();
+  if (tagPage.kind === "cat" && !findCatalogCategory(tagPage.name)) { tagPage = null; renderCategoriesScreen(); return; }
   el.classList.remove("split");
   el.innerHTML = '<div class="tagpg">' + tagPageHTML(tagPage) + "</div>";
   document.getElementById("tagpg-back").addEventListener("click", closeTagPage);
   document.getElementById("tagpg-menu").addEventListener("click", function () { tagPageMenuOpen = !tagPageMenuOpen; renderCategoriesScreen(); });
   var menuClose = document.getElementById("tagpg-menu-close");
   if (menuClose) menuClose.addEventListener("click", function () { tagPageMenuOpen = false; renderCategoriesScreen(); });
-  var renameBtn = document.getElementById("tagpg-rename");
-  if (renameBtn) renameBtn.addEventListener("click", function () {
-    var tp = tagPage;
-    tagPageMenuOpen = false;
-    renderCategoriesScreen();
-    if (tp.kind === "cat") openCategoryRenameModal(tp.name);
-    else openRenameModal({ isUncat: tp.kind === "tag", owner: tp.owner, item: tp.name });
+  el.querySelectorAll("[data-tagpg-act]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var tp = tagPage;
+      var act = b.getAttribute("data-tagpg-act");
+      var info = { isUncat: tp.kind === "tag", owner: tp.owner, item: tp.name };
+      tagPageMenuOpen = false;
+      renderCategoriesScreen();
+      if (tp.kind === "cat") {
+        if (act === "rename") openCategoryRenameModal(tp.name);
+        else if (act === "dup") openCategoryDuplicateModal(tp.name);
+        else if (act === "tagonly") toggleTagOnlyCategory(tp.name);
+        else if (act === "clear") confirmClearCategory(tp.name);
+        else if (act === "delete") confirmDeleteCategory(tp.name);
+        return;
+      }
+      if (act === "rename") openRenameModal(info);
+      else if (act === "move") {
+        moveState = { from: info.isUncat ? null : info.owner, item: info.item, newOpen: false, sel: null };
+        openMoveModal();
+      } else if (act === "delete") confirmDeleteCatItem(info);
+    });
   });
+  /* The inline more / less sits inside the note's button, so a tap
+     on it toggles the note instead of opening it. */
   el.querySelectorAll("[data-tagpg-note]").forEach(function (b) {
-    b.addEventListener("click", function () { openNoteDetail(b.getAttribute("data-tagpg-note")); });
+    b.addEventListener("click", function (e) {
+      var key = b.getAttribute("data-tagpg-note");
+      if (e.target.closest("[data-tagpg-more]")) {
+        if (tagPageOpenNotes[key]) delete tagPageOpenNotes[key]; else tagPageOpenNotes[key] = true;
+        fitTagPageNote(b.querySelector("[data-tagpg-body]"), bodies[key]);
+        return;
+      }
+      openNoteDetail(key);
+    });
+  });
+  var bodies = {};
+  allUnifiedNotes().forEach(function (n) { bodies[n.key] = n.body; });
+  el.querySelectorAll("[data-tagpg-body]").forEach(function (body) {
+    fitTagPageNote(body, bodies[body.getAttribute("data-tagpg-body")]);
+  });
+  el.querySelectorAll("[data-tagpg-jump]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var sec = document.getElementById("tagpg-sec-" + b.getAttribute("data-tagpg-jump"));
+      var sc = viewScroller(el);
+      if (!sec || !sc) return;
+      var top = sc.scrollTop + sec.getBoundingClientRect().top - sc.getBoundingClientRect().top - 16;
+      sc.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    });
   });
   el.querySelectorAll("[data-tagpg-queue]").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -12995,48 +13494,7 @@ function renderCategoriesScreen() {
   });
   wireCategoryHeadMenus(el);
   el.querySelectorAll("[data-cat-del]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var info = parseCatKey(b.getAttribute("data-cat-del"));
-      if (info.isUncat) {
-        var n = 0;
-        Object.keys(state.noteTags).forEach(function (k) {
-          if ((state.noteTags[k] || []).some(function (t) { return t.toLowerCase() === info.item.toLowerCase(); })) n += 1;
-        });
-        openConfirm({
-          title: "Remove this tag everywhere?",
-          body: "“" + info.item + "” comes off " + (n === 1 ? "1 note" : n + " notes") + ". The notes themselves stay exactly as written.",
-          confirmLabel: "Remove tag",
-          onConfirm: function () {
-            Object.keys(state.noteTags).forEach(function (k) {
-              var tags = (state.noteTags[k] || []).filter(function (t) { return t.toLowerCase() !== info.item.toLowerCase(); });
-              if (tags.length) state.noteTags[k] = tags; else delete state.noteTags[k];
-            });
-            storeSet(LS_NOTETAGS, state.noteTags);
-            catSel = null;
-            renderCategoriesScreen();
-            renderNotes();
-            showToast("Tag removed, the notes kept their text.");
-          }
-        });
-        return;
-      }
-      var tagged = 0;
-      Object.keys(state.noteTags).forEach(function (k) {
-        if ((state.noteTags[k] || []).some(function (t) { return t.toLowerCase() === info.item.toLowerCase(); })) tagged += 1;
-      });
-      openConfirm({
-        title: "Remove this item?",
-        body: "“" + info.item + "” leaves the " + info.owner + " list in every picker." + (tagged ? " " + (tagged === 1 ? "1 note keeps" : tagged + " notes keep") + " the tag, it will sit under Uncategorized until you file it." : ""),
-        confirmLabel: "Remove it",
-        onConfirm: function () {
-          removeCategoryItem(info.owner, info.item);
-          catSel = null;
-          refreshPickers();
-          renderCategoriesScreen();
-          showToast("Removed “" + info.item + "” from " + info.owner + ".");
-        }
-      });
-    });
+    b.addEventListener("click", function () { confirmDeleteCatItem(parseCatKey(b.getAttribute("data-cat-del"))); });
   });
   el.querySelectorAll("[data-cat-move]").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -13231,8 +13689,52 @@ function confirmDeleteCategory(name) {
     confirmLabel: "Delete it",
     onConfirm: function () {
       deleteCategory(name);
+      if (tagPage && tagPage.kind === "cat" && sameTag(tagPage.name, name)) tagPage = null;
       afterCategoryChange();
       showToast("Category deleted.");
+    }
+  });
+}
+function confirmDeleteCatItem(info) {
+  if (info.isUncat) {
+    var n = 0;
+    Object.keys(state.noteTags).forEach(function (k) {
+      if ((state.noteTags[k] || []).some(function (t) { return t.toLowerCase() === info.item.toLowerCase(); })) n += 1;
+    });
+    openConfirm({
+      title: "Remove this tag everywhere?",
+      body: "“" + info.item + "” comes off " + (n === 1 ? "1 note" : n + " notes") + ". The notes themselves stay exactly as written.",
+      confirmLabel: "Remove tag",
+      onConfirm: function () {
+        Object.keys(state.noteTags).forEach(function (k) {
+          var tags = (state.noteTags[k] || []).filter(function (t) { return t.toLowerCase() !== info.item.toLowerCase(); });
+          if (tags.length) state.noteTags[k] = tags; else delete state.noteTags[k];
+        });
+        storeSet(LS_NOTETAGS, state.noteTags);
+        catSel = null;
+        if (tagPage && tagPage.kind !== "cat" && sameTag(tagPage.name, info.item)) tagPage = null;
+        renderCategoriesScreen();
+        renderNotes();
+        showToast("Tag removed, the notes kept their text.");
+      }
+    });
+    return;
+  }
+  var tagged = 0;
+  Object.keys(state.noteTags).forEach(function (k) {
+    if ((state.noteTags[k] || []).some(function (t) { return t.toLowerCase() === info.item.toLowerCase(); })) tagged += 1;
+  });
+  openConfirm({
+    title: "Remove this item?",
+    body: "“" + info.item + "” leaves the " + info.owner + " list in every picker." + (tagged ? " " + (tagged === 1 ? "1 note keeps" : tagged + " notes keep") + " the tag, it will sit under Uncategorized until you file it." : ""),
+    confirmLabel: "Remove it",
+    onConfirm: function () {
+      removeCategoryItem(info.owner, info.item);
+      catSel = null;
+      if (tagPage && tagPage.kind !== "cat" && sameTag(tagPage.name, info.item)) tagPage = null;
+      refreshPickers();
+      renderCategoriesScreen();
+      showToast("Removed “" + info.item + "” from " + info.owner + ".");
     }
   });
 }
