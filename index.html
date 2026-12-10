@@ -1891,15 +1891,16 @@
       .note-lines > span:not(.tagpg-li) { display: block; }
       /* The notes list gives up height first, so Done and Add note stay on screen. */
       .modal-card > .info-notes { flex: 0 1 auto; min-height: 96px; }
-      .export-menu.menu-up { top: auto; bottom: calc(100% + 8px); }
-      body.menu-open .fan-main { opacity: 0; pointer-events: none; }
+      /* Menus sit over everything, the tab bar and the + button included. */
+      .export-menu { z-index: 100; }
       .modal-card textarea.note-body-input { max-height: 40vh; overflow-y: auto; }
       #session textarea.note-body-input { max-height: 30vh; overflow-y: auto; }
       .tagchip .xbtn { position: relative; }
       .tagchip .xbtn::after { content: ""; position: absolute; inset: -8px; }
       .toast-action { flex: none; height: 24px; padding: 0 8px; border: 0; background: none; color: var(--volt); font: inherit; text-transform: uppercase; }
       .toast-action[hidden] { display: none; }
-      .note-title-read.is-empty { height: 32px; line-height: 32px; font-size: 14px; font-weight: 500; }
+      .note-title-read.is-empty { height: 32px; line-height: 32px; font-size: 16px; font-weight: 400; }
+      .note-title-input::placeholder { font-family: var(--font-body); font-size: 16px; font-weight: 400; }
       #s-log-note { height: 90px; background: var(--surface); }
       .log-row { border-color: var(--stroke-subtle); border-radius: var(--radius-inset); }
       /* Chips: tag and category chips are filled, no border. */
@@ -1965,12 +1966,11 @@
       .cat-search-chev { display: inline-flex; flex: none; }
       mark.hl { background: none; color: var(--volt); }
       .tagpg { padding-bottom: 32px; }
-      .tagpg p { margin: 0; }
+      .tagpg p, .tagpg-top p { margin: 0; }
       .btn.tagpg-back { background: transparent; border-color: transparent; padding: 0 14px; }
       .tagpg-title { margin: 20px 0 0; color: var(--tag); overflow-wrap: break-word; }
       .tagpg-meta { margin-top: 6px; }
-      .tagpg-body { display: grid; gap: 16px; padding-top: 24px; }
-      .tagpg-stats { display: flex; gap: 8px; }
+      .tagpg-body { display: grid; gap: 16px; padding-top: 24px; }      .tagpg-stats { display: flex; gap: 8px; }
       .tagpg-stat { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: var(--surface); border-radius: 16px; }
       .tagpg-sections { display: grid; gap: 48px; }
       .tagpg-tips { display: grid; gap: 24px; padding: 14px 16px 16px; background: var(--surface); border-radius: 16px; }
@@ -2329,7 +2329,7 @@
     <input type="file" id="import-file" accept="application/json,.json" hidden />
     <input type="file" id="defaults-file" accept="application/json,.json" hidden />
 
-    <script src="data:application/javascript;base64,d2luZG93LkRBTkNFX0RBVEEgPSB7CiAiY2F0ZWdvcmllcyI6IFsKICB7CiAgICJuYW1lIjogIlN0eWxlIiwKICAgIml0ZW1zIjogWwogICAgIkhpcC1ob3AiLAogICAgIkZsZXhu4oCZIiwKICAgICJLcnVtcCIsCiAgICAiUG9wcGluZyIsCiAgICAiV2F2aW5nIiwKICAgICJHbGlkaW5nIiwKICAgICJUdXR0aW5nIiwKICAgICJNZWhuYXQiCiAgIF0KICB9LAogIHsKICAgIm5hbWUiOiAiQ29uY2VwdCIsCiAgICJpdGVtcyI6IFsKICAgICJQaXBlcyIsCiAgICAiVGhyZWFkcyIsCiAgICAiRml4ZWQgUG9pbnRzIiwKICAgICJUcmFjZXMiLAogICAgIkNvbm5lY3RzIiwKICAgICJTaW1vbiBTYXlzIiwKICAgICJMZWFkcyAmIEZvbGxvd3MiLAogICAgIlNlcGFyYXRlLCB0b2dldGhlciwgaW4gb3Bwb3NpdGlvbiIsCiAgICAiRm9sZHMiLAogICAgIkNvbnRvdXJzIiwKICAgICJSYWlscyIsCiAgICAiQnVpbGRzIiwKICAgICJTcGxpdHMiLAogICAgIkJyYWlkcyIsCiAgICAiTWlycm9ycyIsCiAgICAiQXhpcyBTaGlmdHMiLAogICAgIlJlbW90ZXMiLAogICAgIkZvdXIgQ29ybmVycyIKICAgXQogIH0sCiAgewogICAibmFtZSI6ICJCb2R5IFBhcnQiLAogICAiaXRlbXMiOiBbCiAgICAiSGVhZCIsCiAgICAiTmVjayIsCiAgICAiU2hvdWxkZXJzIiwKICAgICJIZWFkIHRvIFNob3VsZGVycyIsCiAgICAiQXJtcyIsCiAgICAiV3Jpc3RzICYgSGFuZHMiLAogICAgIkFybXMgJiBTaG91bGRlcnMiLAogICAgIkNoZXN0IiwKICAgICJVcHBlciBUb3JzbyIsCiAgICAiQmVsbHkgJiBCYWNrIiwKICAgICJIaXBzIiwKICAgICJMb3dlciBUb3JzbyIsCiAgICAiRnVsbCBUb3JzbyIsCiAgICAiTGVncyIsCiAgICAiS25lZXMiLAogICAgIkFua2xlcyAmIEZlZXQiLAogICAgIlVwcGVyIEJvZHkiLAogICAgIkxvd2VyIEJvZHkiLAogICAgIkZpbmdlcnMiLAogICAgIkVsYm93cyIKICAgXQogIH0sCiAgewogICAibmFtZSI6ICJUZXh0dXJlIiwKICAgIml0ZW1zIjogWwogICAgIk9vZXktR29vZXkiLAogICAgIkVsZWN0cmljaXR5IiwKICAgICJTdGlja3kiLAogICAgIkhlYXZ5IiwKICAgICJTdGFjY2F0byIsCiAgICAiRmx1aWQiLAogICAgIlNoYXJwIgogICBdCiAgfSwKICB7CiAgICJuYW1lIjogIlJoeXRobSIsCiAgICJpdGVtcyI6IFsKICAgICJUcmlwbGV0IiwKICAgICJCZWF0cyBPbmx5IiwKICAgICJMeXJpY2FsIFJoeXRobSIsCiAgICAiQmV0d2VlbiB0aGUgYmVhdHMiCiAgIF0KICB9LAogIHsKICAgIm5hbWUiOiAiRW5lcmd5IiwKICAgIml0ZW1zIjogWwogICAgIkludGVuc2UiLAogICAgIlNvZnQiLAogICAgIkVhc3kiCiAgIF0KICB9LAogIHsKICAgIm5hbWUiOiAiU2l6ZSIsCiAgICJpdGVtcyI6IFsKICAgICJNaWNybyIsCiAgICAiSW4gdGhlIGJvZHkiLAogICAgIlNtYWxsIiwKICAgICJNZWRpdW0iLAogICAgIkxhcmdlIiwKICAgICJEeW5hbWljIgogICBdCiAgfSwKICB7CiAgICJuYW1lIjogIkFuZ2xlIiwKICAgIml0ZW1zIjogWwogICAgIjQ1wrAiLAogICAgIkhvcml6b250YWwgb25seSIsCiAgICAiVmVydGljYWwgb25seSIsCiAgICAiUmlnaHQgYW5nbGVzIgogICBdCiAgfSwKICB7CiAgICJuYW1lIjogIkRpcmVjdGlvbiIsCiAgICJpdGVtcyI6IFsKICAgICJGcm9udCIsCiAgICAiU2lkZXMiLAogICAgIkJhY2sgJiBCZWhpbmQiLAogICAgIlRvcCIsCiAgICAiQm90dG9tIiwKICAgICJUb3AgJiBCb3R0b20iLAogICAgIkZyb250ICYgQmFjayIsCiAgICAiQmFja3dhcmRzIgogICBdCiAgfSwKICB7CiAgICJuYW1lIjogIkxldmVsIiwKICAgIml0ZW1zIjogWwogICAgIkZsb29yIiwKICAgICJTaXR0aW5nIiwKICAgICJLbmVlbGluZyIsCiAgICAiQ3JvdWNoIiwKICAgICJMb3dlciIsCiAgICAiTWlkIGxldmVsIiwKICAgICJTdGFuZGluZyBsZXZlbCIsCiAgICAiVXBwZXIiLAogICAgIkp1bXBpbmciCiAgIF0KICB9LAogIHsKICAgIm5hbWUiOiAiU3BlZWQiLAogICAiaXRlbXMiOiBbCiAgICAiUXVhZHJhdGljIEluLW91dCIsCiAgICAiRXhwb25lbnRpYWwgSW4tb3V0IiwKICAgICJQb3AgQm91bmNleSIsCiAgICAiRmFzdCBvciBTbG93IiwKICAgICJTbG93IiwKICAgICJGYXN0IgogICBdCiAgfSwKICB7CiAgICJuYW1lIjogIkNoYXJhY3RlciIsCiAgICJpdGVtcyI6IFtdCiAgfSwKICB7CiAgICJuYW1lIjogIlRlY2huaXF1ZSIsCiAgICJpdGVtcyI6IFsKICAgICJQaXZvdHMiLAogICAgIlNwaW5zIiwKICAgICJQb3BzICYgSGl0cyIsCiAgICAiRGltZSBzdG9wcyIsCiAgICAiVGlja3MiCiAgIF0KICB9LAogIHsKICAgIm5hbWUiOiAiVGlwcyIsCiAgICJpdGVtcyI6IFtdCiAgfSwKICB7CiAgICJuYW1lIjogIlRlYWNoZXIiLAogICAiaXRlbXMiOiBbXQogIH0KIF0sCiAibm90ZXMiOiBbCiAgewogICAiaWQiOiAic2FtcGxlLTEiLAogICAidGl0bGUiOiAiU2FtcGxlIG5vdGUg4oCUIHdpdGggdGFncyIsCiAgICJncm91cCI6ICJTYW1wbGVzIiwKICAgImJvZHkiOiAiU2FtcGxlIG5vdGUg4oCUIHdpdGggdGFnc1xuXG5UaGlzIGlzIGEgc2FtcGxlIG5vdGUsIGhlcmUgdG8gc2hvdyBob3cgdGFncyB3b3JrLiBJdHMgdGFncyBhcmUgVHJhY2VzIGFuZCBBcm1zIOKAlCBib3RoIGFyZSBpdGVtcyBpbiB0aGUgY2F0YWxvZywgc28gdGhpcyBub3RlIGFsc28gY291bnRzIGFzIGF0dGFjaGVkIHRvIGFueSBsYWIgdGhhdCB1c2VzIHRoZW0g4oCUIHBsdXMg4oCcc2FtcGxl4oCdLCBhIGZyZWUgdGFnIHRoYXQncyBqdXN0IGEgd29yZC5cblxuRGVsZXRlIG1lIHdoZW5ldmVyOyBJJ20gb25seSBhbiBleGFtcGxlLiIKICB9LAogIHsKICAgImlkIjogInNhbXBsZS0yIiwKICAgInRpdGxlIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICJncm91cCI6ICJTYW1wbGVzIiwKICAgImJvZHkiOiAiU2FtcGxlIG5vdGUgbGFiIOKAlCB2aWV3IGl0IGluIE5vdGVzLCBvciBxdWV1ZSBpdCBpbiB0aGUgVGltZXIuIgogIH0sCiAgewogICAiaWQiOiAic2FtcGxlLTMiLAogICAidGl0bGUiOiAiU2FtcGxlIG5vdGUg4oCUIHNwbGl0IG1lIiwKICAgImdyb3VwIjogIlNhbXBsZXMiLAogICAiYm9keSI6ICJTYW1wbGUgbm90ZSDigJQgc3BsaXQgbWVcblxuRmlyc3QgaWRlYTogdHJhY2UgYSBzaGFwZSB3aXRoIG9uZSBoYW5kLCB0aGVuIGFuc3dlciBpdCB3aXRoIHRoZSBvdGhlci5cblxuU2Vjb25kIGlkZWE6IGhvbGQgb25lIHBvaW50IGZpeGVkIGluIHNwYWNlIGFuZCBsZXQgZXZlcnl0aGluZyBlbHNlIHRyYXZlbCBhcm91bmQgaXQuXG5cblRoaXJkIGlkZWE6IHJ1biB0aGUgc2FtZSBwaHJhc2UgYXQgaGFsZiBzaXplLCB0aGVuIGF0IGRvdWJsZSBzaXplLlxuXG5PcGVuIFNwbGl0IG9uIHRoaXMgbm90ZSBhbmQgZWFjaCBpZGVhIGJlY29tZXMgYSBub3RlIG9mIGl0cyBvd24uIgogIH0KIF0sCiAibm90ZUdyb3VwcyI6IFsKICAiU2FtcGxlcyIKIF0sCiAiY3VzdG9tSXRlbXMiOiB7CiAgIlRlY2huaXF1ZSI6IFsKICAgIlZpYnJhdGlvbiIsCiAgICJQbGFjZW1lbnRzIgogIF0sCiAgIlN0eWxlIjogWwogICAiTGlxdWlkIgogIF0sCiAgIlRlYWNoZXIiOiBbCiAgICJHaWZ0ZWQiLAogICAiT2NlYW4iLAogICAiSGF6ZSIsCiAgICJNaW5oIgogIF0sCiAgIlRpcHMiOiBbCiAgICJDb21taXQhIiwKICAgIkJyZWF0aGUiLAogICAiTW92ZSB3aXRoIGludGVudGlvbiIsCiAgICJUYWtlIHlvdXIgdGltZSIKICBdLAogICJDaGFyYWN0ZXIiOiBbCiAgICJNYW5uZXJpc21zIiwKICAgIkdlc3R1cmVzIgogIF0sCiAgIlRleHR1cmUiOiBbCiAgICJUZW5zaW9uIHNjYWxlIgogIF0KIH0sCiAidXNlck5vdGVzIjogW10sCiAibm90ZVRhZ3MiOiB7CiAgInNhbXBsZS0xIjogWwogICAiVHJhY2VzIiwKICAgIkFybXMiLAogICAic2FtcGxlIgogIF0KIH0sCiAiaGlkZGVuTm90ZXMiOiBbXQp9Owo="></script>
+    <script src="data:application/javascript;base64,d2luZG93LkRBTkNFX0RBVEEgPSB7CiAiY2F0ZWdvcmllcyI6IFsKICB7CiAgICJuYW1lIjogIlN0eWxlIiwKICAgIml0ZW1zIjogWwogICAgIkhpcC1ob3AiLAogICAgIkZsZXhu4oCZIiwKICAgICJLcnVtcCIsCiAgICAiUG9wcGluZyIsCiAgICAiV2F2aW5nIiwKICAgICJHbGlkaW5nIiwKICAgICJUdXR0aW5nIiwKICAgICJNZWhuYXQiCiAgIF0KICB9LAogIHsKICAgIm5hbWUiOiAiQ29uY2VwdCIsCiAgICJpdGVtcyI6IFsKICAgICJQaXBlcyIsCiAgICAiVGhyZWFkcyIsCiAgICAiRml4ZWQgUG9pbnRzIiwKICAgICJUcmFjZXMiLAogICAgIkNvbm5lY3RzIiwKICAgICJTaW1vbiBTYXlzIiwKICAgICJMZWFkcyAmIEZvbGxvd3MiLAogICAgIlNlcGFyYXRlLCB0b2dldGhlciwgaW4gb3Bwb3NpdGlvbiIsCiAgICAiRm9sZHMiLAogICAgIkNvbnRvdXJzIiwKICAgICJSYWlscyIsCiAgICAiQnVpbGRzIiwKICAgICJTcGxpdHMiLAogICAgIkJyYWlkcyIsCiAgICAiTWlycm9ycyIsCiAgICAiQXhpcyBTaGlmdHMiLAogICAgIlJlbW90ZXMiLAogICAgIkZvdXIgQ29ybmVycyIKICAgXQogIH0sCiAgewogICAibmFtZSI6ICJCb2R5IFBhcnQiLAogICAiaXRlbXMiOiBbCiAgICAiSGVhZCIsCiAgICAiTmVjayIsCiAgICAiU2hvdWxkZXJzIiwKICAgICJIZWFkIHRvIFNob3VsZGVycyIsCiAgICAiQXJtcyIsCiAgICAiV3Jpc3RzICYgSGFuZHMiLAogICAgIkFybXMgJiBTaG91bGRlcnMiLAogICAgIkNoZXN0IiwKICAgICJVcHBlciBUb3JzbyIsCiAgICAiQmVsbHkgJiBCYWNrIiwKICAgICJIaXBzIiwKICAgICJMb3dlciBUb3JzbyIsCiAgICAiRnVsbCBUb3JzbyIsCiAgICAiTGVncyIsCiAgICAiS25lZXMiLAogICAgIkFua2xlcyAmIEZlZXQiLAogICAgIlVwcGVyIEJvZHkiLAogICAgIkxvd2VyIEJvZHkiLAogICAgIkZpbmdlcnMiLAogICAgIkVsYm93cyIKICAgXQogIH0sCiAgewogICAibmFtZSI6ICJUZXh0dXJlIiwKICAgIml0ZW1zIjogWwogICAgIk9vZXktR29vZXkiLAogICAgIkVsZWN0cmljaXR5IiwKICAgICJTdGlja3kiLAogICAgIkhlYXZ5IiwKICAgICJTdGFjY2F0byIsCiAgICAiRmx1aWQiLAogICAgIlNoYXJwIgogICBdCiAgfSwKICB7CiAgICJuYW1lIjogIlJoeXRobSIsCiAgICJpdGVtcyI6IFsKICAgICJUcmlwbGV0IiwKICAgICJCZWF0cyBPbmx5IiwKICAgICJMeXJpY2FsIFJoeXRobSIsCiAgICAiQmV0d2VlbiB0aGUgYmVhdHMiCiAgIF0KICB9LAogIHsKICAgIm5hbWUiOiAiRW5lcmd5IiwKICAgIml0ZW1zIjogWwogICAgIkludGVuc2UiLAogICAgIlNvZnQiLAogICAgIkVhc3kiCiAgIF0KICB9LAogIHsKICAgIm5hbWUiOiAiU2l6ZSIsCiAgICJpdGVtcyI6IFsKICAgICJNaWNybyIsCiAgICAiSW4gdGhlIGJvZHkiLAogICAgIlNtYWxsIiwKICAgICJNZWRpdW0iLAogICAgIkxhcmdlIiwKICAgICJEeW5hbWljIgogICBdCiAgfSwKICB7CiAgICJuYW1lIjogIkFuZ2xlIiwKICAgIml0ZW1zIjogWwogICAgIjQ1wrAiLAogICAgIkhvcml6b250YWwgb25seSIsCiAgICAiVmVydGljYWwgb25seSIsCiAgICAiUmlnaHQgYW5nbGVzIgogICBdCiAgfSwKICB7CiAgICJuYW1lIjogIkRpcmVjdGlvbiIsCiAgICJpdGVtcyI6IFsKICAgICJGcm9udCIsCiAgICAiU2lkZXMiLAogICAgIkJhY2sgJiBCZWhpbmQiLAogICAgIlRvcCIsCiAgICAiQm90dG9tIiwKICAgICJUb3AgJiBCb3R0b20iLAogICAgIkZyb250ICYgQmFjayIsCiAgICAiQmFja3dhcmRzIgogICBdCiAgfSwKICB7CiAgICJuYW1lIjogIkxldmVsIiwKICAgIml0ZW1zIjogWwogICAgIkZsb29yIiwKICAgICJTaXR0aW5nIiwKICAgICJLbmVlbGluZyIsCiAgICAiQ3JvdWNoIiwKICAgICJMb3dlciIsCiAgICAiTWlkIGxldmVsIiwKICAgICJTdGFuZGluZyBsZXZlbCIsCiAgICAiVXBwZXIiLAogICAgIkp1bXBpbmciCiAgIF0KICB9LAogIHsKICAgIm5hbWUiOiAiU3BlZWQiLAogICAiaXRlbXMiOiBbCiAgICAiUXVhZHJhdGljIEluLW91dCIsCiAgICAiRXhwb25lbnRpYWwgSW4tb3V0IiwKICAgICJQb3AgQm91bmNleSIsCiAgICAiRmFzdCBvciBTbG93IiwKICAgICJTbG93IiwKICAgICJGYXN0IgogICBdCiAgfSwKICB7CiAgICJuYW1lIjogIkNoYXJhY3RlciIsCiAgICJpdGVtcyI6IFtdCiAgfSwKICB7CiAgICJuYW1lIjogIlRlY2huaXF1ZSIsCiAgICJpdGVtcyI6IFsKICAgICJQaXZvdHMiLAogICAgIlNwaW5zIiwKICAgICJQb3BzICYgSGl0cyIsCiAgICAiRGltZSBzdG9wcyIsCiAgICAiVGlja3MiCiAgIF0KICB9LAogIHsKICAgIm5hbWUiOiAiVGlwcyIsCiAgICJpdGVtcyI6IFtdCiAgfSwKICB7CiAgICJuYW1lIjogIlByaW5jaXBsZXMiLAogICAiaXRlbXMiOiBbCiAgICAiUG9zdHVyZSIsCiAgICAiR3Jvb3ZlIiwKICAgICJIaXN0b3J5IiwKICAgICJTdHlsZSBtYXJrZXJzIgogICBdCiAgfSwKICB7CiAgICJuYW1lIjogIlRlYWNoZXIiLAogICAiaXRlbXMiOiBbXQogIH0KIF0sCiAibm90ZXMiOiBbCiAgewogICAiaWQiOiAic2FtcGxlLTEiLAogICAidGl0bGUiOiAiU2FtcGxlIG5vdGUg4oCUIHdpdGggdGFncyIsCiAgICJncm91cCI6ICJTYW1wbGVzIiwKICAgImJvZHkiOiAiU2FtcGxlIG5vdGUg4oCUIHdpdGggdGFnc1xuXG5UaGlzIGlzIGEgc2FtcGxlIG5vdGUsIGhlcmUgdG8gc2hvdyBob3cgdGFncyB3b3JrLiBJdHMgdGFncyBhcmUgVHJhY2VzIGFuZCBBcm1zIOKAlCBib3RoIGFyZSBpdGVtcyBpbiB0aGUgY2F0YWxvZywgc28gdGhpcyBub3RlIGFsc28gY291bnRzIGFzIGF0dGFjaGVkIHRvIGFueSBsYWIgdGhhdCB1c2VzIHRoZW0g4oCUIHBsdXMg4oCcc2FtcGxl4oCdLCBhIGZyZWUgdGFnIHRoYXQncyBqdXN0IGEgd29yZC5cblxuRGVsZXRlIG1lIHdoZW5ldmVyOyBJJ20gb25seSBhbiBleGFtcGxlLiIKICB9LAogIHsKICAgImlkIjogInNhbXBsZS0yIiwKICAgInRpdGxlIjogIlNhbXBsZSBub3RlIGxhYiIsCiAgICJncm91cCI6ICJTYW1wbGVzIiwKICAgImJvZHkiOiAiU2FtcGxlIG5vdGUgbGFiIOKAlCB2aWV3IGl0IGluIE5vdGVzLCBvciBxdWV1ZSBpdCBpbiB0aGUgVGltZXIuIgogIH0sCiAgewogICAiaWQiOiAic2FtcGxlLTMiLAogICAidGl0bGUiOiAiU2FtcGxlIG5vdGUg4oCUIHNwbGl0IG1lIiwKICAgImdyb3VwIjogIlNhbXBsZXMiLAogICAiYm9keSI6ICJTYW1wbGUgbm90ZSDigJQgc3BsaXQgbWVcblxuRmlyc3QgaWRlYTogdHJhY2UgYSBzaGFwZSB3aXRoIG9uZSBoYW5kLCB0aGVuIGFuc3dlciBpdCB3aXRoIHRoZSBvdGhlci5cblxuU2Vjb25kIGlkZWE6IGhvbGQgb25lIHBvaW50IGZpeGVkIGluIHNwYWNlIGFuZCBsZXQgZXZlcnl0aGluZyBlbHNlIHRyYXZlbCBhcm91bmQgaXQuXG5cblRoaXJkIGlkZWE6IHJ1biB0aGUgc2FtZSBwaHJhc2UgYXQgaGFsZiBzaXplLCB0aGVuIGF0IGRvdWJsZSBzaXplLlxuXG5PcGVuIFNwbGl0IG9uIHRoaXMgbm90ZSBhbmQgZWFjaCBpZGVhIGJlY29tZXMgYSBub3RlIG9mIGl0cyBvd24uIgogIH0KIF0sCiAibm90ZUdyb3VwcyI6IFsKICAiU2FtcGxlcyIKIF0sCiAiY3VzdG9tSXRlbXMiOiB7CiAgIlRlY2huaXF1ZSI6IFsKICAgIlZpYnJhdGlvbiIsCiAgICJQbGFjZW1lbnRzIgogIF0sCiAgIlN0eWxlIjogWwogICAiTGlxdWlkIgogIF0sCiAgIlRlYWNoZXIiOiBbCiAgICJHaWZ0ZWQiLAogICAiT2NlYW4iLAogICAiSGF6ZSIsCiAgICJNaW5oIgogIF0sCiAgIlRpcHMiOiBbCiAgICJDb21taXQhIiwKICAgIkJyZWF0aGUiLAogICAiTW92ZSB3aXRoIGludGVudGlvbiIsCiAgICJUYWtlIHlvdXIgdGltZSIKICBdLAogICJDaGFyYWN0ZXIiOiBbCiAgICJNYW5uZXJpc21zIiwKICAgIkdlc3R1cmVzIgogIF0sCiAgIlRleHR1cmUiOiBbCiAgICJUZW5zaW9uIHNjYWxlIgogIF0KIH0sCiAidXNlck5vdGVzIjogW10sCiAibm90ZVRhZ3MiOiB7CiAgInNhbXBsZS0xIjogWwogICAiVHJhY2VzIiwKICAgIkFybXMiLAogICAic2FtcGxlIgogIF0KIH0sCiAiaGlkZGVuTm90ZXMiOiBbXQp9Owo="></script>
     <script>
 "use strict";
 
@@ -2377,7 +2377,7 @@ var FALLBACK_BAKED = {
    the old document — the build that kept an inflated safe-area inset
    as empty space under the tab bar, for one) and init() reloads once
    to pick up the fresh document. */
-var BUILD_ID = "2026-12-09.90";
+var BUILD_ID = "2026-12-09.95";
 
 /* ---------------- bottom inset + host clearance (batches .57–.58) ----------------
    What was measured, and why this replaces the old defences: her
@@ -4564,17 +4564,45 @@ function showToast(message, action) {
   toastTimer = setTimeout(function () { t.hidden = true; }, action ? 5000 : 3000);
 }
 /* Every render path builds its own menus and note boxes, so one
-   watcher fits them as they land: a dropdown with no room above the
-   tab bar opens upward, and a note box grows to fit its text. */
+   watcher fits them as they land. A dropdown is pinned to the screen
+   beside its wrapper so no scroller clips it and it covers the tab
+   bar, opening upward only when it would run off the bottom; it
+   follows the wrapper on scroll. A note box grows to fit its text. */
+function pinMenu(menu) {
+  var a = menu.parentElement.getBoundingClientRect();
+  var vw = document.documentElement.clientWidth;
+  menu.style.position = "fixed";
+  menu.style.bottom = "auto";
+  menu.style.left = "auto";
+  menu.style.right = Math.max(8, vw - a.right) + "px";
+  var h = menu.offsetHeight;
+  var top = a.bottom + 8;
+  if (top + h > window.innerHeight - 8 && a.top - 8 - h >= 8) top = a.top - 8 - h;
+  menu.style.top = top + "px";
+}
+/* A transformed ancestor would turn fixed into absolute. */
+function canPinMenu(menu) {
+  for (var e = menu.parentElement; e && e !== document.body; e = e.parentElement) {
+    var cs = getComputedStyle(e);
+    if (cs.transform !== "none" || cs.filter !== "none" || /paint|layout|strict|content/.test(cs.contain)) return false;
+  }
+  return true;
+}
 function placeMenu(menu) {
   if (!menu.offsetParent || menu.classList.contains("menu-placed")) return;
   menu.classList.add("menu-placed");
-  var bar = document.getElementById("tabbar");
-  var floor = bar && !bar.hidden ? bar.getBoundingClientRect().top : window.innerHeight;
-  if (menu.getBoundingClientRect().bottom <= floor - 8) return;
-  menu.classList.add("menu-up");
-  if (menu.getBoundingClientRect().top < 8) menu.classList.remove("menu-up");
+  /* The category menus and the sort menus place themselves. */
+  if (menu.classList.contains("cat-menu") || menu.classList.contains("lf-menu")) return;
+  if (!canPinMenu(menu)) return;
+  menu.classList.add("menu-pinned");
+  pinMenu(menu);
+  requestAnimationFrame(function () { if (menu.isConnected) pinMenu(menu); });
 }
+document.addEventListener("scroll", function () {
+  document.querySelectorAll(".export-menu.menu-pinned").forEach(function (m) {
+    if (m.getClientRects().length) pinMenu(m);
+  });
+}, true);
 function growNoteBox(ta) {
   if (!ta.offsetParent) return;
   var sc = ta.parentElement;
@@ -4587,7 +4615,6 @@ function growNoteBox(ta) {
 }
 function fitDynamicUI() {
   document.querySelectorAll(".export-menu:not(.menu-placed)").forEach(placeMenu);
-  document.body.classList.toggle("menu-open", !!document.querySelector(".export-menu.menu-placed"));
   document.querySelectorAll("textarea.note-body-input:not([data-grown])").forEach(function (ta) {
     if (!ta.offsetParent) return;
     ta.setAttribute("data-grown", "");
@@ -11969,10 +11996,8 @@ function notesLinkTag() {
 function tagLinkCardHTML(name) {
   var t = tagPageTarget(name);
   var d = tagPageData(t);
-  var tips = 0;
-  d.tips.forEach(function (g) { tips += g.notes.length; });
   var meta = [t.kind === "cat" ? "Category" : t.kind === "item" ? t.owner : "Tag"];
-  if (tips) meta.push(tips + (tips === 1 ? " tip" : " tips"));
+  d.boxes.forEach(function (b) { meta.push(b.count + " " + (b.count === 1 ? b.def.one : b.def.many)); });
   meta.push(tagPageCount(d.notes.length), d.labs.length + (d.labs.length === 1 ? " lab" : " labs"));
   var h = '<button type="button" class="tag-link-card" data-tag-link="' + esc(t.name) + '" aria-label="Open the tag page for ' + esc(t.name) + '">';
   h += '<span class="tag-link-text"><span class="t-label-s volt">Tag page</span><span class="tag-link-name">' + esc(t.name) + '</span><span class="tag-link-meta">' + esc(meta.join(" · ")) + "</span></span>";
@@ -12940,16 +12965,16 @@ function catPageBodyHTML(cats) {
 }
 /* Tag pages: everything carrying one tag, gathered on one page. A
    category is a tag too — its page gathers the category's own tag
-   and every item in it. Tips are notes that also carry the Tips
-   category or one of its items, grouped by that tip; the rest
+   and every item in it. Notes that also carry a boxed category
+   (Tips, Principles) or one of its items gather in that category's
+   box, one heading per item in the category's order; the rest
    group by the other tags they carry, and notes with nothing
    else land in Solo notes. */
+var TAGPG_BOXES = [
+  { name: "Tips", id: "tips", general: "General tips", one: "tip", many: "tips" },
+  { name: "Principles", id: "principles", general: "General principles", one: "principle", many: "principles" },
+];
 function sameTag(a, b) { return String(a).toLowerCase() === String(b).toLowerCase(); }
-function tipsCategory() {
-  var found = null;
-  catalogAll().forEach(function (c) { if (!found && sameTag(c.name, "Tips")) found = c; });
-  return found;
-}
 /* Where a tag's page lives: a category's own name opens the category
    page, an item opens under its category, anything else is a loose
    tag. */
@@ -12994,7 +13019,7 @@ function openTagPage(name, owner, kind, back) {
   catMenuFor = null;
   if (state.tab !== "categories") switchTab("categories");
   else renderCategoriesScreen();
-  var v = document.getElementById("view-categories");
+  var v = viewScroller(document.getElementById("view-categories"));
   if (v) v.scrollTop = 0;
 }
 function closeTagPage() {
@@ -13021,24 +13046,29 @@ function tagPageData(tp) {
   var cat = tp.kind === "cat" ? findCatalogCategory(tp.name) : null;
   var names = [tp.name].concat(cat ? cat.items : []);
   function isMine(t) { return names.some(function (n) { return sameTag(n, t); }); }
-  var tc = tipsCategory();
-  var tipItems = tc ? tc.items : [];
-  /* "" is the Tips category's own tag: General tips. */
-  function tipGroupOf(t) {
-    if (sameTag(t, "Tips")) return "";
-    for (var i = 0; i < tipItems.length; i++) if (sameTag(tipItems[i], t)) return tipItems[i];
+  var cats = catalogAll();
+  var boxes = TAGPG_BOXES.map(function (b) {
+    var c = null;
+    cats.forEach(function (x) { if (!c && sameTag(x.name, b.name)) c = x; });
+    return { def: b, items: c ? c.items : [], groups: {} };
+  });
+  /* key "" is the boxed category's own tag: its general heading. */
+  function boxOf(t) {
+    for (var i = 0; i < boxes.length; i++) {
+      if (sameTag(t, boxes[i].def.name)) return { box: boxes[i], key: "" };
+      for (var j = 0; j < boxes[i].items.length; j++) if (sameTag(boxes[i].items[j], t)) return { box: boxes[i], key: boxes[i].items[j] };
+    }
     return null;
   }
-  var tipGroups = {};
   var pending = [];
   var solo = [];
   var notes = allUnifiedNotes().filter(function (n) { return (state.noteTags[n.key] || []).some(isMine); });
   notes.forEach(function (n) {
     var tags = state.noteTags[n.key] || [];
-    var tip = null;
-    tags.forEach(function (t) { if (tip === null) tip = tipGroupOf(t); });
-    if (tip !== null) {
-      (tipGroups[tip] = tipGroups[tip] || []).push({ note: n, tags: [] });
+    var hit = null;
+    tags.forEach(function (t) { if (!hit) hit = boxOf(t); });
+    if (hit) {
+      (hit.box.groups[hit.key] = hit.box.groups[hit.key] || []).push({ note: n, tags: [] });
       return;
     }
     var rest = tags.filter(function (t) { return !sameTag(t, tp.name); });
@@ -13070,9 +13100,15 @@ function tagPageData(tp) {
     else more.push({ note: t.notes[0].note, tags: t.notes[0].all });
   });
   threadList.sort(function (a, b) { return b.notes.length - a.notes.length || a.label.localeCompare(b.label); });
-  var tips = [];
-  if (tipGroups[""]) tips.push({ label: "General tips", notes: tipGroups[""] });
-  tipItems.forEach(function (it) { if (tipGroups[it]) tips.push({ label: it, notes: tipGroups[it] }); });
+  var boxed = [];
+  boxes.forEach(function (b) {
+    var groups = [];
+    if (b.groups[""]) groups.push({ label: b.def.general, notes: b.groups[""] });
+    b.items.forEach(function (it) { if (b.groups[it]) groups.push({ label: it, notes: b.groups[it] }); });
+    var count = 0;
+    groups.forEach(function (g) { count += g.notes.length; });
+    if (groups.length) boxed.push({ def: b.def, groups: groups, count: count });
+  });
   var labs = allLabs().filter(function (lab) {
     if (lab.noteKey) return (state.noteTags[lab.noteKey] || []).some(isMine);
     if (isWildLab(lab)) return tp.kind === "cat" && lab.wildCats.some(function (c) { return sameTag(c, tp.name); });
@@ -13094,19 +13130,15 @@ function tagPageData(tp) {
     last = Math.max(last, st.last || 0);
     sessions += st.count || 0;
   });
-  return { notes: notes, tips: tips, threads: threadList, more: more, solo: solo, labs: labs, listLabs: listLabs, promptFor: promptFor, last: last, sessions: sessions };
+  return { notes: notes, boxes: boxed, threads: threadList, more: more, solo: solo, labs: labs, listLabs: listLabs, promptFor: promptFor, last: last, sessions: sessions };
 }
 function tagPageAgo(ms) {
   if (!ms) return "—";
-  var day = 86400000;
-  var start = new Date(); start.setHours(0, 0, 0, 0);
-  if (ms >= start.getTime()) return "Today";
-  var days = Math.ceil((start.getTime() - ms) / day);
-  if (days === 1) return "Yesterday";
-  if (days < 7) return days + "d ago";
+  var yearAgo = new Date();
+  yearAgo.setFullYear(yearAgo.getFullYear() - 1);
   var d = new Date(ms);
-  var label = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  return d.getFullYear() === new Date().getFullYear() ? label : label + " " + d.getFullYear();
+  if (ms <= yearAgo.getTime()) return String(d.getFullYear());
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 /* Pasted lists (Apple Notes' ⁃ and tab, dashes, 1.) become hanging
    bullets, so a wrapped line lines up under its own text. */
@@ -13241,7 +13273,8 @@ function tagPageHTML(tp) {
   h += "</div></div>";
   h += '<h2 class="tagpg-title">' + esc(tp.name) + "</h2>";
   h += '<p class="t-text-m dim tagpg-meta">' + esc(meta.join(" · ")) + "</p>";
-  h += '<div class="tagpg-body">';
+  var head = h;
+  h = '<div class="tagpg-body">';
   h += '<div class="tagpg-stats">';
   /* Older backups kept session counts but no dates, so a page with
      runs and no date shows the count instead of a blank. */
@@ -13253,7 +13286,7 @@ function tagPageHTML(tp) {
   var threaded = d.more.length;
   d.threads.forEach(function (t) { threaded += t.notes.length; });
   var jumps = [];
-  if (d.tips.length) jumps.push(["tips", "Tips"]);
+  d.boxes.forEach(function (b) { jumps.push([b.def.id, b.def.name]); });
   if (threaded) jumps.push(["notes", "Notes"]);
   if (d.solo.length) jumps.push(["solo", "Solo notes"]);
   if (d.listLabs.length) jumps.push(["labs", "Labs"]);
@@ -13271,13 +13304,13 @@ function tagPageHTML(tp) {
     list.forEach(function (e) { out += tagPageNoteHTML(e, d); });
     return out + "</div>";
   }
-  if (d.tips.length) {
-    h += '<section class="tagpg-tips" id="tagpg-sec-tips" aria-label="Tips"><p class="t-label-s tagpg-volt">Tips</p><div class="tagpg-tip-groups">';
-    d.tips.forEach(function (g) {
+  d.boxes.forEach(function (b) {
+    h += '<section class="tagpg-tips" id="tagpg-sec-' + b.def.id + '" aria-label="' + esc(b.def.name) + '"><p class="t-label-s tagpg-volt">' + esc(b.def.name) + '</p><div class="tagpg-tip-groups">';
+    b.groups.forEach(function (g) {
       h += '<div class="tagpg-tip"><p class="t-heading fd tagpg-volt">' + esc(g.label) + "</p>" + notesHTML(g.notes) + "</div>";
     });
     h += "</div></section>";
-  }
+  });
   if (threaded) {
     h += '<section class="tagpg-group" id="tagpg-sec-notes" aria-label="Notes with other tags"><div class="tagpg-head"><span class="t-label-s tagpg-volt">Notes with other tags</span><span class="small dim">' + tagPageCount(threaded) + "</span></div>";
     d.threads.forEach(function (t) {
@@ -13305,7 +13338,7 @@ function tagPageHTML(tp) {
     h += "</div></section>";
   }
   h += "</div></div>";
-  return h;
+  return { head: head, body: h };
 }
 /* Move, Clear and a deleted category can leave an open item page
    pointing at a category that no longer holds it: follow the item
@@ -13322,8 +13355,8 @@ function syncTagPageOwner() {
 function renderTagPage(el) {
   syncTagPageOwner();
   if (tagPage.kind === "cat" && !findCatalogCategory(tagPage.name)) { tagPage = null; renderCategoriesScreen(); return; }
-  el.classList.remove("split");
-  el.innerHTML = '<div class="tagpg">' + tagPageHTML(tagPage) + "</div>";
+  var pg = tagPageHTML(tagPage);
+  renderSplitView(el, '<div class="tagpg-top">' + pg.head + "</div>", '<div class="tagpg">' + pg.body + "</div>");
   document.getElementById("tagpg-back").addEventListener("click", closeTagPage);
   document.getElementById("tagpg-menu").addEventListener("click", function () { tagPageMenuOpen = !tagPageMenuOpen; renderCategoriesScreen(); });
   var menuClose = document.getElementById("tagpg-menu-close");
@@ -13477,18 +13510,7 @@ function renderCategoriesScreen() {
      live rect (rule 7.10) — position:fixed, so the category
      card's overflow:hidden can't clip it, clamped inside the
      viewport with an 8px margin; the backdrop tap closes it. */
-  var catMenuEl = el.querySelector(".cat-menu");
-  if (catMenuEl) {
-    var selChip = el.querySelector(".cat-item-box.sel, .cat-head-menu[aria-expanded=\"true\"]");
-    if (selChip) {
-      var cr = selChip.getBoundingClientRect();
-      catMenuEl.style.position = "fixed";
-      catMenuEl.style.top = (cr.bottom + 6) + "px";
-      catMenuEl.style.left = Math.max(8, Math.min(cr.left, window.innerWidth - catMenuEl.offsetWidth - 8)) + "px";
-      catMenuEl.style.right = "auto";
-      catMenuEl.style.zIndex = "60";
-    }
-  }
+  positionCatMenu();
   el.querySelectorAll("[data-cat-menu-close]").forEach(function (b) {
     b.addEventListener("click", function () { catSel = null; renderCategoriesScreen(); });
   });
@@ -13742,6 +13764,25 @@ function parseCatKey(key) {
   var parts = String(key).split("");
   return { isUncat: parts[0] === "u", owner: parts[1] || "", item: parts.slice(2).join("") };
 }
+/* The tiny menu is fixed, so the category card's overflow:hidden
+   can't clip it, and placed from the selected chip's live rect:
+   under it, or over it when it would run off the screen. It follows
+   the chip whenever the page scrolls. */
+function positionCatMenu() {
+  var el = document.getElementById("view-categories");
+  var menu = el && el.querySelector(".cat-menu");
+  var chip = el && el.querySelector(".cat-item-box.sel, .cat-head-menu[aria-expanded=\"true\"]");
+  if (!menu || !chip) return;
+  var cr = chip.getBoundingClientRect();
+  var h = menu.offsetHeight;
+  var top = cr.bottom + 6;
+  if (top + h > window.innerHeight - 8 && cr.top - 6 - h >= 8) top = cr.top - 6 - h;
+  menu.style.position = "fixed";
+  menu.style.top = top + "px";
+  menu.style.left = Math.max(8, Math.min(cr.left, window.innerWidth - menu.offsetWidth - 8)) + "px";
+  menu.style.right = "auto";
+}
+document.addEventListener("scroll", positionCatMenu, true);
 function catItemChipHTML(owner, item, isUncat, hl) {
   var key = catKeyOf(owner, item, isUncat);
   var sel = catSel === key;
