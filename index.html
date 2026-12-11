@@ -1708,7 +1708,6 @@
          (8) Move toast names the destination — doMoveCatItem,
          re-verified end to end this build. */
       .cat-item-wrap { position: relative; }
-      .export-menu.cat-menu { width: 176px; }
       .queue-ord { display: flex; flex-direction: column; align-items: center; flex: none; }
       .queue-ord .stepper { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
       .queue-ord .stepper > svg.ic { width: 12px; height: 12px; }
@@ -1886,10 +1885,29 @@
       .queue-list { margin-top: 24px; }
       .queue-add-slot { border-color: var(--queue); color: var(--queue); }
       .queue-title-wrap { white-space: normal; overflow-wrap: break-word; }
-      .ghost-stack { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 28px; }
-      .ghost-item { background: none; border: none; padding: 0; color: var(--dim); cursor: pointer; }
-      .ghost-1 { opacity: 0.6; }
-      .ghost-2 { opacity: 0.3; }
+      /* Count-in and overtime ("ready"): green over a dark teal wash.
+         The count-in blinks the time the clock starts at; overtime
+         holds it at 0:00 with the count up small above it. The line
+         over the clock hangs off it (absolute), so the lab's text
+         sits in the same place in every phase. */
+      #session.ready { background: linear-gradient(180deg, #11272a 0%, #141516 100%); }
+      #session.ready .session-clock, #session.ready .clock-top { color: var(--accent); }
+      #session.ready .session-bar > i { background: var(--accent); }
+      #session.ready .session-items .kicker, #session.ready .session-items .kicker *, #session.ready .session-slotblock > .kicker, #session.ready .session-slotblock > .kicker * { color: var(--accent); }
+      #session .countin-kicker { color: var(--dim); }
+      #session .session-clock-wrap { position: relative; flex: none; }
+      #session .session-clock-wrap .session-clock { margin: 0; }
+      #session .clock-top { position: absolute; left: 0; right: 0; bottom: 100%; margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+      #session .countin-starts { margin-bottom: 8px; }
+      #session .countin-time { animation: countin-blink 1.2s ease-in-out infinite; }
+      @keyframes countin-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+      #session .skipbtn.skip-done { color: var(--queue); }
+      /* In turn: the other items float behind the stage. */
+      #session .inturn-float { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+      #session.inturn .session-topbar, #session.inturn .session-center > :not(.inturn-float), #session.inturn .session-transport { position: relative; z-index: 1; }
+      #session .session-slotblock.it-in > p { animation: it-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+      @keyframes it-in { from { opacity: 0; transform: translateY(10px) scale(0.97); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+      @media (prefers-reduced-motion: reduce) { #session .countin-time, #session .session-slotblock.it-in > p { animation: none; } }
       .done-title { margin: 0; }
       .done-summary { margin: 6px 0 0; }
       .done-label { color: var(--dim2); }
@@ -2034,7 +2052,7 @@
       .t-label-s, .flabel, .ctl-label, .stage-field-label, .kicker, .cond-kind, .tag-drop .hint, #tabbar button, .queue-kind, .note-prompt-tag, .note-pager-count, .lab-notes-head, .done-label, .party-caption .party-era, .party-sheet .party-era, .party-row dt { font-family: var(--font-ui); font-size: 11px; font-weight: 700; line-height: normal; letter-spacing: 0.06em; text-transform: uppercase; }
       .t-body-l, .field, .tag-input, .search-input, .tag-drop button, .move-list .btn, .note-pre, .note-pre-plain, .note-body-input, .tagpg-note-body { font-family: var(--font-body); font-size: 16px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
       .field, .tag-input, .search-input { line-height: normal; }
-      .t-body, body, .base, .modal-body, .bloom-preview, .cond-summary, .today-hint, .note-excerpt, .midnote-text, .done-note-line, .info-rows, .info-note-body, .info-notes-empty, .ghost-1 { font-family: var(--font-body); font-size: 14px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
+      .t-body, body, .base, .modal-body, .bloom-preview, .cond-summary, .today-hint, .note-excerpt, .midnote-text, .done-note-line, .info-rows, .info-note-body, .info-notes-empty { font-family: var(--font-body); font-size: 14px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
       .t-body-medium, .log-row .t, .lab-note-line .t, .lab-note-box .t, .prompt-check-label, .load-summary, .ctl-stepper .ctl-val, .info-row > span:last-child, #notes-fan .fan-opt, .btn[data-labnote], .party-select-wrap select { font-family: var(--font-body); font-size: 14px; font-weight: 500; line-height: 1.5; letter-spacing: 0; text-transform: none; }
       .t-small, .small, .sm2, .dim.small, .lab-note-box .g, .def-item, .run-desc, .log-row .m, .today-total, .sess-total, .info-note-date, .party-clip-status, .party-row dd small, .party-missing, .ghost-2, .tagpg-note-title { font-family: var(--font-body); font-size: 12px; font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; }
       .t-small-medium, .minchip, .tagchip, .suggchip, .pairchip, .cat-item-box, .chip-s, .chip-m, .jumpchip, .run-badge, .session-elapsed, .lab-name-line, .ctl-val { font-family: var(--font-body); font-size: 12px; font-weight: 500; line-height: 1.5; letter-spacing: 0; text-transform: none; }
@@ -2135,9 +2153,8 @@
          name, menu button, count and chevron; only the menu button takes taps above it. */
       .cat-head { position: relative; display: flex; min-width: 0; align-items: center; gap: 4px; padding: 12px 16px; }
       .cat-head-toggle { position: absolute; inset: 0; width: 100%; background: none; border: none; }
-      .cat-head-name, .cat-head-count, .cat-head-chev { position: relative; pointer-events: none; }
-      .cat-head-name { min-width: 0; overflow-wrap: break-word; }
-      .cat-head .cat-head-menu { position: relative; flex: none; margin: -6px 0; }
+      .cat-head-count, .cat-head-chev { position: relative; pointer-events: none; }
+      .cat-head-name { position: relative; min-width: 0; overflow-wrap: break-word; background: none; border: none; padding: 0; margin: 0; color: inherit; text-align: left; cursor: pointer; }
       .cat-head-count { flex: none; margin-left: auto; padding-left: 8px; }
       .cat-head-chev { flex: none; display: inline-flex; margin-left: 8px; }
       .export-menu button:disabled { opacity: 0.4; }
@@ -2166,6 +2183,11 @@
       /* The modal scroller has room for a field's 4px focus ring
          on every side, so the first and last fields aren't clipped. */
       .modal-scroll { margin: -6px; padding: 6px; }
+      .backup-menu-head { margin: 0; padding: 8px 10px 6px; white-space: nowrap; }
+      .data-info .data-info-body { margin: 8px 0 16px; }
+      .data-info-status { display: grid; gap: 4px; padding: 14px; border-radius: 12px; background: var(--surface-alt); }
+      .data-info-status p { margin: 0; }
+      .data-info .data-info-foot { margin: 16px 0 0; }
       /* While the keyboard is up, every sheet layer is laid over the
          visible area only (syncKbOpen writes --vv-top / --vv-h), and
          the small #modal-root sheets centre in it, right above the
@@ -2363,6 +2385,7 @@ var DATA = window.DANCE_DATA;
 var MAX_SLOTS = 4;
 var TURN_SECONDS = 30;
 var STAGE_SECONDS = 15;
+var COUNTIN_SECONDS = 10;
 
 /* Baked-in labs fallback (same content as assets/labs.json) — used when
    the fetch can't happen, e.g. the file opened straight from disk. */
@@ -2394,7 +2417,7 @@ var FALLBACK_BAKED = {
    the old document — the build that kept an inflated safe-area inset
    as empty space under the tab bar, for one) and init() reloads once
    to pick up the fresh document. */
-var BUILD_ID = "2026-12-09.102";
+var BUILD_ID = "2026-12-09.103";
 
 /* ---------------- bottom inset + host clearance (batches .57–.58) ----------------
    What was measured, and why this replaces the old defences: her
@@ -2544,6 +2567,11 @@ function storeGet(key, fallback) {
 function storeSet(key, value) {
   try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode etc. — state still works for the session */ }
 }
+/* Asks the browser to keep this copy's storage when the device runs
+   low on space, instead of clearing it like a cache. */
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().catch(function () { /* not granted — storage still works as before */ });
+}
 /* Reset to defaults (batch .57): the manual, confirm-gated way to
    return THIS copy of the tool to the clean public defaults — the
    baked-in seed a fresh load starts from (sample notes, the
@@ -2604,6 +2632,7 @@ var LAB_VIEW_TYPES = [["all", "All"], ["drill", "Drill"], ["prompt", "Prompt"], 
 var LAB_VIEW_SORTS = [["recent", "Recently used"], ["practiced", "Most practiced"], ["newest", "Newest"], ["name", "Name A–Z"]];
 var NOTES_SORTS = [["newest", "Newest"], ["oldest", "Oldest"], ["name", "Name A–Z"]];
 var LS_NOTES_SORT = "danceTool.notesSort.v1";
+var LS_LAST_BACKUP = "danceTool.lastBackup.v1";
 
 var idCounter = 0;
 function newId(prefix) { idCounter += 1; return prefix + "-" + Date.now().toString(36) + "-" + idCounter; }
@@ -2684,6 +2713,7 @@ var state = {
   sessionMenuOpenId: null,                // the saved-session card whose overflow menu is open, if any (batch .60)
   condMenuOpenId: null,                   // the Conductor preset card whose overflow menu is open, if any (batch .61)
   bloomMenuOpenId: null,                  // the bloom card whose overflow menu is open, if any (batch .61)
+  lastBackup: storeGet(LS_LAST_BACKUP, null), // {at, labs, notes, conductor, sessions} from the last finished export
   labStats: storeGet(LS_LABSTATS, {}),    // per-lab session stats for BAKED labs, keyed by lab signature: {count, secs} — local labs carry theirs on the lab record itself (batch .60)
   savedSessions: [],                      // saved sessions: [{id, name, createdAt, labs:[{name, pairs, noteKey, wildCats, run}]}] — filled from storage below, once the cleaners exist
   editingLabId: null,
@@ -4502,6 +4532,25 @@ function ensureAudio() {
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   } catch (e) { /* sound is a nicety */ }
 }
+/* The count-in's go: one short soft tick, unlike the long bowl that
+   marks a lab's time running out. */
+function startCue() {
+  if (!audioCtx) return;
+  try {
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, t);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.18, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.3);
+  } catch (e) { /* sound is a nicety */ }
+}
 function beep() {
   if (!audioCtx) return;
   try {
@@ -4576,6 +4625,7 @@ function showToast(message, action) {
   /* Restart the quick fade in/out for each new message. */
   pill.classList.remove("toast-anim");
   void pill.offsetWidth;
+  pill.style.animationDuration = action ? "5s" : "";
   pill.classList.add("toast-anim");
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { t.hidden = true; }, action ? 5000 : 3000);
@@ -4904,6 +4954,7 @@ function icon(name, size) {
    these (menus, the tab bar and card heads keep the outline set).
    A name with no filled glyph falls back to its outline. */
 var FILLED_ICONS = {
+  flag: '<path d="M4 5a1 1 0 0 1 .3 -.714a6 6 0 0 1 8.213 -.176l.351 .328a4 4 0 0 0 5.272 0l.249 -.227c.61 -.483 1.527 -.097 1.61 .676l.005 .113v9a1 1 0 0 1 -.3 .714a6 6 0 0 1 -8.213 .176l-.351 -.328a4 4 0 0 0 -5.136 -.114v6.552a1 1 0 0 1 -1.993 .117l-.007 -.117v-16z"/>',
   notePlus: '<path d="M12 2L12.117 2.007C12.3402 2.03332 12.5481 2.13408 12.707 2.29301C12.8659 2.45194 12.9667 2.65978 12.993 2.883L13 3V7L13.005 7.15C13.0408 7.62617 13.2458 8.07383 13.5829 8.41203C13.92 8.75023 14.3669 8.95666 14.843 8.994L15 9H19L19.117 9.007C19.3402 9.03332 19.5481 9.13408 19.707 9.29301C19.8659 9.45194 19.9667 9.65978 19.993 9.883L20 10V19C20 19.7652 19.7077 20.5015 19.1827 21.0583C18.6578 21.615 17.9399 21.9501 17.176 21.995L17 22H7C6.23479 22 5.49849 21.7077 4.94174 21.1827C4.38499 20.6578 4.04989 19.9399 4.005 19.176L4 19V5C3.99996 4.23479 4.29233 3.49849 4.81728 2.94174C5.34224 2.38499 6.06011 2.04989 6.824 2.005L7 2H12ZM11.2 12V14.2H9V15.8H11.2V18H12.8V15.8H15V14.2H12.8V12H11.2Z" fill-rule="evenodd" clip-rule="evenodd"/> <path d="M19 7H15L14.999 2.999L19 7Z"/>',
   playlistAdd: '<rect x="4" y="7" width="16" height="2" rx="1"/><rect x="4" y="11" width="11" height="2" rx="1"/><rect x="4" y="15" width="8" height="2" rx="1"/><rect x="14" y="15" width="8" height="2" rx="1"/><rect x="17" y="12" width="2" height="8" rx="1"/>',
   play: '<path d="M6 4V20C5.99995 20.1779 6.04737 20.3526 6.13738 20.5061C6.22739 20.6596 6.35672 20.7863 6.51202 20.8731C6.66733 20.96 6.84299 21.0038 7.02088 21.0001C7.19878 20.9963 7.37245 20.9452 7.524 20.852L20.524 12.852C20.6696 12.7625 20.7898 12.6372 20.8733 12.4881C20.9567 12.3389 21.0005 12.1709 21.0005 12C21.0005 11.8291 20.9567 11.6611 20.8733 11.5119C20.7898 11.3628 20.6696 11.2375 20.524 11.148L7.524 3.148C7.37245 3.05476 7.19878 3.00365 7.02088 2.99994C6.84299 2.99622 6.66733 3.04003 6.51202 3.12686C6.35672 3.21369 6.22739 3.34038 6.13738 3.49386C6.04737 3.64735 5.99995 3.82207 6 4Z"/>',
@@ -7299,6 +7350,247 @@ var roundsFx = {
     this.canvas = null;
   }
 };
+/* In turn's background: the items waiting their turn bloom behind
+   the stage like Word bloom's words, as pixelated, dithered blurs.
+   Each one fades in slowly at a random size in a random free spot
+   (clear of the lab's text, the clock and the controls, measured
+   off the live DOM), swells a little, fades out, and comes back
+   somewhere else. The next item up is the brightest; the others
+   are dimmer. Each frame draws them small (the blur comes from
+   scaling that up smoothly), thresholds the result against a 4×4
+   Bayer matrix, and paints it back at 2px pixels with no smoothing:
+   lilac (--run) while the lab runs, a muted teal just lighter than
+   the green screen's wash on the count-in and in overtime. When an
+   item comes to the centre it sets off a bloom of pixel particles
+   that swirl out from its word, and its float fades away. Floats
+   and particles persist across renders of the same lab. */
+var BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+var INTURN_BRIGHT = [1, 0.55, 0.8, 0.45, 0.7, 0.4];
+var INTURN_TEAL = [86, 150, 148];
+function inTurnFloatText(it) {
+  var t = it.category === "Note" ? noteTitleFromBody(it.item) : String(it.item || "");
+  return t.length > 28 ? t.slice(0, 27).trim() + "…" : t;
+}
+function inTurnSmooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+var inTurnFx = {
+  raf: null, canvas: null, key: null, floats: [], parts: [], active: -1, rects: [], bound: false,
+  blur: null, buf: null, color: [184, 166, 240], font: "",
+  SIZE: 32, MAXA: 85,
+  /* A float's envelope over its life: in over the first 40%, out
+     over the last 35%, so it starts and ends at zero. */
+  env: function (f, t) {
+    if (f.reduced) return 1;
+    var u = (t - f.born) / f.life;
+    if (u <= 0 || u >= 1) return 0;
+    return Math.min(inTurnSmooth(u / 0.4), 1 - inTurnSmooth((u - 0.65) / 0.35));
+  },
+  retire: function (f, t, gap) {
+    f.placed = false;
+    f.born = t + gap;
+    f.out = null;
+  },
+  /* Everything a float must keep clear of, in canvas coordinates. */
+  zones: function (rect) {
+    var z = [];
+    var root = document.getElementById("session");
+    var sels = [".session-topbar", ".session-transport", ".session-center > .kicker", ".session-slotblock > p", ".session-clock-wrap", ".session-bar"];
+    sels.forEach(function (sel) {
+      root.querySelectorAll(sel).forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) z.push({ l: r.left - rect.left - 12, t: r.top - rect.top - 10, r: r.right - rect.left + 12, b: r.bottom - rect.top + 10 });
+      });
+    });
+    return z;
+  },
+  place: function (f, w, h, rect, mctx, reduced) {
+    var scale = 0.8 + Math.random() * 0.45;
+    mctx.font = "700 " + this.SIZE * scale + "px " + this.font;
+    var halfW = mctx.measureText(f.text).width * scale * 1.08 / 2 + 8;
+    var halfH = this.SIZE * scale * 0.7;
+    var zones = this.zones(rect);
+    var others = this.floats.filter(function (o) { return o !== f && o.placed; });
+    for (var i = 0; i < 24; i++) {
+      var x = halfW + Math.random() * Math.max(1, w - halfW * 2);
+      var y = halfH + Math.random() * Math.max(1, h - halfH * 2);
+      var hit = zones.some(function (z) { return x + halfW > z.l && x - halfW < z.r && y + halfH > z.t && y - halfH < z.b; });
+      if (!hit) hit = others.some(function (o) { return Math.abs(o.x - x) < o.halfW + halfW + 16 && Math.abs(o.y - y) < o.halfH + halfH + 16; });
+      if (hit) continue;
+      f.x = x; f.y = y; f.halfW = halfW; f.halfH = halfH; f.scale = scale;
+      f.placed = true;
+      f.life = 7000 + Math.random() * 4000;
+      f.phase = Math.random() * Math.PI * 2;
+      f.reduced = reduced;
+      return true;
+    }
+    return false;
+  },
+  /* The bloom when an item comes to the centre: pixel particles
+     spread over its word, pushed outward and swirling as they go. */
+  burst: function (t) {
+    var c = this.canvas;
+    var word = document.querySelector("#session .session-slotblock .session-item");
+    if (!c || !word) return;
+    var cr = c.getBoundingClientRect(), wr = word.getBoundingClientRect();
+    var range = document.createRange();
+    range.selectNodeContents(word);
+    var tr = range.getBoundingClientRect();
+    if (tr.width > 0) wr = tr;
+    var cx = wr.left + wr.width / 2 - cr.left, cy = wr.top + wr.height / 2 - cr.top;
+    for (var i = 0; i < 56; i++) {
+      var x = cx + (Math.random() * 2 - 1) * wr.width * 0.48;
+      var y = cy + (Math.random() * 2 - 1) * wr.height * 0.35;
+      var dx = x - cx, dy = y - cy, d = Math.sqrt(dx * dx + dy * dy) + 0.001;
+      var a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.9;
+      var sp = 70 + Math.random() * 120;
+      this.parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.8, cx: cx, cy: cy, born: t, life: 1100 + Math.random() * 900, big: Math.random() < 0.3 });
+    }
+  },
+  start: function (canvas, items, active, labKey) {
+    if (this.raf !== null) cancelAnimationFrame(this.raf);
+    this.raf = null;
+    this.canvas = canvas;
+    if (!canvas) return;
+    var self = this;
+    var now = performance.now();
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var key = labKey + "|" + items.map(inTurnFloatText).join("|");
+    function rank() {
+      var n = self.floats.length;
+      for (var k = 1; k < n; k++) self.floats[(self.active + k) % n].bright = INTURN_BRIGHT[(k - 1) % INTURN_BRIGHT.length];
+    }
+    if (key !== this.key) {
+      this.key = key;
+      this.active = active;
+      this.parts = [];
+      this.floats = items.map(function (it, i) {
+        var k = (i - active + items.length) % items.length;
+        return { text: inTurnFloatText(it), placed: false, born: now + (reduced ? 0 : (k - 1) * 900 + Math.random() * 700), out: null, bright: 1 };
+      });
+      rank();
+    } else if (active !== this.active) {
+      var was = this.floats[this.active];
+      if (was) this.retire(was, now, reduced ? 0 : 600 + Math.random() * 900);
+      var next = this.floats[active];
+      if (next && next.placed) next.out = now;
+      this.active = active;
+      rank();
+      if (!reduced) this.burst(now);
+    }
+    this.lastT = null;
+    if (!this.blur) { this.blur = document.createElement("canvas"); this.buf = document.createElement("canvas"); this.meas = document.createElement("canvas").getContext("2d"); }
+    var cs = getComputedStyle(document.documentElement);
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(cs.getPropertyValue("--run").trim());
+    if (m) this.color = [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+    this.font = cs.getPropertyValue("--font-display").trim() || "sans-serif";
+    if (!this.bound) {
+      this.bound = true;
+      document.getElementById("session").addEventListener("click", function (e) {
+        if (!self.canvas || !document.body.contains(self.canvas) || e.target.closest("button, a, input, textarea")) return;
+        for (var i = 0; i < self.rects.length; i++) {
+          var r = self.rects[i];
+          if (e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h) { session.goToItem(r.i, session.running); return; }
+        }
+      });
+    }
+    var PX = 2, BLUR = 3;
+    function frame(t) {
+      self.raf = requestAnimationFrame(frame);
+      var dt = self.lastT === null ? 0.016 : Math.min(0.05, (t - self.lastT) / 1000);
+      self.lastT = t;
+      var c = self.canvas;
+      if (!c || !document.body.contains(c)) { self.stop(); return; }
+      var w = c.clientWidth, h = c.clientHeight;
+      if (!w || !h) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+      var bw = Math.ceil(w / BLUR), bh = Math.ceil(h / BLUR);
+      var pw = Math.ceil(w / PX), ph = Math.ceil(h / PX);
+      if (self.blur.width !== bw || self.blur.height !== bh) { self.blur.width = bw; self.blur.height = bh; }
+      if (self.buf.width !== pw || self.buf.height !== ph) { self.buf.width = pw; self.buf.height = ph; }
+      var ready = document.getElementById("session").classList.contains("ready");
+      var col = ready ? INTURN_TEAL : self.color;
+      var bctx = self.blur.getContext("2d");
+      bctx.clearRect(0, 0, bw, bh);
+      bctx.textAlign = "center";
+      bctx.textBaseline = "middle";
+      var rect = c.getBoundingClientRect();
+      self.rects = [];
+      self.floats.forEach(function (f, i) {
+        var isActive = i === self.active;
+        if (!f.placed) {
+          if (isActive || t < f.born) return;
+          if (!self.place(f, w, h, rect, self.meas, reduced)) { f.born = t + 400; return; }
+          f.born = t;
+        }
+        var e = self.env(f, t);
+        if (isActive) {
+          if (f.out === null || reduced) { f.placed = false; f.born = Infinity; return; }
+          var lp = (t - f.out) / 350;
+          if (lp >= 1) { f.placed = false; f.out = null; f.born = Infinity; return; }
+          e *= 1 - lp;
+        } else if (!reduced && t - f.born >= f.life) {
+          self.retire(f, t, 800 + Math.random() * 1400);
+          return;
+        }
+        if (e <= 0.01) return;
+        var u = reduced ? 0.5 : Math.min(1, (t - f.born) / f.life);
+        var size = self.SIZE * f.scale * (0.92 + 0.16 * u);
+        var drift = reduced ? 0 : 1;
+        var x = f.x + Math.sin(t * 0.0004 + f.phase) * 8 * drift;
+        var y = f.y + Math.cos(t * 0.00032 + f.phase) * 6 * drift;
+        var v = Math.round(255 * f.bright);
+        bctx.font = "700 " + size / BLUR + "px " + self.font;
+        bctx.globalAlpha = e * 0.8;
+        bctx.fillStyle = "rgb(" + v + "," + v + "," + v + ")";
+        bctx.fillText(f.text, x / BLUR, y / BLUR);
+        if (!isActive && e > 0.25) self.rects.push({ i: i, x: rect.left + x - f.halfW, y: rect.top + y - f.halfH, w: f.halfW * 2, h: f.halfH * 2 });
+      });
+      bctx.globalAlpha = 1;
+      var pctx = self.buf.getContext("2d");
+      pctx.imageSmoothingEnabled = true;
+      pctx.clearRect(0, 0, pw, ph);
+      pctx.drawImage(self.blur, 0, 0, pw, ph);
+      var img = pctx.getImageData(0, 0, pw, ph);
+      var d = img.data;
+      for (var yy = 0; yy < ph; yy++) {
+        for (var xx = 0; xx < pw; xx++) {
+          var o = (yy * pw + xx) * 4;
+          var a = d[o + 3];
+          var on = a > 0 && a / 255 * 16 > BAYER4[(yy & 3) * 4 + (xx & 3)] + 0.5;
+          var lum = d[o];
+          d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2];
+          d[o + 3] = on ? Math.round(lum / 255 * self.MAXA) : 0;
+        }
+      }
+      pctx.putImageData(img, 0, 0);
+      var ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(self.buf, 0, 0, pw * PX, ph * PX);
+      self.parts = self.parts.filter(function (p) { return t - p.born < p.life; });
+      self.parts.forEach(function (p) {
+        var dx = p.x - p.cx, dy = p.y - p.cy, dd = Math.sqrt(dx * dx + dy * dy) + 0.001;
+        var sw = 40 * Math.exp(-dd / 110);
+        var drag = Math.exp(-1.6 * dt);
+        p.vx *= drag; p.vy *= drag;
+        p.x += (p.vx + (-dy / dd) * sw) * dt;
+        p.y += (p.vy + (dx / dd) * sw) * dt;
+        var u = (t - p.born) / p.life;
+        var pa = Math.min(inTurnSmooth(u / 0.12), Math.pow(1 - u, 1.5));
+        var sz = p.big ? PX * 2 : PX;
+        ctx.fillStyle = "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + (0.7 * pa).toFixed(3) + ")";
+        ctx.fillRect(Math.round(p.x / PX) * PX, Math.round(p.y / PX) * PX, sz, sz);
+      });
+    }
+    this.raf = requestAnimationFrame(frame);
+  },
+  stop: function () {
+    if (this.raf !== null) { cancelAnimationFrame(this.raf); this.raf = null; }
+    this.canvas = null;
+    this.rects = [];
+  }
+};
 /* =====================================================================
    Coach — the plain timer's background word bloom (batch .50:
    rebuilt on the Conductor Word bloom's motion, minus its fluid).
@@ -7842,7 +8134,16 @@ var session = {
   active: false, plain: false, coach: false, labs: [], labIndex: 0, title: "", items: [], mode: "together",
   togetherMinutes: 5, inTurnSeconds: 30, roundSeconds: 60,
   index: 0, round: 1, roundNumber: 1, loop: false, away: false, remaining: 0, running: false, done: false, endAt: null,
-  lastStage: 1, phase: "round", /* rounds: "round" | "break" (10s) */
+  lastStage: 1, phase: "round", /* "countin" (before every lab) | "round" | rounds' "break" (10s) */
+  /* A lab past its planned time keeps playing until Next: over is
+     set when its time runs out, overSecs counts the extra time. */
+  over: false, overSecs: 0,
+  /* Practice time on the current lab since it was last landed on;
+     In turn's total runs against this, not the lab's whole log. */
+  visitSecs: 0,
+  /* Lab, item and pass the In turn stage last showed, so a change
+     of item fades the new one in. */
+  shownKey: null,
   /* Actual time, tracked as it happens: totalElapsed across the
      session and labElapsed per lab, both counting only while the
      clock runs — pauses don't inflate them. labCycles counts the
@@ -7892,6 +8193,7 @@ var session = {
   },
   curMode: function () { return this.curRun().mode; },
   segmentSeconds: function () {
+    if (this.phase === "countin") return COUNTIN_SECONDS;
     var run = this.curRun();
     if (run.mode === "rounds") return this.phase === "break" ? 10 : run.roundSeconds;
     if (run.mode === "together") return Math.max(1, run.togetherMinutes) * 60;
@@ -8048,7 +8350,8 @@ var session = {
     }
     if (this.done) {
       /* Again: a fresh run of the same labs — the log resets with it. */
-      this.labIndex = 0; this.phase = "round"; this.roundNumber = 1; this.round = 1;
+      this.labIndex = 0; this.phase = "countin"; this.roundNumber = 1; this.round = 1;
+      this.over = false; this.overSecs = 0; this.visitSecs = 0;
       this.totalElapsed = 0; this.labElapsed = []; this.labCycles = [];
       this.logSaved = false; this.logNoteKey = null; this.logDraft = ""; this.doneNotes = [];
       this.midNotes = []; this.noteLabIndex = null; this.notePaused = false; this.previewPaused = false;
@@ -8060,6 +8363,11 @@ var session = {
       this.running = false;
       this.lastTickAt = null;
       setWake(false);
+    } else if (this.over && this.curMode() !== "inturn") {
+      /* Overtime has no countdown to resume, only the count up. */
+      this.running = true;
+      this.lastTickAt = Date.now();
+      setWake(true);
     } else {
       var secs = this.remaining > 0 ? this.remaining : this.segmentSeconds();
       this.remaining = secs;
@@ -8077,7 +8385,10 @@ var session = {
     if (this.labs.length === 0) return;
     this.labIndex = Math.max(0, Math.min(this.labs.length - 1, i));
     this.done = false;
-    this.phase = "round";
+    this.phase = this.plain ? "round" : "countin";
+    this.over = false;
+    this.overSecs = 0;
+    this.visitSecs = 0;
     this.round = 1;
     this.roundNumber = 1;
     this.syncLab();
@@ -8097,6 +8408,7 @@ var session = {
   /* Item chips have one job: switch items within the current lab. */
   goToItem: function (i, keepRunning) {
     if (this.items.length === 0) return;
+    if (this.phase === "countin") this.phase = "round";
     this.index = Math.max(0, Math.min(this.items.length - 1, i));
     this.done = false;
     this.lastStage = 1;
@@ -8172,11 +8484,22 @@ var session = {
       this.finish();
       return;
     }
+    /* The count-in ran out: the lab starts at its own run. */
+    if (this.phase === "countin") {
+      startCue();
+      this.phase = "round";
+      this.index = 0;
+      this.lastStage = 1;
+      this.remaining = this.segmentSeconds();
+      this.endAt = Date.now() + this.remaining * 1000;
+      renderSession();
+      return;
+    }
     /* Segment timer hit zero. What happens next is the CURRENT
        lab's run talking, not a session-wide mode: Rounds and In
-       turn repeat inside their lab until Next; Freeform runs its
-       time once and hands over to the next lab, whose own run
-       takes over from there. */
+       turn repeat inside their lab; a Freeform lab's time running
+       out starts its overtime. No lab hands over on its own — only
+       Next (or Done on the last lab) moves on. */
     var mode = this.curMode();
     if (mode === "rounds") {
       if (this.phase === "round") {
@@ -8212,7 +8535,7 @@ var session = {
         return;
       }
       if (this.loop && this.items.length > 0) {
-        beep();
+        /* No chime on a new pass: only the lab's end sounds. */
         this.bumpCycle();
         this.round += 1;
         /* A new pass is a new round: Random slots roll fresh. A
@@ -8225,66 +8548,48 @@ var session = {
         return;
       }
     }
-    if (mode === "together" && this.labIndex + 1 < this.labs.length) {
-      beep();
-      this.bumpCycle();
-      this.labIndex += 1;
-      this.phase = "round";
-      this.round = 1;
-      this.roundNumber = 1;
-      this.syncLab();
-      this.remaining = this.segmentSeconds();
-      this.endAt = Date.now() + this.remaining * 1000;
-      renderSession();
-      return;
-    }
+    /* Freeform's time, or a one-pass In turn lab's last item, ran
+       out: the clock holds at 0:00 and the overtime counts up. */
     beep();
-    if (mode === "together" || mode === "inturn") this.bumpCycle();
-    this.finish();
+    this.bumpCycle();
+    this.startOvertime(true);
   },
-  /* An In turn lab's total ran out (batch .73): the lab ends
-     the way a Freeform lab ends, handing over to the next lab
-     or finishing the session. No extra pass is counted; the
-     passes already counted stand. */
-  endInTurnLab: function () {
-    beep();
-    if (this.labIndex + 1 < this.labs.length) {
-      this.labIndex += 1;
-      this.phase = "round";
-      this.round = 1;
-      this.roundNumber = 1;
-      this.syncLab();
-      this.remaining = this.segmentSeconds();
-      this.endAt = Date.now() + this.remaining * 1000;
-      renderSession();
-      return;
-    }
-    this.finish();
+  /* A lab's planned time ran out: the sound has played and the lab
+     keeps going, counting the extra time up, until Next. A looping
+     In turn lab keeps cycling its items (holdClock false). */
+  startOvertime: function (holdClock) {
+    if (holdClock) { this.remaining = 0; this.endAt = null; }
+    if (!this.over) { this.over = true; this.overSecs = 0; }
+    renderSession();
   },
   tick: function () {
     if (!this.active) return;
     /* Actual time accrues only while the clock runs — the deltas
        between heartbeats, capped so a backgrounded tab can't dump
        a lump of phantom time into the log on its return. */
+    /* The count-in is reading time, not practice: it isn't logged. */
     if (this.running && !this.done) {
       var now = Date.now();
-      if (this.lastTickAt !== null) {
+      if (this.lastTickAt !== null && this.phase !== "countin") {
         var delta = (now - this.lastTickAt) / 1000;
         if (delta > 0 && delta < 5) {
           this.totalElapsed += delta;
           this.labElapsed[this.labIndex] = (this.labElapsed[this.labIndex] || 0) + delta;
+          this.visitSecs += delta;
+          if (this.over) this.overSecs += delta;
         }
       }
       this.lastTickAt = now;
     }
     /* In turn's total (batch .73): passes repeat inside the lab
        until the lab's own elapsed time reaches the run's total;
-       then the lab ends (endInTurnLab), it does not loop until
-       Next the way it used to. Rounds stays open-ended. */
-    if (this.running && !this.done && !this.plain && this.curMode() === "inturn") {
+       then its overtime starts and the passes carry on until Next.
+       Rounds stays open-ended. */
+    if (this.running && !this.done && !this.plain && !this.over && this.phase !== "countin" && this.curMode() === "inturn") {
       var itTotal = (this.curRun().inTurnMinutes || 5) * 60;
-      if ((this.labElapsed[this.labIndex] || 0) >= itTotal) { this.endInTurnLab(); return; }
+      if (this.visitSecs >= itTotal) { beep(); this.startOvertime(false); return; }
     }
+    if (this.running && this.endAt === null && this.over) { updateSessionClock(); return; }
     if (!this.running || this.endAt === null) return;
     var left = (this.endAt - Date.now()) / 1000;
     if (left > 0) {
@@ -8299,6 +8604,7 @@ var session = {
   },
   close: function () {
     roundsFx.stop();
+    inTurnFx.stop();
     coachFx.stop();
     sessionCondFx.stop();
     var nm = document.getElementById("session-note-modal");
@@ -8348,7 +8654,12 @@ function openSession(cfg) {
   session.roundNumber = 1;
   session.loop = cfg.loop === true;
   session.away = false;
-  session.phase = "round";
+  /* Every lab session opens on its first lab's count-in; the plain
+     timer has nothing to read and starts straight away. */
+  session.phase = session.plain ? "round" : "countin";
+  session.over = false;
+  session.overSecs = 0;
+  session.visitSecs = 0;
   session.done = false;
   session.totalElapsed = 0;
   session.labElapsed = [];
@@ -8421,10 +8732,42 @@ function transportHTML() {
   h += '<button type="button" class="skipbtn" id="s-list" aria-label="Preview the labs in this session, the timer pauses while you look">' + iconF("list", 24) + "</button>";
   h += '<button type="button" class="skipbtn" id="s-prevlab" aria-label="Previous lab"' + (idx === 0 ? " disabled" : "") + ">" + iconF("prev", 24) + "</button>";
   h += '<button type="button" class="transport" id="s-pause" aria-label="' + (session.running ? "Pause" : "Resume") + '">' + (session.running ? iconF("pause", 20) : iconF("play", 20)) + "</button>";
-  h += '<button type="button" class="skipbtn" id="s-nextlab" aria-label="Next lab"' + (idx >= count - 1 ? " disabled" : "") + ">" + iconF("next", 24) + "</button>";
+  /* Next is the only way on; on the last lab it becomes Done, the
+     pink finish flag, and ends the session. */
+  if (idx >= count - 1) h += '<button type="button" class="skipbtn skip-done" id="s-done" aria-label="Done, finish the session and see its log">' + iconF("flag", 24) + "</button>";
+  else h += '<button type="button" class="skipbtn" id="s-nextlab" aria-label="Next lab">' + iconF("next", 24) + "</button>";
   h += '<button type="button" class="skipbtn" id="s-addnote" aria-label="Add a note for the lab playing now, the timer pauses while you write, and the note is saved to Notes, linked to this lab">' + iconF("notePlus", 24) + "</button>";
   h += "</div>";
   return h;
+}
+function overClockText() { return "+" + fmtClock(Math.floor(session.overSecs)); }
+/* What the count-in shows blinking: the time the clock starts at —
+   Freeform's minutes, one In turn item, one round. */
+function countinRunSeconds(run) {
+  if (run.mode === "inturn") return run.inTurnSeconds;
+  if (run.mode === "rounds") return run.roundSeconds;
+  return run.togetherMinutes * 60;
+}
+/* The big clock and the small line over it ("Starts in 7s" on the
+   count-in, "+1:19" in overtime). The line hangs off the clock
+   instead of taking room above it, so the lab's text stays put
+   from the count-in through the lab and its overtime. */
+function sessionClockHTML(run, what) {
+  var h = '<div class="session-clock-wrap mt4">';
+  if (session.phase === "countin") {
+    var runs = fmtClock(countinRunSeconds(run));
+    h += '<p class="kicker clock-top countin-starts" id="s-countin">Starts in ' + Math.ceil(session.remaining) + "s</p>";
+    h += '<p class="fd session-clock countin-time" aria-label="This lab starts at ' + esc(runs) + '">' + esc(runs) + "</p>";
+  } else {
+    if (session.over) h += '<p class="t-section clock-top session-over" id="s-over" aria-label="' + esc(overClockText()) + ' over time">' + esc(overClockText()) + "</p>";
+    h += '<p class="fd session-clock" id="s-clock" aria-label="' + esc(fmtClock(session.remaining)) + " " + what + '">' + esc(fmtClock(session.remaining)) + "</p>";
+  }
+  return h + "</div>";
+}
+/* The count-in's run line, in place of the lab's own. */
+function countinKickerHTML(run) {
+  var count = session.labs.length;
+  return '<p class="kicker countin-kicker" style="margin:0;">Up next · ' + esc(runSummary(run)) + (count > 1 ? " · Lab " + (session.labIndex + 1) + " of " + count : "") + "</p>";
 }
 /* "Lab N of M" rides the run line at the top of the stage. */
 function labOfHTML() {
@@ -8636,7 +8979,12 @@ function elapsedHTML() {
      elapsed times (batch .66) — never as a big countdown over the
      animation, which is the thing being watched. */
   var lab = session.currentLab();
-  var rem = lab && lab.conductor && !session.done ? ' · Left <span class="volt" id="s-remaining">' + esc(fmtClock(session.remaining)) + "</span>" : "";
+  var rem = "";
+  if (lab && lab.conductor && !session.done && session.phase !== "countin") {
+    rem = session.over
+      ? ' · Over <span class="over-clock" id="s-over">' + overClockText() + "</span>"
+      : ' · Left <span class="volt" id="s-remaining">' + esc(fmtClock(session.remaining)) + "</span>";
+  }
   return '<p class="session-elapsed">This lab <span class="volt" id="s-elapsed-lab">' + esc(fmtClock(labSecs)) + '</span> · Session <span class="volt" id="s-elapsed-total">' + esc(fmtClock(session.totalElapsed)) + "</span>" + rem + "</p>";
 }
 /* Finish sits in the session's top bar while it plays: Rounds and
@@ -8660,6 +9008,7 @@ function renderSession() {
   var run = session.curRun();
   var condLab = session.currentLab();
   var isCondStage = !!(condLab && condLab.conductor);
+  var countin = session.phase === "countin" && !session.done;
   /* Plain timer: its own stage — no slots, no lab name, no
      prev/next and no Lab N of M. Just the mode, a much
      bigger countdown, a progress bar, Pause and Finish. Finishing
@@ -8714,6 +9063,10 @@ function renderSession() {
     el.classList.toggle("done", session.done);
     el.classList.toggle("coach", session.coach && !session.done);
     el.classList.toggle("cond", false);
+    el.classList.toggle("over", false);
+    el.classList.toggle("ready", false);
+    el.classList.toggle("inturn", false);
+    inTurnFx.stop();
     roundsFx.stop();
     sessionCondFx.stop();
     if (session.coach && !session.done) coachFx.start(document.getElementById("coach-canvas"));
@@ -8741,7 +9094,7 @@ function renderSession() {
      fits the fixed session screen, which never scrolls (see the
      batch .19 CSS). Type sizes stay on the scale. */
   var fitVars = "";
-  if (!session.done && (mode === "together" || mode === "rounds")) {
+  if (!session.done && (mode === "together" || mode === "rounds" || session.phase === "countin")) {
     var fitN = Math.max(1, count);
     var gapPx = fitN <= 2 ? 12 : fitN === 3 ? 10 : 8;
     fitVars = ' style="--sess-gap:' + gapPx + 'px;"';
@@ -8802,6 +9155,13 @@ function renderSession() {
     h += '<button type="button" class="btn-lg btn-lg-primary" id="s-again">' + iconF("play", 20) + " Run again</button>";
     h += '<button type="button" class="btn-lg btn-lg-pink" id="s-done-finish">Close</button>';
     h += "</div></div>";
+  } else if (countin && isCondStage) {
+    /* A Conductor lab's count-in: its name in the slot, laid out
+       like a Freeform lab, before the stage takes over. */
+    h += countinKickerHTML(run);
+    h += '<div class="session-items mt4"><div><p class="kicker dim" style="margin:0;">Conductor</p><p class="fd session-item">' + esc(condLab.title || "Conductor") + "</p></div></div>";
+    h += sessionClockHTML(run, "");
+    h += '<div class="bar session-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '" aria-label="Time until this lab starts"><i id="s-bar" style="width:' + progress + '%"></i></div>';
   } else if (mode === "rounds" && session.phase === "break") {
     /* The particle field hides for the break — just the plain
        break-blue screen and the countdown. */
@@ -8833,49 +9193,48 @@ function renderSession() {
     h += '<div class="session-cond-space" id="s-cond-space" aria-hidden="true"></div>';
     h += '<div class="bar session-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '" aria-label="Time through this lab"><i id="s-bar" style="width:' + progress + '%"></i></div>';
   } else if (mode === "rounds") {
-    h += '<canvas class="rounds-particles" id="rounds-canvas" aria-hidden="true"></canvas>';
+    if (!countin) h += '<canvas class="rounds-particles" id="rounds-canvas" aria-hidden="true"></canvas>';
     h += '<div class="rounds-content spread">';
-    h += '<p class="kicker accent" style="margin:0;">Round ' + session.roundNumber + ' <span class="dim">· ' + run.roundSeconds + "s rounds</span>" + labOfHTML() + "</p>";
+    h += countin ? countinKickerHTML(run) : '<p class="kicker accent" style="margin:0;">Round ' + session.roundNumber + ' <span class="dim">· ' + run.roundSeconds + "s rounds</span>" + labOfHTML() + "</p>";
     h += '<div class="session-items mt3">';
     items.forEach(function (it, ii) {
       h += '<div><p class="kicker dim" style="margin:0;">' + sessionLabelHTML(it, ii) + '</p><p class="fd session-item"' + sessionItemAttrs(it) + ">" + esc(it.item) + "</p></div>";
     });
     h += "</div>";
-    h += '<p class="fd session-clock mt4" id="s-clock" aria-label="' + esc(fmtClock(session.remaining)) + ' remaining">' + esc(fmtClock(session.remaining)) + "</p>";
-    h += '<div class="bar session-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '" aria-label="Time through this round"><i id="s-bar" style="width:' + progress + '%"></i></div>';
+    h += sessionClockHTML(run, "remaining");
+    h += '<div class="bar session-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '" aria-label="' + (countin ? "Time until this lab starts" : "Time through this round") + '"><i id="s-bar" style="width:' + progress + '%"></i></div>';
     h += "</div>";
   } else if (mode === "together") {
-    h += '<p class="kicker accent" style="margin:0;">Freeform <span class="dim">· ' + run.togetherMinutes + " min</span>" + labOfHTML() + "</p>";
+    h += countin ? countinKickerHTML(run) : '<p class="kicker accent" style="margin:0;">Freeform <span class="dim">· ' + run.togetherMinutes + " min</span>" + labOfHTML() + "</p>";
     h += '<div class="session-items mt4">';
     items.forEach(function (it, ii) {
       h += '<div><p class="kicker dim" style="margin:0;">' + sessionLabelHTML(it, ii) + '</p><p class="fd session-item"' + sessionItemAttrs(it) + ">" + esc(it.item) + "</p></div>";
     });
     h += "</div>";
-    h += '<p class="fd session-clock mt4" id="s-clock" aria-label="' + esc(fmtClock(session.remaining)) + ' remaining">' + esc(fmtClock(session.remaining)) + "</p>";
-    h += '<div class="bar session-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '" aria-label="Time through this lab"><i id="s-bar" style="width:' + progress + '%"></i></div>';
+    h += sessionClockHTML(run, "remaining");
+    h += '<div class="bar session-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '" aria-label="' + (countin ? "Time until this lab starts" : "Time through this lab") + '"><i id="s-bar" style="width:' + progress + '%"></i></div>';
   } else if (cur) {
-    h += '<p class="kicker accent" style="margin:0;">In turn <span class="dim">· ' + run.inTurnSeconds + "s each · " + run.inTurnMinutes + ' min total</span>' + (session.loop && session.round > 1 ? ' <span class="dim">· Pass ' + session.round + "</span>" : "") + labOfHTML() + "</p>";
+    h += countin ? countinKickerHTML(run) : '<p class="kicker accent" style="margin:0;">In turn <span class="dim">· ' + run.inTurnSeconds + "s each · " + run.inTurnMinutes + ' min total</span>' + (session.loop && session.round > 1 ? ' <span class="dim">· Pass ' + session.round + "</span>" : "") + labOfHTML() + "</p>";
     /* The one slot lives in its own block filling the stage, so
        the category + item sit centered in the same space the
        stacked modes spread their blocks through. */
-    h += '<div class="session-slotblock">';
+    /* The item fades in each time it changes; the others float in
+       the background as dithered blurs (inTurnFx), and tapping one
+       jumps to it. The jump buttons stay for screen readers. */
+    h += '<canvas class="inturn-float" id="inturn-canvas" aria-hidden="true"></canvas>';
+    var shownKey = session.labIndex + ":" + idx + ":" + session.round;
+    var swapped = session.shownKey !== null && session.shownKey !== shownKey && session.shownKey.split(":")[0] === String(session.labIndex);
+    session.shownKey = shownKey;
+    h += '<div class="session-slotblock' + (swapped ? " it-in" : "") + '">';
     h += '<p class="kicker dim" style="margin:0;">' + sessionLabelHTML(cur, idx) + "</p>";
     h += '<p class="fd session-item"' + sessionItemAttrs(cur) + ">" + esc(cur.item) + "</p>";
-    /* The ghost stack: the next two items in turn, fading as they
-       get further away. Tapping one jumps to it. */
-    var upNext = [];
-    for (var gi = 1; gi < items.length && upNext.length < 2; gi++) upNext.push((idx + gi) % items.length);
-    if (upNext.length) {
-      h += '<div class="ghost-stack">';
-      upNext.forEach(function (i, gpos) {
-        var ghostText = items[i].category === "Note" ? noteTitleFromBody(items[i].item) : items[i].item;
-        h += '<button type="button" class="ghost-item ghost-' + (gpos + 1) + '" data-jump="' + i + '" aria-label="Jump to item ' + (i + 1) + ": " + esc(ghostText) + '">' + esc(ghostText) + "</button>";
-      });
-      h += "</div>";
-    }
+    items.forEach(function (it, i) {
+      if (i === idx) return;
+      h += '<button type="button" class="sr-only" data-jump="' + i + '">Jump to item ' + (i + 1) + ": " + esc(inTurnFloatText(it)) + "</button>";
+    });
     h += "</div>";
-    h += '<p class="fd session-clock mt4" id="s-clock" aria-label="' + esc(fmtClock(session.remaining)) + ' on this item">' + esc(fmtClock(session.remaining)) + "</p>";
-    h += '<div class="bar session-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '" aria-label="Time through this item"><i id="s-bar" style="width:' + progress + '%"></i></div>';
+    h += sessionClockHTML(run, "on this item");
+    h += '<div class="bar session-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(progress) + '" aria-label="' + (countin ? "Time until this lab starts" : "Time through this item") + '"><i id="s-bar" style="width:' + progress + '%"></i></div>';
   }
   h += "</div>";
   /* The transport is pinned under the stage (batch .20): prev /
@@ -8886,16 +9245,25 @@ function renderSession() {
   if (!session.done) h += '<div class="session-transport">' + transportHTML() + "</div>";
   h += "</div>";
   el.innerHTML = h;
-  el.classList.toggle("break", mode === "rounds" && session.phase === "break" && !session.done);
+  /* The count-in and a non-Conductor lab's overtime go green
+     ("ready"); Rounds breaks keep the lilac break screen, and a
+     Conductor stage keeps playing over its own colours. */
+  el.classList.toggle("break", mode === "rounds" && session.phase === "break" && !countin && !session.done);
+  el.classList.toggle("ready", (countin || (session.over && !isCondStage)) && !session.done);
+  el.classList.toggle("over", session.over && !session.done && !countin);
   /* The Done screen scrolls (batch .24 CSS); a running session
      stays locked. The class rides on the overlay itself. */
   el.classList.toggle("done", session.done);
   el.classList.toggle("coach", false);
-  el.classList.toggle("cond", isCondStage && !session.done && !(mode === "rounds" && session.phase === "break"));
+  el.classList.toggle("cond", isCondStage && !session.done && !countin && !(mode === "rounds" && session.phase === "break"));
+  var inTurnStage = !session.done && !isCondStage && mode === "inturn" && !!cur;
+  el.classList.toggle("inturn", inTurnStage);
+  if (inTurnStage) inTurnFx.start(document.getElementById("inturn-canvas"), items, idx, session.labIndex);
+  else inTurnFx.stop();
   if (mode === "rounds" && !session.done) roundsFx.start(document.getElementById("rounds-canvas"));
   else roundsFx.stop();
   coachFx.stop();
-  if (isCondStage && !session.done) sessionCondFx.start();
+  if (isCondStage && !session.done && !countin) sessionCondFx.start();
   else sessionCondFx.stop();
   /* The close button exists only on the Done screen now (the
      running top bar carries Finish instead — they did the same
@@ -8951,6 +9319,8 @@ function renderSession() {
   if (prevLab) prevLab.addEventListener("click", function () { session.goToLab(session.labIndex - 1, session.running); });
   var nextLab = document.getElementById("s-nextlab");
   if (nextLab) nextLab.addEventListener("click", function () { session.goToLab(session.labIndex + 1, session.running); });
+  var doneBtn = document.getElementById("s-done");
+  if (doneBtn) doneBtn.addEventListener("click", function () { session.finish(); });
   var addNote = document.getElementById("s-addnote");
   if (addNote) addNote.addEventListener("click", function () { openSessionNoteComposer(); });
   var listBtn = document.getElementById("s-list");
@@ -8970,6 +9340,10 @@ function updateSessionClock() {
     var breakEl = document.getElementById("s-break");
     if (breakEl) breakEl.textContent = "Break, next round in " + Math.ceil(session.remaining) + "s";
   }
+  var countinEl = document.getElementById("s-countin");
+  if (countinEl) countinEl.textContent = "Starts in " + Math.ceil(session.remaining) + "s";
+  var overEl = document.getElementById("s-over");
+  if (overEl) { overEl.textContent = overClockText(); overEl.setAttribute("aria-label", overClockText() + " over time"); }
   var elapsedLab = document.getElementById("s-elapsed-lab");
   if (elapsedLab) elapsedLab.textContent = fmtClock(session.labElapsed[session.labIndex] || 0);
   var elapsedTotal = document.getElementById("s-elapsed-total");
@@ -9065,12 +9439,14 @@ function renderLabs() {
   h += '<button type="button" class="labs-switch-btn" id="labs-tab-sessions" aria-pressed="' + (state.labsTab === "sessions" ? "true" : "false") + '" aria-label="Show saved sessions">Sessions</button>';
   h += "</div>";
   h += '<div class="export-wrap" style="margin-bottom:4px;">';
-  h += '<button type="button" class="iconbtn" id="labs-export-btn" aria-expanded="' + (state.exportOpen ? "true" : "false") + '" aria-haspopup="menu" aria-label="Export, import or reset labs">' + iconF("download", 24) + "</button>";
+  h += '<button type="button" class="iconbtn" id="labs-export-btn" aria-expanded="' + (state.exportOpen ? "true" : "false") + '" aria-haspopup="menu" aria-label="Back up, restore or reset your data">' + iconF("download", 24) + "</button>";
   if (state.exportOpen) {
-    h += '<button type="button" class="export-backdrop" id="labs-export-backdrop" aria-label="Close the export menu"></button>';
-    h += '<div class="export-menu" role="menu" aria-label="Labs file options">';
-    h += '<button type="button" role="menuitem" id="labs-export">' + icon("download", 16) + " Export labs.json</button>";
-    h += '<button type="button" role="menuitem" id="labs-import">' + icon("upload", 16) + " Import labs.json</button>";
+    h += '<button type="button" class="export-backdrop" id="labs-export-backdrop" aria-label="Close the backup menu"></button>';
+    h += '<div class="export-menu backup-menu" role="menu" aria-label="Backup options">';
+    h += '<p class="t-label-s dim backup-menu-head">' + esc(lastBackupMenuLine()) + "</p>";
+    h += '<button type="button" role="menuitem" id="labs-export">' + icon("download", 16) + " Back up now</button>";
+    h += '<button type="button" role="menuitem" id="labs-import">' + icon("upload", 16) + " Restore from backup</button>";
+    h += '<button type="button" role="menuitem" id="labs-data-info">' + icon("info", 16) + " About your data</button>";
     /* Batch .73: Reset to defaults lives in this menu now (it
        left the page's bottom row), with the restart glyph; it
        opens the same confirm modal it always did. */
@@ -9145,6 +9521,12 @@ function renderLabs() {
     state.exportOpen = false;
     renderLabs();
     document.getElementById("import-file").click();
+  });
+  var dataInfoItem = document.getElementById("labs-data-info");
+  if (dataInfoItem) dataInfoItem.addEventListener("click", function () {
+    state.exportOpen = false;
+    renderLabs();
+    openDataInfo();
   });
   /* Reset to defaults (batch .73): a menu item in the
      Import/Export menu now, out of the daily path. It only
@@ -10836,6 +11218,63 @@ function renderLabsConductorPresets() {
    Lab links travel by lab NAME, not id,
    so they survive ids changing between devices. Files without the
    new fields (every older export) import exactly as before. */
+function backupDaysAgo(ms) {
+  var then = new Date(ms), now = new Date();
+  var a = new Date(then.getFullYear(), then.getMonth(), then.getDate());
+  var b = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.round((b - a) / 86400000));
+}
+function backupAgoText(ms) {
+  var days = backupDaysAgo(ms);
+  if (days === 0) return "today";
+  if (days === 1) return "yesterday";
+  return days + " days ago";
+}
+function lastBackupMenuLine() {
+  var lb = state.lastBackup;
+  return lb && lb.at ? "Last backup " + backupAgoText(lb.at) : "No backup yet";
+}
+function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+function openDataInfo() {
+  var lb = state.lastBackup;
+  var root = document.getElementById("modal-root");
+  var h = '<div class="modal-card data-info" role="dialog" aria-modal="true" aria-label="About your data">';
+  h += '<div class="modal-scroll">';
+  h += '<p class="fd modal-title">About your data</p>';
+  h += '<p class="modal-body data-info-body">Your labs, tags and notes live only on this device, and are not sent anywhere. Save a backup file to Drive / Files to preserve your data in case of loss.</p>';
+  h += '<div class="data-info-status">';
+  h += '<p class="t-label-s volt">Last backup</p>';
+  if (lb && lb.at) {
+    var ago = backupAgoText(lb.at);
+    var date = new Date(lb.at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    h += '<p class="t-body-medium">' + esc(date + " · " + ago.charAt(0).toUpperCase() + ago.slice(1)) + "</p>";
+    var parts = [plural(lb.labs || 0, "lab", "labs"), plural(lb.notes || 0, "note", "notes")];
+    if (lb.conductor) parts.push(plural(lb.conductor, "Conductor save", "Conductor saves"));
+    if (lb.sessions) parts.push(plural(lb.sessions, "session", "sessions"));
+    h += '<p class="small dim">' + esc(parts.join(" · ")) + "</p>";
+  } else {
+    h += '<p class="t-body-medium">No backup yet</p>';
+    h += '<p class="small dim">Back up to keep a copy off this device.</p>';
+  }
+  h += "</div>";
+  h += '<p class="t-body dim data-info-foot">Exports are a <span class="volt">.JSON</span> file that can be loaded into this tool on another device.</p>';
+  h += "</div>";
+  h += '<div class="modal-actions">';
+  h += '<button type="button" class="btn-lg btn-lg-ghost" id="data-info-restore">Restore</button>';
+  h += '<button type="button" class="btn-lg btn-lg-volt" id="data-info-backup">' + iconF("download", 20) + " Back up</button>";
+  h += "</div></div>";
+  root.innerHTML = h;
+  root.hidden = false;
+  document.getElementById("data-info-restore").addEventListener("click", function () {
+    closeConfirm();
+    document.getElementById("import-file").click();
+  });
+  document.getElementById("data-info-backup").addEventListener("click", function () {
+    closeConfirm();
+    exportLabs();
+  });
+  root.onclick = function (e) { if (e.target === root) closeConfirm(); };
+}
 function exportLabs() {
   var mergedCustom = {};
   var bakedCustom = (DATA && DATA.customItems) || {};
@@ -10969,7 +11408,12 @@ function exportLabs() {
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    recordBackup();
     showToast(doneMsg);
+  }
+  function recordBackup() {
+    state.lastBackup = { at: Date.now(), labs: payload.labs.length, notes: payload.notes.length, conductor: condCount, sessions: payload.savedSessions.length };
+    storeSet(LS_LAST_BACKUP, state.lastBackup);
   }
   /* iOS turns an <a download> tap into a navigation to a blank
      file-preview page instead of saving the file, so lead with the
@@ -10984,6 +11428,7 @@ function exportLabs() {
   try { file = new File([blob], "labs.json", { type: "application/json" }); } catch (e) { file = null; }
   if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
     navigator.share({ files: [file], title: "labs.json" }).then(function () {
+      recordBackup();
       showToast(doneMsg);
     }, function (err) {
       if (err && err.name === "AbortError") return;
@@ -12040,17 +12485,18 @@ function sortNotes(list) {
   return items.map(function (it) { return it.note; });
 }
 /* The notes the list shows, in the order it shows them. */
+/* Batch .80: the tag filter is MULTI-SELECT with AND — a note
+   shows only when it carries EVERY selected tag. */
+function notesWithPickedTags(list) {
+  if (!state.notesTagFilters.length) return list;
+  var wanted = state.notesTagFilters.map(function (t) { return t.toLowerCase(); });
+  return list.filter(function (n) {
+    var have = (state.noteTags[n.key] || []).map(function (t) { return t.toLowerCase(); });
+    return wanted.every(function (f) { return have.indexOf(f) !== -1; });
+  });
+}
 function filteredNotes() {
-  var list = notesBaseOrder();
-  /* Batch .80: the tag filter is MULTI-SELECT with AND — a
-     note shows only when it carries EVERY selected tag. */
-  if (state.notesTagFilters.length > 0) {
-    var wanted = state.notesTagFilters.map(function (t) { return t.toLowerCase(); });
-    list = list.filter(function (n) {
-      var have = (state.noteTags[n.key] || []).map(function (t) { return t.toLowerCase(); });
-      return wanted.every(function (f) { return have.indexOf(f) !== -1; });
-    });
-  }
+  var list = notesWithPickedTags(notesBaseOrder());
   var q = state.notesSearch.trim().toLowerCase();
   if (q) {
     list = list.filter(function (n) {
@@ -12189,8 +12635,24 @@ function fanHTML() {
 /* The tag filter chips. A search narrows them to the tags that
    match it, so a tag is found by typing its name; selected tags
    always stay in the row. */
+/* Selected tags lead, in the order they were picked. With a filter
+   on, the rest are the tags that would still leave notes, most
+   common among the notes showing first; a tag that would empty the
+   list drops out. With none picked, the row is most used first. */
+function notesChipOrder(used) {
+  var picked = state.notesTagFilters;
+  if (!picked.length) return used;
+  var counts = {};
+  notesWithPickedTags(allUnifiedNotes()).forEach(function (n) {
+    (state.noteTags[n.key] || []).forEach(function (t) { counts[t] = (counts[t] || 0) + 1; });
+  });
+  var rest = used.filter(function (t) { return picked.indexOf(t) === -1 && counts[t]; });
+  rest.sort(function (a, b) { return counts[b] - counts[a] || used.indexOf(a) - used.indexOf(b); });
+  return picked.concat(rest);
+}
 function notesTagChipsHTML(used) {
   var q = state.notesSearch.trim().toLowerCase();
+  used = notesChipOrder(used);
   var tags = q ? used.filter(function (tag) { return state.notesTagFilters.indexOf(tag) !== -1 || hasAnyWord(tag, q); }) : used;
   var h = "";
   if (used.length > 0 && !q) h += '<button type="button" class="tagchip" data-filtertag="" aria-pressed="' + (state.notesTagFilters.length === 0 ? "true" : "false") + '" aria-label="Show all notes, whatever their tags">All</button>';
@@ -12344,6 +12806,8 @@ function wireNotesTagChips(el) {
       }
       state.notesSortOpen = false;
       renderNotesList(el);
+      var row = el.querySelector(".notes-chips .all-tags-row");
+      if (row) row.scrollLeft = 0;
     });
   });
 }
@@ -12870,8 +13334,7 @@ var catDraftItems = [];
 var catDraftName = "";
 var catAddingTo = null; // category whose add-item input is open
 var catAddDraft = "";   // text in that input, kept across re-renders
-var catSel = null;      // key of the item whose tiny menu is open (batch .78; its move / remove actions before)
-var catMenuFor = null;  // category whose header menu is open
+var catListScroll = 0; // the Categories list's scroll when a tag page opened from it
 var catSearch = "";     // the Categories search text; the page shows results while it is non-blank
 var tagPage = null;     // {name, owner, kind: "item" | "cat" | "tag"} while a tag page is open on the Categories tab
 var tagPageMenuOpen = false;
@@ -12960,7 +13423,6 @@ function paintNewCategoryModal() {
     closeNewCategoryModal();
     catAddingTo = null;
     catAddDraft = "";
-    catSel = null;
     renderCategoriesScreen();
     showToast("Category saved, it's in every picker now.");
   });
@@ -12997,7 +13459,7 @@ function catSearchBodyHTML(cats) {
     var count = c.items.length + (c.items.length === 1 ? " item" : " items");
     var meta = nameHit ? "Category · " + count : items.length + (items.length === 1 ? " match" : " matches");
     h += '<div class="cat-search-group">';
-    h += '<button type="button" class="cat-search-head" data-cat-open="' + esc(c.name) + '" aria-label="Open ' + esc(c.name) + ' on the Categories page"><span class="t-row cat-search-name">' + matchHTML(c.name, q) + '</span><span class="small dim">' + esc(meta) + '</span><span class="dim cat-search-chev">' + icon("chevR", 16) + "</span></button>";
+    h += '<button type="button" class="cat-search-head" data-cat-tagpage="' + esc(c.name) + '" aria-label="Open the tag page for ' + esc(c.name) + '"><span class="t-row cat-search-name">' + matchHTML(c.name, q) + '</span><span class="small dim">' + esc(meta) + '</span><span class="dim cat-search-chev">' + icon("chevR", 16) + "</span></button>";
     if (items.length) {
       h += '<div class="row wrap" style="gap:6px;">';
       items.forEach(function (it) { h += catItemChipHTML(c.name, it, false, q); });
@@ -13019,7 +13481,6 @@ function catSearchBodyHTML(cats) {
 }
 function clearCatSearch() {
   catSearch = "";
-  catSel = null;
   var inp = document.getElementById("cat-search");
   if (inp) { inp.value = ""; document.getElementById("cat-search-clear").hidden = true; }
 }
@@ -13028,8 +13489,6 @@ function wireCatSearch(el, freshHead) {
     var inp = document.getElementById("cat-search");
     inp.addEventListener("input", function () {
       catSearch = inp.value;
-      catSel = null;
-      catMenuFor = null;
       catAddingTo = null;
       document.getElementById("cat-search-clear").hidden = !catSearch;
       renderCategoriesScreen();
@@ -13046,24 +13505,14 @@ function wireCatSearch(el, freshHead) {
     clearCatSearch();
     renderCategoriesScreen();
   });
-  el.querySelectorAll("[data-cat-open]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var nm = b.getAttribute("data-cat-open");
-      clearCatSearch();
-      state.catExpanded[nm] = true;
-      renderCategoriesScreen();
-      var card = Array.prototype.filter.call(el.querySelectorAll("[data-cat-card]"), function (c) { return c.getAttribute("data-cat-card") === nm; })[0];
-      if (card) card.scrollIntoView({ block: "start" });
-    });
-  });
 }
 function catPageBodyHTML(cats) {
   var h = '<div style="padding-bottom:16px;">';
-  h += '<p class="t-body-l dim" style="margin:15px 0 0;">Add a category with the + button and it shows up everywhere: Labs, Timer, and the tag picker. No lab needed. The + on a category adds an item to it, and tapping any item opens a little menu to edit it, move it, or delete it.</p>';
+  h += '<p class="t-body-l dim" style="margin:15px 0 0;">Add a category with the + button and it shows up everywhere: Labs, Timer, and the tag picker. No lab needed. The + on a category adds an item to it. Tap a category or a tag to open its page, and edit it from the page\u2019s \u22ef menu.</p>';
   /* Each row expands to show its items, closed by the "+ New item"
      chip; that chip opens an add-item input for the category — it
      saves when you tap away or press Enter — and tapping an item
-     opens its tiny menu. */
+     opens its tag page. */
   h += '<section aria-label="Your categories" style="margin-top:24px;">';
   h += '<div style="display:grid;gap:6px;">';
   cats.forEach(function (c) {
@@ -13077,27 +13526,14 @@ function catPageBodyHTML(cats) {
        row, past the item count, where the + used to sit; the
        toggle button spans the whole row again. */
     /* The whole row toggles the items (a full-size button laid
-       under the row's text); the menu button beside the name sits above it
-       and opens the category's own menu. */
-    var menuOpen = catMenuFor === c.name;
+       under the row's text); the name sits above it and opens the
+       category's tag page. */
     h += '<div class="cat-head">';
     h += '<button type="button" class="cat-head-toggle" data-cat-toggle="' + esc(c.name) + '" aria-expanded="' + (expanded ? "true" : "false") + '" aria-label="' + (expanded ? "Hide the items in " + esc(c.name) : "Show the " + c.items.length + " items in " + esc(c.name)) + '"></button>';
     var tagOnly = isTagOnlyCat(c.name);
-    h += '<span class="t-body-l cat-head-name">' + esc(c.name) + "</span>";
-    h += '<button type="button" class="iconbtn iconbtn-bare cat-head-menu" data-cat-menu="' + esc(c.name) + '" aria-haspopup="menu" aria-expanded="' + (menuOpen ? "true" : "false") + '" aria-label="More actions for ' + esc(c.name) + '">' + iconF("dots", 16) + "</button>";
+    h += '<button type="button" class="t-body-l cat-head-name" data-cat-tagpage="' + esc(c.name) + '" aria-label="Open the tag page for ' + esc(c.name) + '">' + esc(c.name) + "</button>";
     h += '<span class="dim small cat-head-count">' + c.items.length + (c.items.length === 1 ? " item" : " items") + (tagOnly ? " · Tags only" : "") + "</span>";
     h += '<span class="cat-head-chev">' + icon(expanded ? "chevU" : "chevD", 20) + "</span>";
-    if (menuOpen) {
-      h += '<button type="button" class="export-backdrop" data-cat-head-close aria-label="Close the actions menu for ' + esc(c.name) + '"></button>';
-      h += '<span class="export-menu cat-menu cat-head-menu-list" role="menu" aria-label="Actions for ' + esc(c.name) + '">';
-      h += '<button type="button" role="menuitem" data-cat-tagpage="' + esc(c.name) + '">' + icon("note", 16) + " View tag page</button>";
-      h += '<button type="button" role="menuitem" data-cat-rename="' + esc(c.name) + '">' + icon("pencil", 16) + " Rename</button>";
-      h += '<button type="button" role="menuitem" data-cat-dup="' + esc(c.name) + '">' + icon("copyPlus", 16) + " Duplicate</button>";
-      h += '<button type="button" role="menuitemcheckbox" aria-checked="' + (tagOnly ? "true" : "false") + '" data-cat-tagonly="' + esc(c.name) + '">' + icon("tag", 16) + ' Tags only<span class="cat-menu-check">' + (tagOnly ? icon("check", 16) : "") + "</span></button>";
-      h += '<button type="button" role="menuitem" data-cat-clear="' + esc(c.name) + '"' + (c.items.length ? "" : " disabled") + ">" + icon("eraser", 16) + " Clear</button>";
-      h += '<button type="button" role="menuitem" data-cat-delete="' + esc(c.name) + '">' + icon("trash", 16) + " Delete</button>";
-      h += "</span>";
-    }
     h += "</div>";
     if (expanded) {
       h += '<div style="padding:4px 16px 12px;">';
@@ -13117,7 +13553,7 @@ function catPageBodyHTML(cats) {
   var uncat = uncategorizedTags();
   h += '<section aria-label="Uncategorized tags" style="margin-top:24px;">';
   h += '<h3 class="t-section fd" style="margin:0;">Uncategorized</h3>';
-  h += '<p class="dim small" style="margin:6px 0 0;">Tags on your notes with no category yet. Tap one to file it into a category.</p>';
+  h += '<p class="dim small" style="margin:6px 0 0;">Tags on your notes with no category yet. Tap one to open its page, and file it into a category with Move in the page\u2019s \u22ef menu.</p>';
   h += '<div class="mt2">';
   if (uncat.length > 0) {
     h += '<div class="row wrap" style="gap:6px;">';
@@ -13175,6 +13611,10 @@ function openTagPageFor(name, backLabel, reopen) {
    opened) keeps that page as prev, so Back walks the trail back. */
 function openTagPage(name, owner, kind, back) {
   var prev = null;
+  if (!tagPage && state.tab === "categories") {
+    var list = viewScroller(document.getElementById("view-categories"));
+    catListScroll = list ? list.scrollTop : 0;
+  }
   if (tagPage) {
     var same = tagPage.kind === kind && sameTag(tagPage.name, name);
     prev = same ? tagPage.prev : tagPage;
@@ -13186,8 +13626,6 @@ function openTagPage(name, owner, kind, back) {
   tagPage = { name: name, owner: owner || "", kind: kind, back: back || null, prev: prev };
   tagPageMenuOpen = false;
   tagPageOpenNotes = {};
-  catSel = null;
-  catMenuFor = null;
   if (state.tab !== "categories") switchTab("categories");
   else renderCategoriesScreen();
   var v = viewScroller(document.getElementById("view-categories"));
@@ -13211,7 +13649,7 @@ function closeTagPage() {
   }
   renderCategoriesScreen();
   var v = viewScroller(document.getElementById("view-categories"));
-  if (v) v.scrollTop = prev ? prev.scroll || 0 : 0;
+  if (v) v.scrollTop = prev ? prev.scroll || 0 : catListScroll;
 }
 function tagPageData(tp) {
   var cat = tp.kind === "cat" ? findCatalogCategory(tp.name) : null;
@@ -13633,7 +14071,6 @@ function renderCategoriesScreen() {
       var nm = b.getAttribute("data-cat-add-toggle");
       if (catAddingTo === nm) { catAddingTo = null; catAddDraft = ""; }
       else { catAddingTo = nm; catAddDraft = ""; state.catExpanded[nm] = true; }
-      catSel = null;
       renderCategoriesScreen();
       if (catAddingTo === nm) {
         var inp = document.querySelector('[data-cat-add-input="' + nm + '"]');
@@ -13671,83 +14108,21 @@ function renderCategoriesScreen() {
       }, 250);
     });
   }
-  /* Tapping an item opens its tiny menu (batch .78); tapping it
-     again closes the menu. */
-  el.querySelectorAll("[data-cat-sel]").forEach(function (b) {
+  /* Tags and category names open their tag page; editing lives in
+     that page's ⋯ menu. */
+  el.querySelectorAll("[data-cat-tagpg]").forEach(function (b) {
     b.addEventListener("click", function () {
-      var key = b.getAttribute("data-cat-sel");
-      catSel = catSel === key ? null : key;
-      catMenuFor = null;
-      renderCategoriesScreen();
+      var info = parseCatKey(b.getAttribute("data-cat-tagpg"));
+      openTagPage(info.item, info.owner, info.isUncat ? "tag" : "item");
     });
   });
-  /* Batch .78: the tiny menu is placed from the selected chip's
-     live rect (rule 7.10) — position:fixed, so the category
-     card's overflow:hidden can't clip it, clamped inside the
-     viewport with an 8px margin; the backdrop tap closes it. */
-  positionCatMenu();
-  el.querySelectorAll("[data-cat-menu-close]").forEach(function (b) {
-    b.addEventListener("click", function () { catSel = null; renderCategoriesScreen(); });
-  });
-  wireCategoryHeadMenus(el);
-  /* An item menu action closes the menu before its sheet or page
-     opens, so the menu never hangs over what it opened. */
-  function onItemPick(attr, fn) {
-    el.querySelectorAll("[" + attr + "]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var info = parseCatKey(b.getAttribute(attr));
-        catSel = null;
-        renderCategoriesScreen();
-        fn(info);
-      });
-    });
-  }
-  onItemPick("data-cat-del", confirmDeleteCatItem);
-  onItemPick("data-cat-move", function (info) {
-    moveState = { from: info.isUncat ? null : info.owner, item: info.item, newOpen: false, sel: null };
-    openMoveModal();
-  });
-  onItemPick("data-cat-edit", openRenameModal);
-  onItemPick("data-cat-merge", openMergeModal);
-  onItemPick("data-cat-tagpg", function (info) {
-    catSearch = "";
-    openTagPage(info.item, info.owner, info.isUncat ? "tag" : "item");
+  el.querySelectorAll("[data-cat-tagpage]").forEach(function (b) {
+    b.addEventListener("click", function () { openTagPage(b.getAttribute("data-cat-tagpage"), "", "cat"); });
   });
 }
-/* One item on the Categories screen: a tappable box; tapping it
-   opens the tiny menu (Edit / Move / Delete) — batch .78, it grew
-   mini-actions beside it through batch .77. owner is the
-   category name, or "" with isUncat for an uncategorized tag. */
+/* One item on the Categories screen: owner is the category name, or
+   "" with isUncat for an uncategorized tag. */
 function catKeyOf(owner, item, isUncat) { return (isUncat ? "u" : "c") + "" + owner + "" + item; }
-function wireCategoryHeadMenus(el) {
-  el.querySelectorAll("[data-cat-menu]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var nm = b.getAttribute("data-cat-menu");
-      catMenuFor = catMenuFor === nm ? null : nm;
-      catSel = null;
-      renderCategoriesScreen();
-    });
-  });
-  el.querySelectorAll("[data-cat-head-close]").forEach(function (b) {
-    b.addEventListener("click", function () { catMenuFor = null; renderCategoriesScreen(); });
-  });
-  function onPick(attr, fn) {
-    el.querySelectorAll("[" + attr + "]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var nm = b.getAttribute(attr);
-        catMenuFor = null;
-        renderCategoriesScreen();
-        fn(nm);
-      });
-    });
-  }
-  onPick("data-cat-tagpage", function (nm) { openTagPage(nm, "", "cat"); });
-  onPick("data-cat-rename", openCategoryRenameModal);
-  onPick("data-cat-dup", openCategoryDuplicateModal);
-  onPick("data-cat-clear", confirmClearCategory);
-  onPick("data-cat-delete", confirmDeleteCategory);
-  onPick("data-cat-tagonly", toggleTagOnlyCategory);
-}
 /* Turning a category tags-only takes it out of labs, so when labs
    draw from it the switch asks first; turning it back is instant. */
 function toggleTagOnlyCategory(name) {
@@ -13772,13 +14147,47 @@ function toggleTagOnlyCategory(name) {
   });
 }
 function afterCategoryChange() {
-  catSel = null;
   catAddingTo = null;
   refreshPickers();
   renderCategoriesScreen();
   renderNotes();
   renderLabsList();
   renderToday();
+}
+/* Undo for catalog edits (merge, move, remove, clear, delete): a copy
+   of everything those edits can touch, taken just before, put back
+   whole by the toast's Undo. Saved labs and queued drills get their
+   own fields back in the same objects, so anything holding one stays
+   live, and a lab added or deleted meanwhile stays that way. */
+var CATALOG_UNDO = [["noteTags", LS_NOTETAGS], ["customItems", LS_ITEMS], ["removedItems", LS_REMOVED], ["customCategories", LS_CATS], ["removedCats", LS_REMOVED_CATS], ["tagOnlyCats", LS_TAG_ONLY], ["defaultOff", LS_DEFAULTS]];
+function deepCopy(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+function catalogSnapshot() {
+  var snap = { tagPage: tagPage ? Object.assign({}, tagPage) : null, catExpanded: Object.assign({}, state.catExpanded), localLabs: deepCopy(state.localLabs), drills: deepCopy(state.drills) };
+  CATALOG_UNDO.forEach(function (f) { snap[f[0]] = deepCopy(state[f[0]]); });
+  return snap;
+}
+function restoreListInPlace(live, saved) {
+  var byId = {};
+  saved.forEach(function (s) { if (s && s.id) byId[s.id] = s; });
+  live.forEach(function (o) {
+    var s = o && o.id && byId[o.id];
+    if (!s) return;
+    Object.keys(o).forEach(function (k) { delete o[k]; });
+    Object.assign(o, s);
+  });
+}
+function restoreCatalog(snap) {
+  CATALOG_UNDO.forEach(function (f) { state[f[0]] = snap[f[0]]; storeSet(f[1], snap[f[0]]); });
+  restoreListInPlace(state.localLabs, snap.localLabs);
+  storeSet(LS_LABS, state.localLabs);
+  restoreListInPlace(state.drills, snap.drills);
+  storeSet(LS_DRILLS, state.drills);
+  state.catExpanded = snap.catExpanded;
+  tagPage = snap.tagPage;
+  afterCategoryChange();
+}
+function showUndoToast(message, snap) {
+  showToast(message, { label: "Undo", run: function () { restoreCatalog(snap); showToast("Undone."); } });
 }
 function usageLine(name) {
   var n = categoryUsageCount(name);
@@ -13871,9 +14280,10 @@ function confirmClearCategory(name) {
     body: "All " + (n === 1 ? "1 item leaves" : n + " items leave") + " \u201C" + name + "\u201D and every picker. The category stays, ready for new items. Notes keep their tags." + usageLine(name),
     confirmLabel: "Clear it",
     onConfirm: function () {
+      var snap = catalogSnapshot();
       clearCategory(name);
       afterCategoryChange();
-      showToast("Cleared \u201C" + name + "\u201D.");
+      showUndoToast("Cleared \u201C" + name + "\u201D.", snap);
     }
   });
 }
@@ -13885,10 +14295,11 @@ function confirmDeleteCategory(name) {
     body: "\u201C" + name + "\u201D and its " + (n === 1 ? "1 item leave" : n + " items leave") + " every picker. Notes keep their tags." + usageLine(name),
     confirmLabel: "Delete it",
     onConfirm: function () {
+      var snap = catalogSnapshot();
       deleteCategory(name);
       if (tagPage && tagPage.kind === "cat" && sameTag(tagPage.name, name)) tagPage = null;
       afterCategoryChange();
-      showToast("Category deleted.");
+      showUndoToast("Category deleted.", snap);
     }
   });
 }
@@ -13903,16 +14314,16 @@ function confirmDeleteCatItem(info) {
       body: "“" + info.item + "” comes off " + (n === 1 ? "1 note" : n + " notes") + ". The notes themselves stay exactly as written.",
       confirmLabel: "Remove tag",
       onConfirm: function () {
+        var snap = catalogSnapshot();
         Object.keys(state.noteTags).forEach(function (k) {
           var tags = (state.noteTags[k] || []).filter(function (t) { return t.toLowerCase() !== info.item.toLowerCase(); });
           if (tags.length) state.noteTags[k] = tags; else delete state.noteTags[k];
         });
         storeSet(LS_NOTETAGS, state.noteTags);
-        catSel = null;
         if (tagPage && tagPage.kind !== "cat" && sameTag(tagPage.name, info.item)) tagPage = null;
         renderCategoriesScreen();
         renderNotes();
-        showToast("Tag removed, the notes kept their text.");
+        showUndoToast("Tag removed, the notes kept their text.", snap);
       }
     });
     return;
@@ -13926,12 +14337,12 @@ function confirmDeleteCatItem(info) {
     body: "“" + info.item + "” leaves the " + info.owner + " list in every picker." + (tagged ? " " + (tagged === 1 ? "1 note keeps" : tagged + " notes keep") + " the tag, it will sit under Uncategorized until you file it." : ""),
     confirmLabel: "Remove it",
     onConfirm: function () {
+      var snap = catalogSnapshot();
       removeCategoryItem(info.owner, info.item);
-      catSel = null;
       if (tagPage && tagPage.kind !== "cat" && sameTag(tagPage.name, info.item)) tagPage = null;
       refreshPickers();
       renderCategoriesScreen();
-      showToast("Removed “" + info.item + "” from " + info.owner + ".");
+      showUndoToast("Removed “" + info.item + "” from " + info.owner + ".", snap);
     }
   });
 }
@@ -13939,51 +14350,10 @@ function parseCatKey(key) {
   var parts = String(key).split("");
   return { isUncat: parts[0] === "u", owner: parts[1] || "", item: parts.slice(2).join("") };
 }
-/* The tiny menu is fixed, so the category card's overflow:hidden
-   can't clip it, and placed from the selected chip's live rect:
-   under it, or over it when it would run off the screen. It follows
-   the chip whenever the page scrolls. */
-function positionCatMenu() {
-  var el = document.getElementById("view-categories");
-  var menu = el && el.querySelector(".cat-menu");
-  var chip = el && el.querySelector(".cat-item-box.sel, .cat-head-menu[aria-expanded=\"true\"]");
-  if (!menu || !chip) return;
-  var cr = chip.getBoundingClientRect();
-  var h = menu.offsetHeight;
-  var top = cr.bottom + 6;
-  if (top + h > window.innerHeight - 8 && cr.top - 6 - h >= 8) top = cr.top - 6 - h;
-  menu.style.position = "fixed";
-  menu.style.top = top + "px";
-  menu.style.left = Math.max(8, Math.min(cr.left, window.innerWidth - menu.offsetWidth - 8)) + "px";
-  menu.style.right = "auto";
-}
-document.addEventListener("scroll", positionCatMenu, true);
 function catItemChipHTML(owner, item, isUncat, hl) {
   var key = catKeyOf(owner, item, isUncat);
-  var sel = catSel === key;
   var h = '<span class="cat-item-wrap">';
-  h += '<button type="button" class="cat-item-box' + (sel ? " sel" : "") + '" data-cat-sel="' + esc(key) + '" aria-haspopup="menu" aria-expanded="' + (sel ? "true" : "false") + '" aria-label="' + (sel ? "Close the actions menu for " : "Open the actions menu for ") + esc(item) + (isUncat ? " (uncategorized)" : " in " + esc(owner)) + '">' + (hl ? "<span>" + matchHTML(item, hl) + "</span>" : esc(item)) + "</button>";
-  if (sel) {
-    /* Batch .78: the tiny menu — tapping the item opens this
-       little menu instead of growing three icon buttons beside
-       the item (which shoved the row onto the next line). It
-       reuses the shared .export-menu rows, so Edit / Move /
-       Delete all carry the same text size and the same icon
-       size; the rows keep the data-cat-* hooks the screen's
-       wiring already listens for. renderCategoriesScreen
-       positions the menu from the chip's live rect (fixed, so
-       the card's overflow can't clip it) and the backdrop —
-       the lab menus' own pattern — closes it. The .cat-mini
-       buttons it replaces are retired. */
-    h += '<button type="button" class="export-backdrop" data-cat-menu-close aria-label="Close the actions menu for ' + esc(item) + '"></button>';
-    h += '<span class="export-menu cat-menu" role="menu" aria-label="Actions for ' + esc(item) + '">';
-    h += '<button type="button" role="menuitem" data-cat-tagpg="' + esc(key) + '">' + icon("note", 16) + " View tag page</button>";
-    h += '<button type="button" role="menuitem" data-cat-edit="' + esc(key) + '">' + icon("pencil", 16) + " Rename</button>";
-    h += '<button type="button" role="menuitem" data-cat-move="' + esc(key) + '">' + icon("move", 16) + " Move</button>";
-    h += '<button type="button" role="menuitem" data-cat-merge="' + esc(key) + '">' + icon("merge", 16) + " Merge</button>";
-    h += '<button type="button" role="menuitem" data-cat-del="' + esc(key) + '">' + icon("trash", 16) + " Delete</button>";
-    h += "</span>";
-  }
+  h += '<button type="button" class="cat-item-box" data-cat-tagpg="' + esc(key) + '" aria-label="Open the tag page for ' + esc(item) + (isUncat ? " (uncategorized)" : " in " + esc(owner)) + '">' + (hl ? "<span>" + matchHTML(item, hl) + "</span>" : esc(item)) + "</button>";
   h += "</span>";
   return h;
 }
@@ -14079,17 +14449,17 @@ function doMoveCatItem(dest) {
   if (!moveState || !dest) return;
   var from = moveState.from;
   var item = moveState.item;
+  var snap = catalogSnapshot();
   moveCategoryItem(from, item, dest);
   state.catExpanded[dest] = true;
   closeMoveModal();
-  catSel = null;
   refreshPickers();
   renderCategoriesScreen();
   /* Batch .78: the confirmation toast NAMES the destination
      category — she moved a tag in batch 4 and couldn't see
      where it went. (The toast already named it in the source;
      this build re-verified the flow end to end.) */
-  showToast(from ? "Moved “" + item + "” to " + dest + "." : "Filed “" + item + "” under " + dest + ".");
+  showUndoToast(from ? "Moved “" + item + "” to " + dest + "." : "Filed “" + item + "” under " + dest + ".", snap);
 }
 /* Rename an item in place (the pencil on a selected item). The new
    name lands in the same category — added first, then the old name
@@ -14179,7 +14549,6 @@ function openRenameModal(info) {
     var oldItem = renameState.item;
     if (!renameCategoryItem(renameState, v)) return; /* a clash toasted — stay open */
     closeRenameModal();
-    catSel = null;
     refreshPickers();
     renderCategoriesScreen();
     renderNotes();
@@ -14277,14 +14646,16 @@ function openMergeModal(info) {
     if (!mergeState || !mergeState.sel) return;
     var from = mergeState.info;
     var to = mergeState.sel;
+    var snap = catalogSnapshot();
     mergeTag(from, to);
     closeMergeModal();
-    catSel = null;
     refreshPickers();
     renderCategoriesScreen();
     renderNotes();
     renderLabsList();
-    showToast("Merged “" + from.item + "” into “" + to.item + "”" + (to.owner ? " in " + to.owner : "") + ".");
+    showUndoToast(sameTag(from.item, to.item)
+      ? "Merged both “" + to.item + "” tags into " + (to.owner || "Uncategorized") + "."
+      : "Merged “" + from.item + "” into “" + to.item + "”" + (to.owner ? " in " + to.owner : "") + ".", snap);
   });
   renderMergeList();
 }
