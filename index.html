@@ -1905,9 +1905,20 @@
       /* In turn: the other items float behind the stage. */
       #session .inturn-float { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
       #session.inturn .session-topbar, #session.inturn .session-center > :not(.inturn-float), #session.inturn .session-transport { position: relative; z-index: 1; }
-      #session .session-slotblock.it-in > p { animation: it-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+      /* The item on stage floats too, slowly drifting and swelling
+         very slightly (never fading), so the floats behind it don't
+         pull the eye away. The drift runs on translate / scale and
+         the arrival fade on transform, so the two never fight. */
+      #session.inturn .session-slotblock > p { animation: it-float 11s ease-in-out var(--it-float-at, 0s) infinite; }
+      #session.inturn .session-slotblock.it-in > p { animation: it-float 11s ease-in-out var(--it-float-at, 0s) infinite, it-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+      @keyframes it-float {
+        0%, 100% { translate: 0 0; scale: 1; }
+        25% { translate: 5px -6px; scale: 1.025; }
+        50% { translate: -2px -9px; scale: 1.01; }
+        75% { translate: -6px -3px; scale: 0.985; }
+      }
       @keyframes it-in { from { opacity: 0; transform: translateY(10px) scale(0.97); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
-      @media (prefers-reduced-motion: reduce) { #session .countin-time, #session .session-slotblock.it-in > p { animation: none; } }
+      @media (prefers-reduced-motion: reduce) { #session .countin-time, #session.inturn .session-slotblock > p, #session.inturn .session-slotblock.it-in > p { animation: none; } }
       .done-title { margin: 0; }
       .done-summary { margin: 6px 0 0; }
       .done-label { color: var(--dim2); }
@@ -9225,7 +9236,9 @@ function renderSession() {
     var shownKey = session.labIndex + ":" + idx + ":" + session.round;
     var swapped = session.shownKey !== null && session.shownKey !== shownKey && session.shownKey.split(":")[0] === String(session.labIndex);
     session.shownKey = shownKey;
-    h += '<div class="session-slotblock' + (swapped ? " it-in" : "") + '">';
+    /* The float's phase comes from the page clock, so a re-render
+       (pause, the count-in ending) picks it up mid-drift. */
+    h += '<div class="session-slotblock' + (swapped ? " it-in" : "") + '" style="--it-float-at:-' + Math.round(performance.now() % 11000) + 'ms;">';
     h += '<p class="kicker dim" style="margin:0;">' + sessionLabelHTML(cur, idx) + "</p>";
     h += '<p class="fd session-item"' + sessionItemAttrs(cur) + ">" + esc(cur.item) + "</p>";
     items.forEach(function (it, i) {
@@ -13572,14 +13585,14 @@ function catPageBodyHTML(cats) {
 }
 /* Tag pages: everything carrying one tag, gathered on one page. A
    category is a tag too — its page gathers the category's own tag
-   and every item in it. Notes that also carry a boxed category
-   (Tips, Principles) or one of its items gather in that category's
-   box, one heading per item in the category's order; the rest
-   group by the other tags they carry, and notes with nothing
-   else land in Solo notes. */
+   and every item in it. Notes saved as Prompts gather in Prompts.
+   Notes that also carry a boxed category (Principles, Tips) or one
+   of its items gather in that category's box, one heading per item
+   in the category's order; the rest group by the other tags they
+   carry, and notes with nothing else land in Solo notes. */
 var TAGPG_BOXES = [
-  { name: "Tips", id: "tips", general: "General tips", one: "tip", many: "tips" },
   { name: "Principles", id: "principles", general: "General principles", one: "principle", many: "principles" },
+  { name: "Tips", id: "tips", general: "General tips", one: "tip", many: "tips" },
 ];
 function sameTag(a, b) { return String(a).toLowerCase() === String(b).toLowerCase(); }
 /* Where a tag's page lives: a category's own name opens the category
@@ -13672,12 +13685,30 @@ function tagPageData(tp) {
   var pending = [];
   var solo = [];
   var notes = allUnifiedNotes().filter(function (n) { return (state.noteTags[n.key] || []).some(isMine); });
+  var labs = allLabs().filter(function (lab) {
+    if (lab.noteKey) return (state.noteTags[lab.noteKey] || []).some(isMine);
+    if (isWildLab(lab)) return tp.kind === "cat" && lab.wildCats.some(function (c) { return sameTag(c, tp.name); });
+    return (lab.pairs || []).some(function (p) { return (p.item && isMine(p.item)) || (tp.kind === "cat" && sameTag(p.category, tp.name)); });
+  });
+  /* A note saved as a Prompt leaves the groups for the Prompts
+     section, carrying its prompt; the Labs list holds only what
+     the notes don't already show. */
+  var shown = {};
+  notes.forEach(function (n) { shown[n.key] = true; });
+  var promptFor = {};
+  var listLabs = labs.filter(function (lab) {
+    if (lab.noteKey && shown[lab.noteKey]) { promptFor[lab.noteKey] = lab; return false; }
+    return true;
+  });
+  var prompts = [];
   notes.forEach(function (n) {
     var tags = state.noteTags[n.key] || [];
+    if (promptFor[n.key]) { prompts.push({ note: n, tags: tags.filter(function (t) { return !sameTag(t, tp.name); }) }); return; }
     var hit = null;
     tags.forEach(function (t) { if (!hit) hit = boxOf(t); });
     if (hit) {
-      (hit.box.groups[hit.key] = hit.box.groups[hit.key] || []).push({ note: n, tags: [] });
+      var shownTags = tags.filter(function (t) { return !sameTag(t, tp.name) && !sameTag(t, hit.box.def.name) && !(hit.key && sameTag(t, hit.key)); });
+      (hit.box.groups[hit.key] = hit.box.groups[hit.key] || []).push({ note: n, tags: shownTags });
       return;
     }
     var rest = tags.filter(function (t) { return !sameTag(t, tp.name); });
@@ -13718,20 +13749,6 @@ function tagPageData(tp) {
     groups.forEach(function (g) { count += g.notes.length; });
     if (groups.length) boxed.push({ def: b.def, groups: groups, count: count });
   });
-  var labs = allLabs().filter(function (lab) {
-    if (lab.noteKey) return (state.noteTags[lab.noteKey] || []).some(isMine);
-    if (isWildLab(lab)) return tp.kind === "cat" && lab.wildCats.some(function (c) { return sameTag(c, tp.name); });
-    return (lab.pairs || []).some(function (p) { return (p.item && isMine(p.item)) || (tp.kind === "cat" && sameTag(p.category, tp.name)); });
-  });
-  /* A Prompt whose note is on this page rides on that note, so the
-     Labs list holds only what the notes don't already show. */
-  var shown = {};
-  notes.forEach(function (n) { shown[n.key] = true; });
-  var promptFor = {};
-  var listLabs = labs.filter(function (lab) {
-    if (lab.noteKey && shown[lab.noteKey]) { promptFor[lab.noteKey] = lab; return false; }
-    return true;
-  });
   var last = 0;
   var sessions = 0;
   labs.forEach(function (lab) {
@@ -13739,7 +13756,7 @@ function tagPageData(tp) {
     last = Math.max(last, st.last || 0);
     sessions += st.count || 0;
   });
-  return { notes: notes, boxes: boxed, threads: threadList, more: more, solo: solo, labs: labs, listLabs: listLabs, promptFor: promptFor, last: last, sessions: sessions };
+  return { notes: notes, boxes: boxed, prompts: prompts, threads: threadList, more: more, solo: solo, labs: labs, listLabs: listLabs, promptFor: promptFor, last: last, sessions: sessions };
 }
 function tagPageAgo(ms) {
   if (!ms) return "—";
@@ -13814,7 +13831,7 @@ function tagPageTextLength(body) {
   String(body || "").split(/\r\n?|\n/).forEach(function (line) { n += line.replace(/\t+/g, " ").trim().length; });
   return n;
 }
-function tagPageNoteHTML(entry, d) {
+function tagPageNoteHTML(entry, d, inPrompts) {
   var n = entry.note;
   var lab = d.promptFor[n.key];
   var h = '<div class="tagpg-note">';
@@ -13825,7 +13842,7 @@ function tagPageNoteHTML(entry, d) {
     h += '<div class="tagpg-note-foot">';
     h += '<span class="small tagpg-tag tagpg-note-tags">' + esc(entry.tags.join(" · ")) + "</span>";
     if (lab) {
-      h += '<span class="t-label-s tagpg-prompt-label">Prompt</span>';
+      if (!inPrompts) h += '<span class="t-label-s tagpg-prompt-label">Prompt</span>';
       if (labInTimer(lab)) h += '<span class="iconbtn iconbtn-bare tagpg-queued" role="img" aria-label="This prompt is already in the session on the Timer">' + iconF("check", 16) + "</span>";
       else h += '<button type="button" class="iconbtn iconbtn-bare tagpg-note-queue" data-tagpg-queue="' + esc(lab.id) + '" aria-label="Queue this prompt in the session on the Timer">' + iconF("playlistAdd", 16) + "</button>";
     }
@@ -13888,6 +13905,7 @@ function tagPageHTML(tp) {
   d.threads.forEach(function (t) { threaded += t.notes.length; });
   var jumps = [];
   d.boxes.forEach(function (b) { jumps.push([b.def.id, b.def.name]); });
+  if (d.prompts.length) jumps.push(["prompts", "Prompts"]);
   if (threaded) jumps.push(["notes", "Notes"]);
   if (d.solo.length) jumps.push(["solo", "Solo notes"]);
   if (d.listLabs.length) jumps.push(["labs", "Labs"]);
@@ -13910,9 +13928,9 @@ function tagPageHTML(tp) {
   if (!d.notes.length && !d.labs.length) {
     h += '<p class="t-body-l dim" style="margin:0;">Nothing carries “' + esc(tp.name) + '” yet. Tag a note with it, or use it in a lab, and it lands here.</p>';
   }
-  function notesHTML(list) {
+  function notesHTML(list, inPrompts) {
     var out = '<div class="tagpg-notes">';
-    list.forEach(function (e) { out += tagPageNoteHTML(e, d); });
+    list.forEach(function (e) { out += tagPageNoteHTML(e, d, inPrompts); });
     return out + "</div>";
   }
   d.boxes.forEach(function (b) {
@@ -13922,6 +13940,10 @@ function tagPageHTML(tp) {
     });
     h += "</div></section>";
   });
+  if (d.prompts.length) {
+    h += '<section class="tagpg-group" id="tagpg-sec-prompts" aria-label="Prompts"><div class="tagpg-head"><span class="t-label-s tagpg-volt">Prompts</span><span class="small dim">' + d.prompts.length + (d.prompts.length === 1 ? " prompt" : " prompts") + "</span></div>";
+    h += '<div class="tagpg-barred">' + notesHTML(d.prompts, true) + "</div></section>";
+  }
   if (threaded) {
     h += '<section class="tagpg-group" id="tagpg-sec-notes" aria-label="Notes with other tags"><div class="tagpg-head"><span class="t-label-s tagpg-volt">Notes with other tags</span><span class="small dim">' + tagPageCount(threaded) + "</span></div>";
     d.threads.forEach(function (t) {
@@ -13943,7 +13965,7 @@ function tagPageHTML(tp) {
   if (d.listLabs.length) {
     var onNotes = d.labs.length - d.listLabs.length;
     h += '<section class="tagpg-group" id="tagpg-sec-labs" aria-label="Labs"><div class="tagpg-head"><span class="t-label-s tagpg-volt">Labs</span>';
-    if (onNotes) h += '<span class="small dim">+ ' + onNotes + (onNotes === 1 ? " prompt" : " prompts") + " on notes above</span>";
+    if (onNotes) h += '<span class="small dim">+ ' + onNotes + (onNotes === 1 ? " prompt" : " prompts") + " above</span>";
     h += '</div><div class="tagpg-labs">';
     d.listLabs.forEach(function (lab, i) { h += tagPageLabHTML(lab, i); });
     h += "</div></section>";
