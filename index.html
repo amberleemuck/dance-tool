@@ -122,12 +122,12 @@
       .minchip[aria-pressed="true"] { background: var(--volt); border-color: var(--volt); color: var(--ink); }
       .pairchip { border: 1px solid rgba(79,195,207,0.5); background: rgba(79,195,207,0.12); color: var(--tag); padding: 0 12px; }
       /* Icon button M — one 32×32 round geometry for .iconbtn,
-         .slot-act, .stepper and .conductor-edit, with one 16px
+         .stepper and .conductor-edit, with one 16px
          icon rule; each class keeps only its fill, colour and
          extras (shadow, backdrop blur, alignment). */
-      .iconbtn, .slot-act, .stepper, .conductor-edit { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border); }
-      .iconbtn > svg.ic, .slot-act > svg.ic, .stepper > svg.ic, .conductor-edit > svg.ic { width: 16px; height: 16px; }
-      .iconbtn { min-width: 32px; min-height: 32px; flex: none; align-self: center; aspect-ratio: 1 / 1; background: var(--surface-alt); padding: 0; }
+      .iconbtn, .stepper, .conductor-edit { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--border); }
+      .iconbtn > svg.ic, .stepper > svg.ic, .conductor-edit > svg.ic { width: 16px; height: 16px; }
+      .iconbtn { min-width: 32px; min-height: 32px; flex: none; align-self: center; aspect-ratio: 1 / 1; padding: 0; }
       /* Icon button L — one 48×48 round geometry for .skipbtn and
          .party-play, with one 24px icon rule; each keeps only its
          fill and border. */
@@ -351,7 +351,6 @@
       /* Note detail (option 2): pager header, plain text, "+ Tag" chip, Prompt checkbox, action row. */
       .btn-quiet { color: var(--dim); }
       .btn-back { padding: 0 16px; background: var(--surface); }
-      .iconbtn-bare { background: transparent; border-color: transparent; }
       .iconbtn:disabled { opacity: 0.35; }
       .note-pager { gap: 0; }
       .note-pager-count { min-width: 40px; text-align: center; color: var(--dim); font-variant-numeric: tabular-nums; }
@@ -417,16 +416,12 @@
       .btn-lg-ghost { background: var(--surface-alt); border-color: var(--surface-alt); color: var(--text); }
       /* Timer-footer segment / time-chip sizes live with the tiers
          in batch .35 (seg = Button L metrics, chips = Chip S). */
-      /* Slot shuffle / remove / category-plus ride the shared
-         Icon M base above; only fill and colour stay here. */
-      .slot-act { flex: none; background: var(--surface-alt); color: var(--dim); }
-      .slot-act.volt { color: var(--volt); }
       /* Ephemeral toast */
       #toast { position: fixed; left: 0; right: 0; top: 30%; z-index: 90; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
       #toast[hidden] { display: none; }
       #toast .pill { display: flex; align-items: center; gap: 8px; margin: 0; border: 1px solid rgba(228,241,58,0.6); background: var(--surface); color: var(--text); border-radius: var(--radius); padding: 8px 6px 8px 20px; text-align: left; box-shadow: 0 16px 40px rgba(0,0,0,0.5); pointer-events: auto; }
       #toast .toast-msg { margin: 0; min-width: 0; }
-      .toast-x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: var(--dim); }
+      .toast-x { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--dim); }
       /* Modal chrome — every modal backdrop shares one fixed,
          centered-flex dim layer; each modal's own rule keeps only
          its alignment, padding, background tint and z-index. */
@@ -582,9 +577,6 @@
       #timer-footer { background: var(--surface); }
       /* Session transport: prev / pause / next on one line. */
       .transport-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 28px; }
-      /* .skipbtn geometry is the shared Icon L base above; only
-         its bordered fill stays here. */
-      .skipbtn { border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); }
       .skipbtn:disabled { opacity: 0.35; }
       /* Notes inside a lab: small note-boxes — slightly rounded
          rectangles in the note colors, never tag pills. */
@@ -703,17 +695,10 @@
          input and the move modal's destination list reuse the field
          and standard-button styles. Batch .78: the mini-actions are
          retired — tapping an item opens the tiny menu instead (see
-         the batch .78 block); .cat-mini below is unused now and
-         stays only as part of the shared Icon S rule. */
+         the batch .78 block). */
       .cat-item-wrap { display: inline-flex; align-items: center; gap: 4px; }
       button.cat-item-box { cursor: pointer; text-align: left; color: var(--text); }
       button.cat-item-box.sel { border-color: var(--volt); color: var(--volt); }
-      /* .cat-mini size is the shared Icon S rule in batch .35;
-         only its bordered fill and per-action colours stay here. */
-      .cat-mini { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--dim); padding: 0; }
-      .cat-mini.move { color: var(--volt); }
-      .cat-mini.del { color: var(--accent); }
-      .cat-mini.edit { color: var(--text); }
       .cat-add-row { display: flex; gap: 8px; margin-top: 10px; }
       .move-list { display: grid; gap: 6px; max-height: 38dvh; overflow-y: auto; margin-top: 12px; }
       /* .move-list rows ride the shared menu-row rule above. */
@@ -1065,7 +1050,7 @@
          tiers into the shared bases at the top of this stylesheet:
          Icon M and Icon L are grouped rules there, Chip S is the
          grouped chip rule there, and Icon S is the grouped rule
-         just below — .iconbtn-s, .cat-mini and .search-clear share
+         just below — .iconbtn-s, .search-clear and .toast-x share
          one 24×24 geometry and one 12px icon rule, keeping only
          their borders, fills and colours in their own rules.
          Chip M (.chip-m) stays a tier class: 32px at font 13 —
@@ -1073,8 +1058,8 @@
       .btn-s { height: 24px; min-height: 24px; padding: 0 12px; }
       .btn-s > svg.ic { width: 12px; height: 12px; }
       /* Icon button S — the one shared 24×24 geometry. */
-      .iconbtn-s, .cat-mini, .search-clear { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
-      .iconbtn-s > svg.ic, .cat-mini > svg.ic, .search-clear > svg.ic { width: 12px; height: 12px; }
+      .iconbtn-s, .search-clear, .toast-x { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
+      .iconbtn-s > svg.ic, .search-clear > svg.ic, .toast-x > svg.ic { width: 12px; height: 12px; }
       .chip-m { height: 32px; min-height: 32px; }
       /* Timer footer, stated as tiers: its segment runs at Button L
          metrics (48px / font 14 / icon 20) and its time chips are
@@ -1381,9 +1366,15 @@
       .conductor-create-bar { position: absolute; top: 12px; left: 12px; z-index: 5; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); }
       #conductor-edit-modal { position: fixed; inset: 0; z-index: 94; bottom: var(--tabbar-space); background: #000; overflow: hidden; }
       #conductor-edit-modal[hidden] { display: none; }
-      .cond-edit-stage { position: absolute; inset: 0; }
+      /* The edit modal stacks a square stage, the controls in their
+         own scrolling box, and Cancel / Save pinned at the bottom,
+         so the controls never cover the animation. The stage caps
+         at half the modal's height on short screens. */
+      #conductor-edit-modal:not([hidden]) { display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); background: var(--bg); }
+      .cond-edit-stage { position: relative; flex: none; width: min(100%, 50dvh); aspect-ratio: 1 / 1; margin: 0 auto; background: var(--stage-black, #000); overflow: hidden; }
       .cond-edit-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-      .cond-edit-panel { bottom: 12px; max-height: calc(100% - 24px); }
+      #conductor-edit-modal .cond-edit-panel { position: relative; left: auto; right: auto; top: auto; bottom: auto; z-index: auto; flex: 1 1 auto; min-height: 0; max-height: none; margin: 12px 12px 0; }
+      .cond-edit-foot { flex: none; display: flex; gap: 8px; padding: 12px; }
       .cond-edit-panel input[type="range"] { flex: 1; min-width: 0; accent-color: var(--volt); }
 
       /* ================= batch .67: Create Conductor inline (2026-12-06) =================
@@ -1856,7 +1847,7 @@
       .btn-lg-primary { background: var(--grad-go); border-color: transparent; color: var(--ink); }
       .transport { background: var(--grad-pause); color: var(--ink); }
       /* ---------- icon buttons: bare ---------- */
-      .iconbtn, .slot-act, .conductor-edit, .skipbtn { background: transparent; border-color: transparent; color: var(--text); }
+      .iconbtn, .conductor-edit, .skipbtn { background: transparent; border-color: transparent; color: var(--text); }
       .party-play { background: var(--volt); color: var(--ink); }
       #notes-fan .fan-main, #labs-fan .fan-main { background: var(--volt); color: var(--ink); }
 
@@ -1893,6 +1884,7 @@
       #session.ready { background: linear-gradient(180deg, #11272a 0%, #141516 100%); }
       #session.ready .session-clock, #session.ready .clock-top { color: var(--accent); }
       #session.ready .session-bar > i { background: var(--accent); }
+      #session.countin .session-bar { visibility: hidden; }
       #session.ready .session-items .kicker, #session.ready .session-items .kicker *, #session.ready .session-slotblock > .kicker, #session.ready .session-slotblock > .kicker * { color: var(--accent); }
       #session .countin-kicker { color: var(--dim); }
       #session .session-clock-wrap { position: relative; flex: none; }
@@ -3855,7 +3847,6 @@ function renderConductorEditModal() {
   if (nameNow) condEdit.name = nameNow.value;
   var st = conductorAnim.state;
   var isBloom = condEdit.ckind === "bloom";
-  var kindLabel = isBloom ? "Word bloom" : presetAnimLabel(condEdit.anim);
   var h = '<div class="cond-edit-stage">';
   if (isBloom) {
     h += '<canvas id="ce-bloom-gl" aria-hidden="true"></canvas><canvas id="ce-bloom-stage" aria-label="Live preview of the word bloom being edited, tap to bloom a word there"></canvas>';
@@ -3865,13 +3856,13 @@ function renderConductorEditModal() {
   h += "</div>";
   h += '<div class="cond-edit-panel conductor-panel">';
   h += '<h2 class="t-section fd" style="margin:0;">Edit Conductor lab</h2>';
-  h += '<p style="margin:6px 0 0;"><span class="cond-kind">' + esc(kindLabel) + '</span> <span class="dim small">playing behind these controls, what you see is the edit, live</span></p>';
-  h += '<div class="row mt2"><label class="sr-only" for="ce-name">Conductor lab name</label>';
+  h += '<div class="row mt3" style="margin-bottom:16px;"><label class="sr-only" for="ce-name">Conductor lab name</label>';
   h += '<input class="field grow" id="ce-name" style="background:var(--surface);" placeholder="' + esc(isBloom ? bloomAutoName(bloomWordPairs()) : conductorPresetAutoName(condEdit.anim, currentConductorSettings(condEdit.anim))) + '" autocomplete="off" maxlength="80" value="' + esc(condEdit.name) + '" /></div>';
   if (isBloom) h += bloomPanelHTML({ edit: true });
   else if (condEdit.anim === "shifter") h += shifterPanelHTML(st, { edit: true });
   else h += gridPanelHTML(st, { edit: true });
-  h += '<div class="mt3" style="display:flex;gap:8px;">';
+  h += "</div>";
+  h += '<div class="cond-edit-foot">';
   /* Batch .75 (icon audit): this Save writes a persistent
      preset / bloom, so it wears the bookmark — the Style
      guide's Save glyph ("a check only confirms or applies an
@@ -3879,7 +3870,6 @@ function renderConductorEditModal() {
      through batch .74, the one Save in the tool that did. */
   h += '<button type="button" class="btn-lg btn-lg-ghost btn-lg-pair" id="ce-cancel" style="flex:1;">Cancel</button>';
   h += '<button type="button" class="btn-lg btn-lg-volt btn-lg-pair" id="ce-save" style="flex:1;">' + iconF("check", 20) + ' Save</button>';
-  h += "</div>";
   h += "</div>";
   root.innerHTML = h;
   root.hidden = false;
@@ -5597,7 +5587,7 @@ function renderToday() {
     }
     h += '<span class="queue-badge"><button type="button" class="run-badge" data-run="' + d.id + '" aria-label="How ' + esc(title) + " runs: " + esc(runLabel) + ', tap to change"><span class="queue-kind" style="color:var(--volt);text-transform:uppercase;">' + esc(typeLabel) + "</span> · " + icon("timer", 14) + " " + esc(queueTimeModeLabel(run)) + "</button></span></span>";
     h += '<div class="export-wrap">';
-    h += '<button type="button" class="iconbtn iconbtn-bare" data-queue-menu="' + d.id + '" aria-haspopup="menu" aria-expanded="' + (menuOpen ? "true" : "false") + '" aria-label="More actions for ' + esc(title) + '">' + iconF("dots", 16) + "</button>";
+    h += '<button type="button" class="iconbtn" data-queue-menu="' + d.id + '" aria-haspopup="menu" aria-expanded="' + (menuOpen ? "true" : "false") + '" aria-label="More actions for ' + esc(title) + '">' + iconF("dots", 16) + "</button>";
     if (menuOpen) {
       h += '<button type="button" class="export-backdrop" data-queue-menu-close aria-label="Close the actions menu"></button>';
       h += '<div class="export-menu queue-menu" role="menu" aria-label="Actions for ' + esc(title) + '">';
@@ -7373,8 +7363,9 @@ var roundsFx = {
    lilac (--run) while the lab runs, a muted teal just lighter than
    the green screen's wash on the count-in and in overtime. When an
    item comes to the centre it sets off a bloom of pixel particles
-   that swirl out from its word, and its float fades away. Floats
-   and particles persist across renders of the same lab. */
+   that swirl around its word, and its float fades away; between
+   blooms a thinner stream keeps swirling. Floats and particles
+   persist across renders of the same lab. */
 var BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 var INTURN_BRIGHT = [1, 0.55, 0.8, 0.45, 0.7, 0.4];
 var INTURN_TEAL = [86, 150, 148];
@@ -7435,25 +7426,34 @@ var inTurnFx = {
     }
     return false;
   },
-  /* The bloom when an item comes to the centre: pixel particles
-     spread over its word, pushed outward and swirling as they go. */
-  burst: function (t) {
+  /* The centre word's text box in canvas coordinates, measured each
+     frame since the word drifts. */
+  wordBox: function () {
     var c = this.canvas;
     var word = document.querySelector("#session .session-slotblock .session-item");
-    if (!c || !word) return;
+    if (!c || !word) return null;
     var cr = c.getBoundingClientRect(), wr = word.getBoundingClientRect();
     var range = document.createRange();
     range.selectNodeContents(word);
     var tr = range.getBoundingClientRect();
     if (tr.width > 0) wr = tr;
-    var cx = wr.left + wr.width / 2 - cr.left, cy = wr.top + wr.height / 2 - cr.top;
-    for (var i = 0; i < 56; i++) {
-      var x = cx + (Math.random() * 2 - 1) * wr.width * 0.48;
-      var y = cy + (Math.random() * 2 - 1) * wr.height * 0.35;
-      var dx = x - cx, dy = y - cy, d = Math.sqrt(dx * dx + dy * dy) + 0.001;
-      var a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.9;
-      var sp = 70 + Math.random() * 120;
-      this.parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.8, cx: cx, cy: cy, born: t, life: 1100 + Math.random() * 900, big: Math.random() < 0.3 });
+    if (!wr.width) return null;
+    return { cx: wr.left + wr.width / 2 - cr.left, cy: wr.top + wr.height / 2 - cr.top, rx: wr.width / 2, ry: wr.height / 2 };
+  },
+  /* Pixel particles born across the centre word, like Word bloom's:
+     they don't fly out, they orbit the word (see the frame loop).
+     kick gives a fresh item's bloom a faster first lap. */
+  emit: function (t, n, kick, life) {
+    var b = this.wordBox();
+    if (!b) return;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, r = 0.5 + Math.random() * 0.65;
+      this.parts.push({
+        x: b.cx + Math.cos(a) * b.rx * r, y: b.cy + Math.sin(a) * b.ry * r,
+        vx: (Math.random() - 0.5) * 16, vy: (Math.random() - 0.5) * 12,
+        spd: 0.6 + Math.random() * 0.7, creep: 8 + Math.random() * 16, kick: kick,
+        born: t, life: life + Math.random() * life * 0.6, big: Math.random() < 0.25
+      });
     }
   },
   start: function (canvas, items, active, labKey) {
@@ -7485,7 +7485,7 @@ var inTurnFx = {
       if (next && next.placed) next.out = now;
       this.active = active;
       rank();
-      if (!reduced) this.burst(now);
+      if (!reduced) this.emit(now, 48, 2.2, 1500);
     }
     this.lastT = null;
     if (!this.blur) { this.blur = document.createElement("canvas"); this.buf = document.createElement("canvas"); this.meas = document.createElement("canvas").getContext("2d"); }
@@ -7579,16 +7579,31 @@ var inTurnFx = {
       ctx.clearRect(0, 0, w, h);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(self.buf, 0, 0, pw * PX, ph * PX);
+      var box = reduced ? null : self.wordBox();
+      /* A steady trickle that thins and thickens on two slow waves. */
+      if (box && self.parts.length < 220) {
+        var flow = 0.5 + 0.5 * (0.6 * Math.sin(t * 0.00053) + 0.4 * Math.sin(t * 0.00121 + 1.3));
+        self.flowAcc = (self.flowAcc || 0) + (3 + 15 * inTurnSmooth(flow)) * dt;
+        if (self.flowAcc >= 1) { var nEmit = Math.floor(self.flowAcc); self.flowAcc -= nEmit; self.emit(t, nEmit, 0, 2200); }
+      }
       self.parts = self.parts.filter(function (p) { return t - p.born < p.life; });
       self.parts.forEach(function (p) {
-        var dx = p.x - p.cx, dy = p.y - p.cy, dd = Math.sqrt(dx * dx + dy * dy) + 0.001;
-        var sw = 40 * Math.exp(-dd / 110);
-        var drag = Math.exp(-1.6 * dt);
-        p.vx *= drag; p.vy *= drag;
-        p.x += (p.vx + (-dy / dd) * sw) * dt;
-        p.y += (p.vy + (dx / dd) * sw) * dt;
         var u = (t - p.born) / p.life;
-        var pa = Math.min(inTurnSmooth(u / 0.12), Math.pow(1 - u, 1.5));
+        if (box) {
+          /* Orbit along an ellipse the shape of the word, fading
+             with distance, with a slow outward creep so the cloud
+             opens over a particle's life. */
+          var ex = box.rx + 26, ey = box.ry + 22;
+          var nx = (p.x - box.cx) / ex, ny = (p.y - box.cy) / ey;
+          var nd = Math.sqrt(nx * nx + ny * ny) + 0.001;
+          var tx = -ny * ex, ty = nx * ey, tl = Math.sqrt(tx * tx + ty * ty) + 0.001;
+          var sw = 34 * p.spd * (1 + p.kick * Math.exp(-u * 4)) * Math.exp(-Math.max(0, nd - 1) * 1.4);
+          var drag = Math.exp(-1.2 * dt);
+          p.vx *= drag; p.vy *= drag;
+          p.x += (p.vx + (tx / tl) * sw + (nx / nd) * p.creep) * dt;
+          p.y += (p.vy + (ty / tl) * sw + (ny / nd) * p.creep * 0.75) * dt;
+        }
+        var pa = Math.min(inTurnSmooth(u / 0.2), Math.pow(1 - u, 1.5));
         var sz = p.big ? PX * 2 : PX;
         ctx.fillStyle = "rgba(" + col[0] + "," + col[1] + "," + col[2] + "," + (0.7 * pa).toFixed(3) + ")";
         ctx.fillRect(Math.round(p.x / PX) * PX, Math.round(p.y / PX) * PX, sz, sz);
@@ -9076,6 +9091,7 @@ function renderSession() {
     el.classList.toggle("cond", false);
     el.classList.toggle("over", false);
     el.classList.toggle("ready", false);
+    el.classList.toggle("countin", false);
     el.classList.toggle("inturn", false);
     inTurnFx.stop();
     roundsFx.stop();
@@ -9263,6 +9279,7 @@ function renderSession() {
      Conductor stage keeps playing over its own colours. */
   el.classList.toggle("break", mode === "rounds" && session.phase === "break" && !countin && !session.done);
   el.classList.toggle("ready", (countin || (session.over && !isCondStage)) && !session.done);
+  el.classList.toggle("countin", !!countin && !session.done);
   el.classList.toggle("over", session.over && !session.done && !countin);
   /* The Done screen scrolls (batch .24 CSS); a running session
      stays locked. The class rides on the overlay itself. */
@@ -9451,7 +9468,10 @@ function renderLabs() {
   h += '<button type="button" class="labs-switch-btn" id="labs-tab-labs" aria-pressed="' + (state.labsTab === "labs" ? "true" : "false") + '" aria-label="Show your labs">Labs</button>';
   h += '<button type="button" class="labs-switch-btn" id="labs-tab-sessions" aria-pressed="' + (state.labsTab === "sessions" ? "true" : "false") + '" aria-label="Show saved sessions">Sessions</button>';
   h += "</div>";
-  h += '<div class="export-wrap" style="margin-bottom:4px;">';
+  /* The -2px top margin keeps this 40px button (plus its 4px lift)
+     from making the row taller than the 42.5px switch, which would
+     push the title, search and chips 1.5px below other tabs'. */
+  h += '<div class="export-wrap" style="margin-bottom:4px;margin-top:-2px;">';
   h += '<button type="button" class="iconbtn" id="labs-export-btn" aria-expanded="' + (state.exportOpen ? "true" : "false") + '" aria-haspopup="menu" aria-label="Back up, restore or reset your data">' + iconF("download", 24) + "</button>";
   if (state.exportOpen) {
     h += '<button type="button" class="export-backdrop" id="labs-export-backdrop" aria-label="Close the backup menu"></button>';
@@ -13023,8 +13043,8 @@ function renderNoteDetail(el) {
   if (!state.noteEditing && at >= 0 && siblings.length > 1) {
     var navBtn = function (target, dir, ic) {
       return target
-        ? '<button type="button" class="iconbtn iconbtn-bare" data-note-nav="' + esc(target.key) + '" aria-label="' + dir + " note: " + esc(target.title) + '">' + icon(ic, 16) + "</button>"
-        : '<button type="button" class="iconbtn iconbtn-bare" disabled aria-label="No ' + dir.toLowerCase() + ' note">' + icon(ic, 16) + "</button>";
+        ? '<button type="button" class="iconbtn" data-note-nav="' + esc(target.key) + '" aria-label="' + dir + " note: " + esc(target.title) + '">' + icon(ic, 16) + "</button>"
+        : '<button type="button" class="iconbtn" disabled aria-label="No ' + dir.toLowerCase() + ' note">' + icon(ic, 16) + "</button>";
     };
     h += '<div class="row note-pager">' + navBtn(prev, "Previous", "chevL");
     h += '<span class="note-pager-count">' + (at + 1) + " / " + siblings.length + "</span>";
@@ -13555,7 +13575,7 @@ function catPageBodyHTML(cats) {
       if (!adding) h += '<button type="button" class="cat-item-box cat-item-add" data-cat-add-toggle="' + esc(c.name) + '" aria-label="Add an item to ' + esc(c.name) + '">' + icon("plus", 12) + "New item</button>";
       h += "</div>";
       if (adding) {
-        h += '<div class="cat-add-row"><input class="field grow" data-cat-add-input="' + esc(c.name) + '" placeholder="New ' + esc(c.name) + ' item…" autocomplete="off" maxlength="80" value="' + esc(catAddDraft) + '" aria-label="New item for ' + esc(c.name) + '" /><button type="button" class="iconbtn iconbtn-bare" data-cat-add-cancel aria-label="Cancel adding an item">' + iconF("x", 16) + "</button></div>";
+        h += '<div class="cat-add-row"><input class="field grow" data-cat-add-input="' + esc(c.name) + '" placeholder="New ' + esc(c.name) + ' item…" autocomplete="off" maxlength="80" value="' + esc(catAddDraft) + '" aria-label="New item for ' + esc(c.name) + '" /><button type="button" class="iconbtn" data-cat-add-cancel aria-label="Cancel adding an item">' + iconF("x", 16) + "</button></div>";
       }
       h += "</div>";
     }
@@ -13843,8 +13863,8 @@ function tagPageNoteHTML(entry, d, inPrompts) {
     h += '<span class="small tagpg-tag tagpg-note-tags">' + esc(entry.tags.join(" · ")) + "</span>";
     if (lab) {
       if (!inPrompts) h += '<span class="t-label-s tagpg-prompt-label">Prompt</span>';
-      if (labInTimer(lab)) h += '<span class="iconbtn iconbtn-bare tagpg-queued" role="img" aria-label="This prompt is already in the session on the Timer">' + iconF("check", 16) + "</span>";
-      else h += '<button type="button" class="iconbtn iconbtn-bare tagpg-note-queue" data-tagpg-queue="' + esc(lab.id) + '" aria-label="Queue this prompt in the session on the Timer">' + iconF("playlistAdd", 16) + "</button>";
+      if (labInTimer(lab)) h += '<span class="iconbtn tagpg-queued" role="img" aria-label="This prompt is already in the session on the Timer">' + iconF("check", 16) + "</span>";
+      else h += '<button type="button" class="iconbtn tagpg-note-queue" data-tagpg-queue="' + esc(lab.id) + '" aria-label="Queue this prompt in the session on the Timer">' + iconF("playlistAdd", 16) + "</button>";
     }
     h += "</div>";
   }
@@ -13864,7 +13884,7 @@ function tagPageLabHTML(lab, i) {
   h += '<span class="grow" style="min-width:0;"><span class="queue-title' + (isNL ? " queue-title-wrap" : "") + '">' + esc(title) + "</span>";
   if (!isNL) h += '<span class="queue-items small"><span style="color:var(--tag);">' + esc(isW ? lab.wildCats.join(" · ") : pairs.map(pairLabel).join(" · ")) + "</span></span>";
   h += '<span class="queue-badge"><span class="run-badge"><span class="queue-kind" style="color:var(--volt);text-transform:uppercase;">' + esc(typeLabel) + "</span> · " + icon("timer", 14) + " " + esc(queueTimeModeLabel(defaultRun())) + "</span></span></span>";
-  if (inTimer) h += '<span class="iconbtn tagpg-queued" role="img" aria-label="' + esc(title) + ' is already in the session on the Timer">' + iconF("check", 12) + "</span>";
+  if (inTimer) h += '<span class="iconbtn tagpg-queued" role="img" aria-label="' + esc(title) + ' is already in the session on the Timer">' + iconF("check", 16) + "</span>";
   else h += '<button type="button" class="iconbtn btn-pink" data-tagpg-queue="' + esc(lab.id) + '" aria-label="Queue ' + esc(title) + ' in the session on the Timer">' + iconF("playlistAdd", 16) + "</button>";
   h += "</div></div>";
   return h;
@@ -13880,7 +13900,7 @@ function tagPageHTML(tp) {
   var h = '<div class="row" style="justify-content:space-between;">';
   h += '<button type="button" class="btn tagpg-back" id="tagpg-back" aria-label="Back to ' + esc(backTo) + '">' + iconF("chevL", 12) + " Back</button>";
   h += '<div class="export-wrap">';
-  h += '<button type="button" class="iconbtn iconbtn-bare" id="tagpg-menu" aria-haspopup="menu" aria-expanded="' + (tagPageMenuOpen ? "true" : "false") + '" aria-label="More actions for ' + esc(tp.name) + '">' + iconF("dots", 16) + "</button>";
+  h += '<button type="button" class="iconbtn" id="tagpg-menu" aria-haspopup="menu" aria-expanded="' + (tagPageMenuOpen ? "true" : "false") + '" aria-label="More actions for ' + esc(tp.name) + '">' + iconF("dots", 16) + "</button>";
   if (tagPageMenuOpen) {
     h += '<button type="button" class="export-backdrop" id="tagpg-menu-close" aria-label="Close the actions menu"></button>';
     h += '<div class="export-menu" role="menu" aria-label="Actions for ' + esc(tp.name) + '">';
